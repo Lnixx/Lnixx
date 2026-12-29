@@ -89,7 +89,8 @@ const NPC = {
     mk(b, cy(0.2, 0.2, 0.05, 20), mat('#fff1d6'), 0, 0.2, 0.17, Math.PI / 2); mk(b, tor(0.14, 0.03), steel(), 0, 0.2, 0.2); return { bob: h, top: 2.2, ring: true };
   },
 };
-export function makeNPC(kind) { const root = grp(null); return { root, ...NPC[kind](root) }; }
+const BIG = { ferro: () => makeGrabbus(), litmus: () => makeBoilover(), gear: () => makeOverwind(), tower: () => makeSurge() };
+export function makeNPC(kind) { if (BIG[kind]) { const m = BIG[kind](); m.eyes.mood(kind === 'tower' ? 'warm' : 'ok'); return { root: m.root, eyes: m.eyes, big: m }; } const root = grp(null); return { root, ...NPC[kind](root) }; }
 
 // ------------------------------------------------- glitched gadgets
 const ENEMY = {

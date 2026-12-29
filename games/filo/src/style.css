@@ -113,3 +113,7 @@ kbd{font:900 14px Nunito,sans-serif;background:var(--cream);color:var(--ink);bor
 
 body.fin #toast{display:none}
 .card .btn.b{background:#f3dcae!important}
+
+#film{position:absolute;inset:0;z-index:30;display:grid;grid-template-rows:9vh 1fr auto;cursor:pointer;animation:fi .5s both}#film i{background:#0b0812}#film i:nth-of-type(2){position:absolute;left:0;right:0;bottom:0;height:9vh;z-index:-1}
+#film p{grid-row:3;margin:0 auto;padding:0 24px calc(9vh + 18px);max-width:34em;text-align:center;text-wrap:balance;font-size:clamp(19px,2.6vw,28px);line-height:1.4;color:#fff6e4;text-shadow:0 2px 3px #0b0812,0 0 22px #0b0812,0 0 8px #0b0812;transition:opacity .45s;min-height:4.2em;display:grid;align-items:end}
+#film button{position:absolute;right:max(16px,env(safe-area-inset-right));top:calc(9vh + 14px);min-height:44px;padding:0 20px;border-radius:12px;border:2px solid rgba(255,246,228,.55);background:rgba(11,8,18,.55);color:#fff6e4;font:inherit;font-size:16px;cursor:pointer}#film button:hover,#film button:focus-visible{background:#fff6e4;color:#171026}@keyframes fi{from{opacity:0}}

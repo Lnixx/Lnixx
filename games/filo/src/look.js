@@ -1,9 +1,9 @@
 // Materials, textures and sky. The whole world is made of circuit boards:
 // each land uses a different real solder-mask colour.
 import { THREE, seeded, TAU } from './util.js';
-import { skin } from './surface.js';
+import { skin, noiseMaps } from './surface.js';
 
-export const U = { time: { value: 0 }, power: { value: 0.35 } };
+export const U = { time: { value: 0 }, power: { value: 0.35 }, me: { value: new THREE.Vector3(0, -99, 0) }, cloud: { value: 0.35 } };
 
 function tex(cv, srgb = true) {
   const t = new THREE.CanvasTexture(cv);
@@ -116,9 +116,9 @@ export { stripes };
 export function makeSky() {
   const m = new THREE.ShaderMaterial({
     side: THREE.BackSide, depthWrite: false, fog: false,
-    uniforms: { top: { value: new THREE.Color() }, mid: { value: new THREE.Color() }, low: { value: new THREE.Color() }, haze: { value: new THREE.Color() }, sun: { value: new THREE.Color() }, sd: { value: new THREE.Vector3(0.4, 0.35, -0.8).normalize() }, stars: { value: 0 }, storm: { value: 0 }, uTime: U.time },
+    uniforms: { top: { value: new THREE.Color() }, mid: { value: new THREE.Color() }, low: { value: new THREE.Color() }, haze: { value: new THREE.Color() }, sun: { value: new THREE.Color() }, sd: { value: new THREE.Vector3(0.4, 0.35, -0.8).normalize() }, stars: { value: 0 }, storm: { value: 0 }, aur: { value: 0 }, uTime: U.time },
     vertexShader: 'varying vec3 d;void main(){d=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position.z=gl_Position.w*.99999;}',
-    fragmentShader: `varying vec3 d;uniform vec3 top,mid,low,haze,sun,sd;uniform float stars,storm,uTime;
+    fragmentShader: `varying vec3 d;uniform vec3 top,mid,low,haze,sun,sd;uniform float stars,storm,aur,uTime;
       float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
       float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
       float fb(vec2 p){return n(p)*.5+n(p*2.1+3.)*.28+n(p*4.3+9.)*.15;}
@@ -129,6 +129,7 @@ export function makeSky() {
         if(y>.005){vec2 u=v.xz/(y+.16);float k=cd(u);vec2 to=normalize(sd.xz-v.xz*.5+1e-4)*.16;float sh=clamp((cd(u+to)+cd(u+to*2.4)*.7)*.62,0.,1.);
           vec3 li=mix(vec3(1.),sun,.55)*(1.12+pow(s,8.)*1.5),dk=mix(mid,top,.45)*.62+haze*.16;vec3 cl=mix(li,dk,sh*.82);cl=mix(cl,low*.55,storm*.85);c=mix(c,cl,k*smoothstep(.0,.17,y)*(.86-.25*smoothstep(.5,1.,y)));
           vec2 g=floor(v.xz/(y+.35)*70.);float st=step(.9965,h(g))*(.5+.5*sin(uTime*2.+h(g+7.)*40.));c+=st*stars*2.*smoothstep(.05,.4,y)*(1.-k);
+          if(aur>0.){vec2 q=v.xz/(y+.32);for(int i=0;i<2;i++){float fi=float(i),f=n(q*vec2(.75,.42)+vec2(uTime*.018+fi*7.,fi*3.))+.22*n(q*2.6+uTime*.03);float b=smoothstep(.13,.0,abs(f-.62));float st2=.45+.55*n(vec2(atan(v.x,v.z)*34.+f*9.,uTime*.22+fi*5.));c+=aur*b*st2*smoothstep(.06,.24,y)*smoothstep(.92,.35,y)*mix(vec3(.16,.95,.62),vec3(.62,.32,1.),smoothstep(.18,.6,y+fi*.12))*(1.-k*.85);}}
           c+=storm*step(.985,sin(uTime*1.7)*sin(uTime*.61+2.))*.5*k;}
         gl_FragColor=vec4(c,1.);
         #include <tonemapping_fragment>
@@ -141,9 +142,9 @@ export function makeSky() {
 /** The sea around each island. Reads the ground heights to draw foam and shallows. */
 export function makeSea() {
   const m = new THREE.ShaderMaterial({
-    fog: false, transparent: true, uniforms: { a: { value: new THREE.Color() }, b: { value: new THREE.Color() }, far: { value: new THREE.Color() }, sun: { value: new THREE.Color('#fff') }, sd: { value: new THREE.Vector3(0.4, 0.4, -0.7).normalize() }, liquid: { value: 0 }, uTime: U.time, hm: { value: null }, S: { value: 90 }, lev: { value: 0 } },
+    fog: false, transparent: true, uniforms: { a: { value: new THREE.Color() }, b: { value: new THREE.Color() }, far: { value: new THREE.Color() }, sun: { value: new THREE.Color('#fff') }, sd: { value: new THREE.Vector3(0.4, 0.4, -0.7).normalize() }, liquid: { value: 0 }, uTime: U.time, hm: { value: null }, S: { value: 90 }, lev: { value: 0 }, top: { value: new THREE.Color() }, tNb: { value: noiseMaps()[1] }, tNa: { value: noiseMaps()[0] } },
     vertexShader: 'varying vec3 w;void main(){vec4 q=modelMatrix*vec4(position,1.);w=q.xyz;gl_Position=projectionMatrix*viewMatrix*q;}',
-    fragmentShader: `varying vec3 w;uniform vec3 a,b,far,sun,sd;uniform float uTime,liquid,S,lev;uniform sampler2D hm;
+    fragmentShader: `varying vec3 w;uniform vec3 a,b,far,sun,sd,top;uniform float uTime,liquid,S,lev;uniform sampler2D hm,tNa,tNb;
       float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
       float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
       float gh(vec2 p){vec2 q=clamp(p+S,vec2(0.),vec2(S*2.-1.001)),i=floor(q),f=q-i;float W=S*2.+1.;
@@ -151,15 +152,22 @@ export function makeSea() {
         return mix(mix(T(vec2(0,0)),T(vec2(1,0)),f.x),mix(T(vec2(0,1)),T(vec2(1,1)),f.x),f.y);}
       void main(){float t=uTime;vec2 p=w.xz;float edge=max(abs(p.x),abs(p.y));
         float dep=edge<S-1.?lev-gh(p):6.;dep=mix(dep,6.,smoothstep(S-16.,S-2.,edge));
-        float k=n(p*.09+t*.1)*.55+n(p*.22-t*.13)*.3+n(p*.6+t*.2)*.15;
-        vec3 deep=mix(a,b,smoothstep(.3,.8,k)*.55);vec3 c=mix(b,deep,smoothstep(.3,4.,dep));
-        float ca=n(p*.55+vec2(t*.35,0.))-n(p*.55+vec2(3.7,-t*.3));c+=b*smoothstep(.07,.0,abs(ca))*(.12+.3*liquid)*smoothstep(5.,.6,dep);
-        float wv=sin(dep*5.5-t*1.7+n(p*.5)*3.)*.5+.5,foam=smoothstep(.5,.0,dep+(k-.5)*.35)+smoothstep(1.7,.4,dep)*smoothstep(.8,.96,wv)*.75;
-        c=mix(c,vec3(1.),clamp(foam,0.,1.)*.88);
-        vec3 V=normalize(cameraPosition-w);vec2 g=vec2(n(p*.8+t*.5)-n(p*.8+vec2(.7,0.)+t*.5),n(p*.8-t*.4)-n(p*.8+vec2(0.,.7)-t*.4));vec3 N=normalize(vec3(g.x*1.3,1.,g.y*1.3));
-        float sp=pow(max(dot(reflect(-V,N),normalize(sd)),0.),160.);float fr=.04+.96*pow(1.-max(dot(V,N),0.),5.);c=mix(c*.86,mix(far,vec3(1.),.12),clamp(fr*.8,0.,.75));c+=sun*sp*5.;
-        float d=length(p-cameraPosition.xz);c=mix(c,far,smoothstep(70.,240.,d));
-        gl_FragColor=vec4(c,clamp(smoothstep(-.05,.9,dep)*.5+.42+foam*.4,0.,1.));
+        float k=n(p*.09+t*.1)*.55+n(p*.22-t*.13)*.3+n(p*.6+t*.2)*.15,d=length(p-cameraPosition.xz),fl=1./(1.+d*.02);
+        // Ripples of three sizes, sliding over each other
+        vec2 g=(texture2D(tNb,p*.012+t*vec2(.004,.0025)).ba-.5)*1.5+(texture2D(tNb,p*.037-t*vec2(.007,-.005)).ba-.5)*1.25+(texture2D(tNb,p*.085+t*vec2(-.012,.014)).rg-.5)*2.2*fl;g/=1.+d*.022;
+        vec3 N=normalize(vec3(g.x*.62,1.,g.y*.62)),V=normalize(cameraPosition-w);
+        vec3 deep=mix(a,b,smoothstep(.3,.8,k)*.4);vec3 c=mix(b,deep,smoothstep(.15,3.2,dep));
+        float ca=texture2D(tNa,p*.06+g*.05+t*.006).a,cb=texture2D(tNa,p*.083-g*.05-t*.008).a;c+=(b*.8+.12)*smoothstep(.16,.0,min(ca,cb)+.03)*(.3+.5*liquid)*smoothstep(4.5,.3,dep);
+        c*=.72+.5*smoothstep(-.35,.45,g.x+g.y);
+        // Foam: a torn edge at the shore and thin lines rolling in
+        float nz=texture2D(tNa,p*.11+t*.01).r,nf=texture2D(tNa,p*.34-t*.012).r,wv=fract(dep*.8-t*.16+(nz-.5)*.9);
+        float foam=smoothstep(.34,.02,dep+(nz-.5)*.5)*smoothstep(.3,.62,nf+.18)+smoothstep(.0,.05,wv)*smoothstep(.17,.05,wv)*smoothstep(1.75,.5,dep)*smoothstep(.44,.62,nf)*.8;
+        // The sky in the water, stronger at a low angle, and the path of the sun
+        vec3 R=reflect(-V,N);float fr=.03+.97*pow(1.-max(dot(V,N),0.),4.5);vec3 sk=mix(far,top,clamp(R.y*1.5,0.,1.));c=mix(c,sk,clamp(fr*.92,0.,.82)*(1.-.4*liquid));
+        float rs=max(dot(R,normalize(sd)),0.);c+=sun*(pow(rs,420.)*14.+pow(rs,48.)*.35)*(1.-clamp(foam,0.,1.));
+        c=mix(c,vec3(.93,.98,1.)*(.55+.45*dot(far,vec3(.33))+.25),clamp(foam,0.,1.)*.82);
+        c=mix(c,far,smoothstep(80.,250.,d));
+        gl_FragColor=vec4(c,clamp(smoothstep(-.02,.95,dep)*.62+.3+foam*.5+fr*.4,0.,1.));
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`,

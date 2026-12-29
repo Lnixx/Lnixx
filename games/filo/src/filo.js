@@ -145,7 +145,7 @@ export class FiloAnim {
     const bob = Math.cos((f - mid) * TAU * 2); T.hy = lerp(-0.045 + bob * 0.02 * k, -0.065 - bob * 0.075, R); const nar = 0.055 * R; L(0, nar, a[1], a[0], a[2]); L(1, -nar, b[1], b[0], b[2]);
     const push = clamp(p.accel * 0.009, -0.2, 0.3); T.hz = 0.03 * R; T.hr[0] = lerp(0.03, 0.2, R) + push; T.hr[1] = -c * lerp(0.1, 0.28, R); T.hr[2] = Math.cos((f - mid) * TAU) * lerp(0.05, 0.09, R); T.sp[0] = lerp(0.03, 0.2, R) + push * 0.6 - bob * 0.05 * R; T.sp[1] = c * lerp(0.2, 0.66, R); T.sp[2] = -T.hr[2] * 1.2; T.nk[0] = -(T.hr[0] + T.sp[0]) * 0.72 + bob * 0.07 * R; T.nk[1] = -c * lerp(0.1, 0.36, R) - clamp(this.turn * 0.05, -0.4, 0.4); T.nk[2] = -T.sp[2] * 0.5;
     const w = lerp(0.42 * k, 1.2, R), e = lerp(0.35, 1.6, R); arm(0, -c * w + 0.05 * R, 0, -lerp(0.2, 0.3, R) + c * 0.14 * R, e + c * 0.35 * R); arm(1, c * w + 0.05 * R, 0, lerp(0.2, 0.3, R) + c * 0.14 * R, e - c * 0.35 * R);
-    if ((old < 0.02 && f >= 0.02) || f < old || (old < 0.5 && f >= 0.5)) { const g = p.g, right = f >= 0.5; g.sound.sfx('step'); if (sp > 5) g.fx.dust(p.pos.x + Math.cos(p.yaw) * (right ? 0.14 : -0.14), p.pos.y, p.pos.z - Math.sin(p.yaw) * (right ? 0.14 : -0.14), sp > 9 ? 2 : 1, p.dustC || '#ffffff', sp > 9 ? 0.75 : 0.5); }
+    if ((old < 0.02 && f >= 0.02) || f < old || (old < 0.5 && f >= 0.5)) { const g = p.g, right = f >= 0.5; g.sound.foot(p.surface(), sp > 5 ? 1 : 0.6); if (sp > 5) g.fx.dust(p.pos.x + Math.cos(p.yaw) * (right ? 0.14 : -0.14), p.pos.y, p.pos.z - Math.sin(p.yaw) * (right ? 0.14 : -0.14), sp > 9 ? 2 : 1, p.dustC || '#ffffff', sp > 9 ? 0.75 : 0.5); }
   }
   /** Standing still is never quite still. After a while Filo gets bored. */
   idling(dt, L, arm) {

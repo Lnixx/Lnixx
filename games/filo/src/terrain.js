@@ -86,16 +86,36 @@ export class Land {
   ray(o, d, max) { let p = 0; for (let t = 0.6; t <= max; t += 0.45) { const y = o.y + d.y * t; if (this.h(o.x + d.x * t, o.z + d.z * t) > y - 0.25) { let a = p, b = t; for (let i = 0; i < 4; i++) { const m = (a + b) / 2; if (this.h(o.x + d.x * m, o.z + d.z * m) > o.y + d.y * m - 0.25) b = m; else a = m; } return a; } p = t; } return max; }
 
   // ------------------------------------------------------------ drawing
-  mesh(mat) {
-    const { N, S, H, K, road, sea } = this, W = N + 1, g = new THREE.Group(), CH = 46, at = (i, j) => H[clamp(j, 0, N) * W + clamp(i, 0, N)];
+  /** Breaks smooth cliffs into ledges and lumps. Drawing only: the walkable ground stays the same. */
+  crag(q) {
+    const { N, S, H, K, road, sea } = this, W = N + 1, st = new Float32Array(N * N), wt = this.wt = new Float32Array(W * W), D = q, D3 = D + 3, L = (i) => this.T[(i * 131 + 77) & 4095];
+    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const a = j * W + i, b = [H[a], H[a + 1], H[a + W], H[a + W + 1]], m = Math.max(...b); st[j * N + i] = m < sea - 1 ? 0 : step01(0.85, 1.7, m - Math.min(...b)); }
+    for (let j = 1; j < N; j++) for (let i = 1; i < N; i++) wt[j * W + i] = Math.min(st[j * N + i], st[j * N + i - 1], st[(j - 1) * N + i], st[(j - 1) * N + i - 1]);
+    let pos, nor, col, rd, idx; const out = [], CH = 24, B = new Float32Array(D3 * D3 * 3), Wg = new Float32Array(D3 * D3), hv = (i, j) => H[clamp(j, 0, N) * W + clamp(i, 0, N)]; this.fine = new Uint8Array(N * N);
+    const P = (gx, gz, k) => { const i = clamp(Math.floor(gx), 0, N - 1), j = clamp(Math.floor(gz), 0, N - 1), u = gx - i, v = gz - j, c = j * W + i, a = H[c], b = H[c + 1], e = H[c + W], d = H[c + W + 1], y = u + v <= 1 ? a + (b - a) * u + (e - a) * v : d + (e - d) * (1 - u) + (b - d) * (1 - v), w = lerp(lerp(wt[c], wt[c + 1], u), lerp(wt[c + W], wt[c + W + 1], u), v), x = gx - S, z = gz - S; let o = 0, nx = 0, nz = 0; if (w > 0.001) { nx = hv(i - 1, j) + hv(i, j) - hv(i + 1, j) - hv(i + 2, j) + hv(i - 1, j + 1) + hv(i, j + 1) - hv(i + 1, j + 1) - hv(i + 2, j + 1); nz = hv(i, j - 1) + hv(i, j) - hv(i, j + 1) - hv(i, j + 2) + hv(i + 1, j - 1) + hv(i + 1, j) - hv(i + 1, j + 1) - hv(i + 1, j + 2); const l = Math.hypot(nx, nz) || 1; nx /= l; nz /= l; const sy = y + (this.noise(x * 0.12 + 3, z * 0.12) - 0.5) * 3, f = sy / 2.1, n = Math.floor(f), t = f - n, led = (t < 0.78 ? t / 0.78 : (1 - t) / 0.22) - 0.45; o = w * (led * (0.22 + 0.42 * L(n)) + (this.noise((x + z) * 0.55 + 7, y * 0.5 + (x - z) * 0.2) - 0.5) * 0.62 + (this.noise(x * 1.7 + y, z * 1.7 - y) - 0.5) * 0.2); } B[k * 3] = x + nx * o; B[k * 3 + 1] = y; B[k * 3 + 2] = z + nz * o; Wg[k] = w; };
+    for (let cj = 0; cj < N; cj += CH) for (let ci = 0; ci < N; ci += CH) { pos = []; nor = []; col = []; rd = []; idx = [];
+    for (let j = Math.max(1, cj); j < Math.min(N - 1, cj + CH); j++) for (let i = Math.max(1, ci); i < Math.min(N - 1, ci + CH); i++) {
+      const c = j * W + i; if (wt[c] + wt[c + 1] + wt[c + W] + wt[c + W + 1] <= 0.01) continue; this.fine[j * N + i] = 1; for (let b = 0; b < D3; b++) for (let a = 0; a < D3; a++) P(i + (a - 1) / D, j + (b - 1) / D, b * D3 + a);
+      const base = pos.length / 3; for (let b = 1; b <= D + 1; b++) for (let a = 1; a <= D + 1; a++) {
+        const k = b * D3 + a, l = (k - 1) * 3, r = (k + 1) * 3, u = (k - D3) * 3, d = (k + D3) * 3, ax = B[r] - B[l], ay = B[r + 1] - B[l + 1], az = B[r + 2] - B[l + 2], bx = B[d] - B[u], by = B[d + 1] - B[u + 1], bz = B[d + 2] - B[u + 2]; let nx = by * az - bz * ay, ny = bz * ax - bx * az, nz = bx * ay - by * ax; let m = Math.hypot(nx, ny, nz) || 1; const u1 = (a - 1) / D, v1 = (b - 1) / D, bl = (A, o, n = 1) => lerp(lerp(A[c * n + o], A[(c + 1) * n + o], u1), lerp(A[(c + W) * n + o], A[(c + W + 1) * n + o], u1), v1), cn = (p, q) => { const X = hv(p - 1, q) - hv(p + 1, q), Z = hv(p, q - 1) - hv(p, q + 1), e = Math.hypot(X, 2, Z); return [X / e, 2 / e, Z / e]; };
+        const s = step01(0, 0.4, Wg[k]); let ox = 0, oy = 0, oz = 0; if (s < 1) { const A = cn(i, j), C = cn(i + 1, j), E = cn(i, j + 1), F = cn(i + 1, j + 1), f = (o) => lerp(lerp(A[o], C[o], u1), lerp(E[o], F[o], u1), v1); ox = f(0); oy = f(1); oz = f(2); }
+        nx = lerp(ox, nx / m, s); ny = lerp(oy, ny / m, s); nz = lerp(oz, nz / m, s); m = Math.hypot(nx, ny, nz) || 1; pos.push(B[k * 3], B[k * 3 + 1], B[k * 3 + 2]); nor.push(nx / m, ny / m, nz / m); col.push(bl(K, 0, 3), bl(K, 1, 3), bl(K, 2, 3)); rd.push(bl(road, 0)); if (a <= D && b <= D) { const q0 = base + (b - 1) * (D + 1) + a - 1; idx.push(q0, q0 + D + 1, q0 + 1, q0 + 1, q0 + D + 1, q0 + D + 2); }
+      }
+    }
+    if (!idx.length) continue; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setAttribute('road', new THREE.Float32BufferAttribute(rd, 1)); g.setIndex(idx); out.push(g); }
+    return out;
+  }
+  mesh(mat, detail = 0) {
+    const { N, S, H, K, road, sea } = this, rock = detail ? this.crag(detail) : null, W = N + 1, g = new THREE.Group(), CH = 46, at = (i, j) => H[clamp(j, 0, N) * W + clamp(i, 0, N)];
     for (let cj = 0; cj < N; cj += CH) for (let ci = 0; ci < N; ci += CH) {
       const w = Math.min(CH, N - ci) + 1, d = Math.min(CH, N - cj) + 1, pos = new Float32Array(w * d * 3), nor = new Float32Array(w * d * 3), col = new Float32Array(w * d * 3), rd = new Float32Array(w * d), idx = [];
       for (let j = 0; j < d; j++) for (let i = 0; i < w; i++) {
         const k = j * w + i, gi = ci + i, gj = cj + j, q = gj * W + gi; pos.set([gi - S, H[q], gj - S], k * 3); const nx = at(gi - 1, gj) - at(gi + 1, gj), nz = at(gi, gj - 1) - at(gi, gj + 1), l = Math.hypot(nx, 2, nz); nor.set([nx / l, 2 / l, nz / l], k * 3); col.set([K[q * 3], K[q * 3 + 1], K[q * 3 + 2]], k * 3); rd[k] = road[q];
-        if (i < w - 1 && j < d - 1 && Math.max(H[q], H[q + 1], H[q + W], H[q + W + 1]) > sea - 4.4) idx.push(k, k + w, k + 1, k + 1, k + w, k + w + 1);
+        if (i < w - 1 && j < d - 1 && !(rock && this.fine[gj * N + gi]) && Math.max(H[q], H[q + 1], H[q + W], H[q + W + 1]) > sea - 4.4) idx.push(k, k + w, k + 1, k + 1, k + w, k + w + 1);
       }
       if (!idx.length) continue; const b = new THREE.BufferGeometry(); b.setAttribute('position', new THREE.BufferAttribute(pos, 3)); b.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); b.setAttribute('color', new THREE.BufferAttribute(col, 3)); b.setAttribute('road', new THREE.BufferAttribute(rd, 1)); b.setIndex(idx); const m = new THREE.Mesh(b, mat); m.castShadow = m.receiveShadow = true; m.matrixAutoUpdate = false; g.add(m);
     }
+    for (const r of rock || []) { const m = new THREE.Mesh(r, mat); m.castShadow = m.receiveShadow = true; m.matrixAutoUpdate = false; g.add(m); }
     return g;
   }
   /** Heights as a texture, so the sea can draw foam along the shore. */
@@ -111,9 +131,9 @@ const NOISE = 'float vh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758
 export function landMaterial(T, tile) {
   const G = T.ground, m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, metalness: 0, envMapIntensity: 0.9 }), C = (c) => ({ value: new THREE.Color(c) }), F = (v) => v.toFixed(2);
   m.onBeforeCompile = (s) => {
-    const nm = noiseMaps(); Object.assign(s.uniforms, { uTime: U.time, uPower: U.power, tA: { value: tile[0] }, tE: { value: tile[1] }, tNa: { value: nm[0] }, tNb: { value: nm[1] }, uRim: RIM, cA: C(G.cliff[0]), cB: C(G.cliff[1]), cC: C(G.cliff[2] || G.cliff[0]), cS: C(G.soil || G.road), cT: C(T.trace), uSea: { value: T.sea0 } });
+    const nm = noiseMaps(); Object.assign(s.uniforms, { uMe: U.me, uCloud: U.cloud, uTime: U.time, uPower: U.power, tA: { value: tile[0] }, tE: { value: tile[1] }, tNa: { value: nm[0] }, tNb: { value: nm[1] }, uRim: RIM, cA: C(G.cliff[0]), cB: C(G.cliff[1]), cC: C(G.cliff[2] || G.cliff[0]), cS: C(G.soil || G.road), cT: C(T.trace), uSea: { value: T.sea0 } });
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float road;varying vec3 vWp,vWn;varying float vR;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvWp=position;vWn=normal;vR=road;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vWp,vWn;varying float vR;uniform sampler2D tA,tE;uniform vec3 cA,cB,cC,cT,cS,uRim;uniform float uTime,uPower,uSea;uniform mat3 normalMatrix;float gSteep,gWet,gBare,sY;vec3 wN,wW;vec4 n1,n2,n3,r1,r2;${TRI}
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vWp,vWn;varying float vR;uniform sampler2D tA,tE;uniform vec3 cA,cB,cC,cT,cS,uRim;uniform float uTime,uPower,uSea,uCloud;uniform vec3 uMe;uniform mat3 normalMatrix;float gSteep,gWet,gBare,sY;vec3 wN,wW;vec4 n1,n2,n3,r1,r2;${TRI}
         float st1(float y){return texture2D(tNa,vec2(y*.052,.31)).r;}float st2(float y){return texture2D(tNa,vec2(y*.17,.73)).r;}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
         wN=normalize(vWn);wW=triW(wN);vec2 q=vWp.xz;n1=texture2D(tNa,q*.021);n2=texture2D(tNa,q*.13+.4);n3=texture2D(tNa,q*.62);
@@ -130,13 +150,15 @@ export function landMaterial(T, tile) {
         ck=mix(ck,tp*.9,smoothstep(.5,.74,wN.y+(n2.r-.5)*.3)*.6);
         float occ=.72+.28*clamp(lum/max(.02,dot(base,vec3(.3,.6,.1))),0.,1.);
         diffuseColor.rgb=mix(tp,ck*occ,gSteep);
-        gWet=1.-smoothstep(uSea+.05,uSea+.9+n2.r*.5,vWp.y);diffuseColor.rgb*=mix(1.,.45,gWet);`)
+        gWet=1.-smoothstep(uSea+.05,uSea+.9+n2.r*.5,vWp.y);diffuseColor.rgb*=mix(1.,.45,gWet);
+        diffuseColor.rgb*=1.-uCloud*smoothstep(.44,.66,texture2D(tNa,vWp.xz*.0042+uTime*vec2(.0016,.0009)).r);`)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(mix(.98,.86,max(gBare,gSteep))-n3.g*.12,.28,gWet);')
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         {vec3 f1,c1,f2,c2;triB(vWp*.62,wW,f1,c1);triB(vWp*.19+.3,wW,f2,c2);float e=.06,dg=(st1(sY+e*2.)-st1(sY-e*2.))*1.6+(st2(sY+e)-st2(sY-e))*1.8;
           vec3 g=f1*mix(.7,.35,gSteep)+c1*mix(.3+.25*gBare,.4,gSteep)+c2*mix(.3,.85,gSteep);g.y-=dg*gSteep*gSteep*1.9;g-=wN*dot(g,wN);normal=normalize(normal-normalMatrix*g);}`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
         float pw=pow(.5+.5*sin(length(vWp.xz)*.3-uTime*2.2),5.);totalEmissiveRadiance+=cT*texture2D(tE,uvT).r*uPower*(.25+2.4*pw)*(1.-gSteep)*(1.-vR)*${F(G.traces ?? 1)};
+        {float md=distance(vWp,uMe),nr=smoothstep(7.5,.8,md+(n2.r-.5)*2.);totalEmissiveRadiance+=cT*texture2D(tE,uvT).r*nr*1.5*(1.-gSteep)*(1.-vR*.7)+vec3(1.,.66,.28)*diffuseColor.rgb*smoothstep(5.,.4,md)*.32;}
         {float fr=pow(1.-clamp(dot(normalize(vViewPosition),normal),0.,1.),4.);totalEmissiveRadiance+=uRim*diffuseColor.rgb*fr*.35;}`);
   };
   return m;
@@ -150,12 +172,12 @@ export function stones(land, T, floors = []) {
 }
 
 /** Tufts that sway in the wind and bend away from Filo. */
-export function grass(land, G, quality, floors = []) {
+export function grass(land, G, quality, floors = [], glow = '#ffcf5a') {
   const g = new THREE.Group(), pos = [], col = [], nor = [], B = { n: 9, h: 0.44, w: 0.032, lean: 0.5, ...G.blades };
   for (let i = 0; i < B.n; i++) { const a = i * 2.4 + 0.3, x = Math.sin(a), z = Math.cos(a), h = B.h * (0.55 + (i * 37 % 10) / 14), r = 0.03 + (i % 5) * 0.075, sx = z * B.w, sz = -x * B.w, P = (t, s) => { const o = r + B.lean * h * t * t, k = 1 - t * 0.55; return [x * o + sx * s * k, h * t * (1 - 0.12 * t), z * o + sz * s * k]; }, c = (t) => { const v = 0.34 + 0.95 * t; col.push(v, v, v * 0.92); };
     for (const [u, v, w, tu, tv, tw] of [[P(0, -1), P(0, 1), P(0.55, 1), 0, 0, 0.55], [P(0, -1), P(0.55, 1), P(0.55, -1), 0, 0.55, 0.55], [P(0.55, -1), P(0.55, 1), P(1, 0), 0.55, 0.55, 1]]) { pos.push(...u, ...v, ...w); c(tu); c(tv); c(tw); for (let k = 0; k < 3; k++) nor.push(x * 0.35, 1, z * 0.35); } }
   const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
-  const m = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), who = g.who = { value: V(0, -99, 0) }; m.onBeforeCompile = (s) => { s.uniforms.uTime = U.time; s.uniforms.who = who; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uTime;uniform vec3 who;').replace('#include <begin_vertex>', `vec3 at=vec3(instanceMatrix[3]);float far=distance(at.xz,cameraPosition.xz);vec3 transformed=position*vec3(1.+smoothstep(12.,45.,far)*.9,smoothstep(62.,38.,far),1.+smoothstep(12.,45.,far)*.9);float bend=position.y*position.y;float wv=sin(uTime*1.9+at.x*.35+at.z*.28)+.5*sin(uTime*3.7+at.x*.9);vec3 aw=at-who;float dd=length(aw.xz);float ps=smoothstep(1.5,.2,dd)*step(abs(aw.y),1.6);mat3 bm=mat3(instanceMatrix);vec3 wd=vec3(wv*.16,0.,wv*.09)*bend*${(B.sway ?? 1).toFixed(2)}+vec3(aw.x,-.7,aw.z)/max(dd,.3)*ps*.55*position.y;transformed+=wd*bm/dot(bm[0],bm[0]);`); s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz);'); };
+  const m = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), who = g.who = { value: V(0, -99, 0) }; m.onBeforeCompile = (s) => { s.uniforms.uTime = U.time; s.uniforms.who = who; Object.assign(s.uniforms, { uPower: U.power, uCloud: U.cloud, tNa: { value: noiseMaps()[0] }, cT: { value: new THREE.Color(glow) } }); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uTime,uPower,uCloud;uniform vec3 who;uniform sampler2D tNa;varying float vG,vC;').replace('#include <begin_vertex>', `vec3 at=vec3(instanceMatrix[3]);float far=distance(at.xz,cameraPosition.xz);vec3 transformed=position*vec3(1.+smoothstep(12.,45.,far)*.9,smoothstep(62.,38.,far),1.+smoothstep(12.,45.,far)*.9);float bend=position.y*position.y;float wv=sin(uTime*1.9+at.x*.35+at.z*.28)+.5*sin(uTime*3.7+at.x*.9);vec3 aw=at-who;float dd=length(aw.xz);float ps=smoothstep(1.5,.2,dd)*step(abs(aw.y),1.6);mat3 bm=mat3(instanceMatrix);vec3 wd=vec3(wv*.16,0.,wv*.09)*bend*${(B.sway ?? 1).toFixed(2)}+vec3(aw.x,-.7,aw.z)/max(dd,.3)*ps*.55*position.y;transformed+=wd*bm/dot(bm[0],bm[0]);float tip=smoothstep(.1,.42,position.y);vG=tip*(smoothstep(4.6,.5,distance(at,who))*.42+pow(.5+.5*sin(length(at.xz)*.3-uTime*2.2),9.)*uPower*.3);vC=1.-uCloud*smoothstep(.44,.66,texture2D(tNa,at.xz*.0042+uTime*vec2(.0016,.0009)).r);`); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vG,vC;uniform vec3 cT;').replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb*=vC;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance+=mix(diffuseColor.rgb*2.,cT,.45)*vG;').replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz);'); };
   const R = seeded(77), CH = 24, M = new THREE.Matrix4(), Q = new THREE.Quaternion(), P = V(), Sc = V(), up = V(0, 1, 0), cols = (G.grass || ['#5fc46a', '#3f9e5a']).map((c) => new THREE.Color(c)), per = Math.round(CH * CH * (G.thick ?? 0.55));
   for (let cx = -land.S; cx < land.S; cx += CH) for (let cz = -land.S; cz < land.S; cz += CH) { const list = []; for (let i = 0; i < per; i++) { const x = cx + R() * CH, z = cz + R() * CH, clump = land.fbm(x * 0.13 + 50, z * 0.13 + 50), s = (0.55 + R() * 0.75) * step01(0.26, 0.5, clump + 0.08), c = R(); if (clump < 0.3 || Math.abs(x) > land.S - 2 || Math.abs(z) > land.S - 2) continue; const h = land.h(x, z); if (h < land.sea + 0.9 || land.onRoad(x, z) > 0.2 || land.n(x, z, P).y < 0.8 || floors.some((k) => Math.abs(k.y - h) < 1.5 && Math.hypot(k.x - x, k.z - z) < k.r)) continue; list.push([x, h - 0.03, z, s, c]); }
     if (!list.length) continue; const im = new THREE.InstancedMesh(geo, m, list.length); list.forEach(([x, y, z, s, c], i) => { im.setMatrixAt(i, M.compose(P.set(x, y, z), Q.setFromAxisAngle(up, c * 20), Sc.set(s, s, s))); im.setColorAt(i, C2.copy(cols[(c * cols.length) | 0]).multiplyScalar(0.7 + (c * 7 % 1) * 0.5)); }); im.receiveShadow = true; im.computeBoundingSphere(); im.userData.full = list.length; im.userData.x = cx + CH / 2; im.userData.z = cz + CH / 2; g.add(im); }

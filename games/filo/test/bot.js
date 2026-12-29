@@ -4,7 +4,7 @@
   const g = window.__game, I = g.input, D = 1 / 60; I.bot = { x: 0, y: 0 }; const log = [];
   const P = () => g.player, wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const B = window.bot = { log, note: (s) => log.push(s),
-    step() { if (g.ui.queue) { g.ui.queue.n = 1e4; g.ui.queue.t = 1; I.press('act'); I.release('act'); } if (g.ui.panel) g.ui.panel.querySelector('[data-x]')?.click(); g.step(D); g.cam.shake = 0; },
+    step() { if (g.film) g.film.end(); if (g.ui.queue) { g.ui.queue.n = 1e4; g.ui.queue.t = 1; I.press('act'); I.release('act'); } if (g.ui.panel) g.ui.panel.querySelector('[data-x]')?.click(); g.step(D); g.cam.shake = 0; },
     aim(x, z) { const p = P().pos; g.cam.yaw = Math.atan2(p.x - x, p.z - z); },
     tap(k) { I.press(k); B.step(); I.release(k); },
     idle(s) { I.bot.x = I.bot.y = 0; I.bot.glide = false; for (let i = 0; i < s * 60; i++) B.step(); },
@@ -55,5 +55,5 @@
     dodge(boss, r = 10.5, dir = 1) { const q = P().pos, c = boss.c, a = Math.atan2(q.x - c.x, q.z - c.z) + 0.35 * dir, x = c.x + Math.sin(a) * r, z = c.z + Math.cos(a) * r; B.aim(x, z); I.bot.y = 1; },
     seek(x, z) { B.aim(x, z); I.bot.y = Math.min(1, Math.hypot(x - P().pos.x, z - P().pos.z) / 1.5); },
     enter(id, tools = {}, fight) { g.save.tools = tools; g.enter(id); B.lv = id; if (!fight) B.calm(); g.ui.root.querySelector('#card')?.remove(); B.idle(0.3); }, falls: 0 };
-  g.ui.layer.innerHTML = ''; g.begin(); g.ui.queue = null; g.ui.dlg?.remove(); g.timers.length = 0;
+  g.ui.layer.innerHTML = ''; g.begin(); g.film?.end(); g.ui.queue = null; g.ui.dlg?.remove(); g.timers.length = 0;
 })();

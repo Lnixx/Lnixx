@@ -1,7 +1,7 @@
 // Checks the parts the robot player skips: real keys, real touches, sound and saving.
 import { open } from './lib.mjs';
 const out = [], T = (n, ok, more = '') => out.push([n, !!ok, more]);
-const prep = (p) => p.evaluate(() => { const g = __game; g.ui.layer.innerHTML = ''; g.begin(); g.ui.queue = null; g.ui.dlg?.remove(); g.timers.length = 0; g.enter('hub', 'town'); g.run(0.5); });
+const prep = (p) => p.evaluate(() => { const g = __game; g.ui.layer.innerHTML = ''; g.begin(); g.film?.end(); g.ui.queue = null; g.ui.dlg?.remove(); g.timers.length = 0; g.enter('hub', 'town'); g.run(0.5); });
 const pos = (p) => p.evaluate(() => [...__game.player.pos.toArray(), __game.player.vel.y, __game.cam.yaw]);
 const run = (p, s) => p.evaluate((s) => __game.run(s), s);
 async function keys() {
@@ -30,8 +30,8 @@ async function sound() {
   await p.evaluate(() => { const o = AudioNode.prototype.connect; AudioNode.prototype.connect = function (d, ...r) { if (d instanceof AudioDestinationNode) { const an = window.__an = this.context.createAnalyser(); an.fftSize = 2048; o.call(this, an); } return o.call(this, d, ...r); }; });
   await p.click('text=Play'); await prep(p); await p.evaluate(() => setInterval(() => __game.sound.update(), 60)); await p.waitForTimeout(300);
   const meter = (ms) => p.evaluate(async (ms) => { const an = window.__an; if (!an) return null; const d = new Float32Array(2048); let pk = 0, s = 0, n = 0; const t = performance.now(); while (performance.now() - t < ms) { an.getFloatTimeDomainData(d); for (const x of d) { pk = Math.max(pk, Math.abs(x)); s += x * x; n++; } await new Promise((q) => setTimeout(q, 40)); } return [pk, Math.sqrt(s / n)]; }, ms);
-  for (const n of ['town', 'ferro', 'litmus', 'gear', 'tower', 'boss', 'finale']) { await p.evaluate((n) => __game.sound.play(n), n); await p.waitForTimeout(500); const m = await meter(1500); T(`sound: ${n} choir sings`, m && m[1] > 0.004 && m[0] <= 1, m ? `peak ${m[0].toFixed(2)}, level ${m[1].toFixed(3)}` : 'no sound'); }
-  await p.evaluate(() => __game.sound.play(null)); await p.waitForTimeout(1200); await p.evaluate(() => ['jump', 'get', 'spin', 'slam', 'fix'].forEach((s, i) => setTimeout(() => __game.sound.sfx(s), i * 220))); const m = await meter(1500); T('sound: mouth effects play without clipping', m && m[0] > 0.02 && m[0] <= 1, m && `peak ${m[0].toFixed(2)}`); T('sound: no page errors', !errors.length, errors[0]); await b.close();
+  for (const n of ['town', 'ferro', 'litmus', 'gear', 'tower', 'boss', 'storm', 'finale']) { await p.evaluate((n) => __game.sound.play(n), n); await p.waitForTimeout(500); const m = await meter(1500); T(`sound: ${n} can be heard`, m && m[1] > 0.002 && m[0] <= 1, m ? `peak ${m[0].toFixed(2)}, level ${m[1].toFixed(3)}` : 'no sound'); }
+  await p.evaluate(() => __game.sound.play(null)); await p.waitForTimeout(1200); await p.evaluate(() => ['jump', 'get', 'spin', 'slam', 'fix'].forEach((s, i) => setTimeout(() => __game.sound.sfx(s), i * 220))); const m = await meter(1500); T('sound: effects play without clipping', m && m[0] > 0.02 && m[0] <= 1, m && `peak ${m[0].toFixed(2)}`); T('sound: no page errors', !errors.length, errors[0]); await b.close();
 }
 async function save() {
   const { b, p, errors } = await open({ size: { width: 700, height: 420 } }); await prep(p);

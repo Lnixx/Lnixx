@@ -1,80 +1,119 @@
-// Everything you hear is a synthesised human-style voice: a small choir that
-// sings vowels, plus mouth sounds for effects. There are no instruments.
+// Everything you hear is a sound of the world: wind, water, footsteps, knocks,
+// creaks, thunder, and machines chattering. There is no music, no singing and
+// no instrument anywhere in the game, and rewards never play a tune.
 import { clamp, rand, pick } from './util.js';
 
 const VOW = { a: [[800, 1], [1150, 0.6], [2900, 0.22]], o: [[450, 1], [800, 0.5], [2830, 0.1]], u: [[325, 1], [700, 0.3], [2530, 0.06]], e: [[400, 1], [1700, 0.4], [2600, 0.22]], i: [[290, 1], [2100, 0.35], [2900, 0.22]], m: [[250, 1], [1100, 0.08], [2200, 0.03]] };
-// Songs: chords are scale degrees per bar; melody is [degree, eighths] with null for a breath.
-const SONGS = {
-  town: { root: 57, scale: [0, 2, 4, 5, 7, 9, 11], bpm: 92, chords: [0, 3, 4, 0, 5, 3, 1, 4], vow: 'o', mel: [[4, 2], [5, 1], [4, 1], [2, 3], [null, 1], [3, 2], [5, 2], [4, 3], [null, 1], [4, 2], [5, 1], [7, 1], [6, 2], [4, 2], [2, 6], [null, 2], [5, 2], [7, 2], [8, 3], [7, 1], [5, 2], [3, 2], [4, 3], [null, 1], [3, 2], [2, 1], [1, 1], [3, 2], [2, 2], [1, 6], [null, 2]] },
-  ferro: { root: 50, scale: [0, 1, 4, 5, 7, 8, 10], bpm: 96, chords: [0, 0, 1, 0, 3, 1, 6, 0], vow: 'a', mel: [[4, 3], [5, 1], [4, 2], [2, 2], [1, 2], [2, 1], [1, 1], [0, 4], [1, 2], [2, 2], [3, 1], [2, 1], [1, 2], [0, 6], [null, 2], [7, 3], [8, 1], [7, 2], [5, 2], [4, 3], [5, 1], [4, 2], [2, 2], [3, 2], [2, 1], [1, 1], [2, 2], [1, 2], [0, 6], [null, 2]] },
-  litmus: { root: 60, scale: [0, 2, 4, 6, 7, 9, 11], bpm: 80, chords: [0, 1, 0, 4, 5, 1, 2, 0], vow: 'u', mel: [[7, 4], [6, 2], [4, 2], [5, 6], [null, 2], [4, 2], [6, 2], [7, 2], [9, 2], [8, 6], [null, 2], [9, 3], [8, 1], [7, 4], [5, 4], [3, 2], [5, 2], [6, 4], [4, 4], [4, 6], [null, 2]] },
-  gear: { root: 55, scale: [0, 2, 4, 5, 7, 9, 10], bpm: 116, chords: [0, 6, 3, 0, 0, 6, 3, 4], vow: 'a', mel: [[0, 1], [2, 1], [4, 2], [4, 1], [5, 1], [4, 2], [6, 2], [5, 1], [4, 1], [3, 3], [null, 1], [5, 1], [5, 1], [4, 1], [3, 1], [2, 2], [3, 2], [4, 6], [null, 2], [0, 1], [2, 1], [4, 2], [7, 2], [6, 2], [6, 1], [5, 1], [4, 1], [3, 1], [5, 3], [null, 1], [5, 2], [4, 1], [3, 1], [2, 2], [1, 2], [0, 6], [null, 2]] },
-  tower: { root: 52, scale: [0, 2, 3, 5, 7, 8, 10], bpm: 84, chords: [0, 5, 3, 4, 0, 2, 5, 4], vow: 'o', mel: [[7, 4], [6, 1], [5, 1], [4, 2], [5, 6], [null, 2], [3, 2], [5, 2], [7, 2], [5, 2], [4, 6], [null, 2], [7, 3], [8, 1], [9, 4], [8, 2], [7, 2], [6, 4], [5, 2], [6, 2], [7, 2], [5, 2], [4, 6], [null, 2]] },
-  boss: { root: 48, scale: [0, 2, 3, 5, 7, 8, 11], bpm: 138, chords: [0, 0, 5, 4, 0, 3, 5, 4], vow: 'a', drive: true, mel: [[7, 2], [null, 1], [7, 1], [8, 2], [7, 2], [4, 4], [null, 4], [5, 2], [null, 1], [5, 1], [7, 2], [5, 2], [4, 6], [null, 2], [7, 2], [null, 1], [7, 1], [9, 2], [8, 2], [7, 4], [5, 4], [5, 2], [7, 2], [8, 2], [9, 2], [8, 6], [null, 2]] },
-  finale: { root: 57, scale: [0, 2, 4, 5, 7, 9, 11], bpm: 76, chords: [0, 4, 5, 3, 0, 4, 3, 0], vow: 'a', mel: [[7, 4], [8, 2], [9, 2], [8, 4], [6, 4], [7, 4], [5, 2], [4, 2], [5, 6], [null, 2], [7, 4], [9, 2], [11, 2], [10, 4], [8, 4], [9, 2], [8, 2], [7, 2], [8, 2], [7, 8]] },
+// How each place sounds. Beds always run; events happen by chance, so many a minute.
+const PLACE = {
+  town: { wind: 0.5, tone: 380, grass: 0.55, sea: 0.5, ev: { chat: 9, crackle: 10, creak: 3, gust: 4 } },
+  ferro: { wind: 0.85, tone: 560, grass: 0.12, sand: 0.5, sea: 0.2, ev: { pebbles: 7, iron: 5, gust: 7 } },
+  litmus: { wind: 0.3, tone: 300, grass: 0.35, sea: 0.7, fizz: 0.5, ev: { bubble: 34, drip: 16, gust: 2 } },
+  gear: { wind: 0.4, tone: 450, grass: 0.3, sea: 0.25, ev: { paper: 9, clock: 7, creak: 5, ratchet: 4 } },
+  tower: { wind: 1.1, tone: 700, grass: 0.1, sea: 0.4, rumble: 0.5, ev: { thunder: 4, crackle: 14, iron: 3, gust: 8 } },
+  boss: { wind: 0.7, tone: 260, rumble: 1, ev: { thunder: 3, iron: 8, crackle: 8 } },
+  storm: { wind: 1.6, tone: 620, grass: 0.3, rain: 1, rumble: 0.9, ev: { thunder: 16, gust: 14 } },
+  finale: { wind: 0.35, tone: 340, grass: 0.5, sea: 0.6, ev: { chat: 16, crackle: 8, gust: 3 } },
+  hush: { wind: 0.18, tone: 300, ev: {} },
 };
-const hz = (m) => 440 * 2 ** ((m - 69) / 12);
 
 export class Sound {
-  constructor() { this.vVoice = 0.75; this.vFx = 0.8; this.song = null; this.want = null; this.duck = 1; }
+  constructor() { this.vVoice = 0.75; this.vFx = 0.8; this.place = null; this.want = null; this.duck = 1; this.water = 0; this.high = 0; this.life = 1; this.ear = { x: 0, y: 0, z: 0, yaw: 0 }; this.spots = []; }
   /** Must run inside a click or key press. */
   start() {
     if (this.ctx) { this.ctx.resume?.().catch(() => {}); return; }
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
     try {
-      const c = this.ctx = new AC(), n = (this.noise = c.createBuffer(1, c.sampleRate, c.sampleRate)).getChannelData(0); for (let i = 0; i < n.length; i++) n[i] = Math.random() * 2 - 1;
-      const comp = c.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 5; comp.connect(c.destination);
-      const ir = c.createBuffer(2, c.sampleRate * 2.4, c.sampleRate); for (let k = 0; k < 2; k++) { const d = ir.getChannelData(k); let lp = 0; for (let i = 0; i < d.length; i++) { const t = i / d.length; lp += (Math.random() * 2 - 1 - lp) * (0.5 - t * 0.4); d[i] = lp * (1 - t) ** 3.2; } }
-      const rv = c.createConvolver(); rv.buffer = ir; const rg = c.createGain(); rg.gain.value = 0.55; rv.connect(rg).connect(comp);
-      this.bus = c.createGain(); this.bus.connect(comp); const s1 = c.createGain(); s1.gain.value = 0.6; this.bus.connect(s1).connect(rv);
-      this.fx = c.createGain(); this.fx.connect(comp); const s2 = c.createGain(); s2.gain.value = 0.16; this.fx.connect(s2).connect(rv);
-      this.volumes(); this.next = c.currentTime + 0.15; c.resume?.().catch(() => {}); if (this.want) this.play(this.want);
+      const c = this.ctx = new AC(), sr = c.sampleRate, buf = (sec, f) => { const b = c.createBuffer(1, sr * sec | 0, sr), d = b.getChannelData(0); f(d); let dc = 0, e = 0; for (const x of d) dc += x; dc /= d.length; let hp = 0; for (let i = 0; i < d.length; i++) { hp += (d[i] - dc - hp) * 0.008; d[i] -= dc + hp; e += d[i] * d[i]; } e = 0.25 / Math.sqrt(e / d.length); for (let i = 0; i < d.length; i++) d[i] *= e; const m = Math.min(4000, d.length >> 2); for (let i = 0; i < m; i++) { const k = i / m; d[i] = d[i] * Math.sqrt(k) + d[d.length - m + i] * Math.sqrt(1 - k); } return b; };
+      this.noise = buf(1.5, (d) => { for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; });
+      this.pink = buf(5, (d) => { let a = 0, b = 0, e = 0; for (let i = 0; i < d.length; i++) { const w = Math.random() * 2 - 1; a = 0.99765 * a + w * 0.099; b = 0.963 * b + w * 0.2965; e = 0.57 * e + w * 1.0527; d[i] = (a + b + e + w * 0.1848) * 0.16; } });
+      this.brown = buf(6, (d) => { let a = 0; for (let i = 0; i < d.length; i++) { a = (a + (Math.random() * 2 - 1) * 0.03) / 1.003; d[i] = a * 2.6; } });
+      const comp = this.master = c.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 4; const lim = c.createDynamicsCompressor(); lim.threshold.value = -5; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = 0.001; lim.release.value = 0.12; const trim = c.createGain(); trim.gain.value = 0.62; comp.connect(lim).connect(trim).connect(c.destination); this.out = trim;
+      const ir = c.createBuffer(2, sr * 2 | 0, sr); for (let k = 0; k < 2; k++) { const d = ir.getChannelData(k); let lp = 0; for (let i = 0; i < d.length; i++) { const t = i / sr; lp += (Math.random() * 2 - 1 - lp) * (0.1 + 0.5 * Math.exp(-t * 3)); d[i] = lp * Math.exp(-t * 3.4) * Math.min(1, (2 - t) * 4); } }
+      const rv = this.rv = c.createConvolver(); rv.buffer = ir; const rg = c.createGain(); rg.gain.value = 0.5; rv.connect(rg).connect(comp); const send = (n, k) => { const g = c.createGain(); g.gain.value = k; n.connect(g).connect(rv); };
+      this.bus = c.createGain(); this.bus.gain.value = 0; this.bus.connect(comp); send(this.bus, 0.22); this.fx = c.createGain(); this.fx.connect(comp); send(this.fx, 0.13);
+      // Beds that never stop, only swell and fade
+      const bed = (b, o = {}) => { const s = c.createBufferSource(); s.buffer = b; s.loop = true; if (o.rate) s.playbackRate.value = o.rate; let n = s; const F = []; for (const [type, f, q] of o.f || []) { const x = c.createBiquadFilter(); x.type = type; x.frequency.value = f; x.Q.value = q || 0.7; n.connect(x); n = x; F.push(x); } const g = c.createGain(); g.gain.value = 0; let e = n; if (o.pan && c.createStereoPanner) { const p = c.createStereoPanner(); p.pan.value = o.pan; n.connect(p); e = p; } e.connect(g).connect(this.bus); s.start(0, Math.random() * b.duration); return { g: g.gain, F }; };
+      this.beds = { windL: bed(this.pink, { f: [['bandpass', 400, 0.9], ['lowpass', 1500]], pan: -0.7 }), windR: bed(this.pink, { f: [['bandpass', 460, 0.9], ['lowpass', 1500]], pan: 0.7, rate: 0.93 }), low: bed(this.brown, { f: [['lowpass', 260]] }), grass: bed(this.noise, { f: [['highpass', 2600], ['lowpass', 7500]], rate: 0.8 }), sea: bed(this.brown, { f: [['lowpass', 900]], rate: 1.3 }), foam: bed(this.pink, { f: [['bandpass', 2400, 0.4]] }), brook: bed(this.pink, { f: [['bandpass', 1300, 0.8]], rate: 1.6 }), sand: bed(this.noise, { f: [['bandpass', 5200, 0.8]], rate: 0.6 }), fizz: bed(this.noise, { f: [['highpass', 6000]], rate: 1.2 }), rain: bed(this.noise, { f: [['highpass', 1400], ['lowpass', 8000]] }), rumble: bed(this.brown, { f: [['lowpass', 75]], rate: 0.7 }) };
+      this.t = 0; this.gust = 0.5; this.gT = 0.5; this.wave = 0; this.volumes(); c.resume?.().catch(() => {}); if (this.want) this.play(this.want);
     } catch { this.ctx = null; }
   }
-  volumes() { if (!this.ctx) return; const t = this.ctx.currentTime; this.bus.gain.setTargetAtTime(this.vVoice * 1.15 * this.duck, t, 0.15); this.fx.gain.setTargetAtTime(this.vFx * 1, t, 0.05); }
-  setDuck(d) { if (d !== this.duck) { this.duck = d; this.volumes(); } }
-  play(name) { this.want = name; if (!this.ctx || this.song === name) return; this.song = name; const s = SONGS[name]; if (!s) return; this.beat = 0; this.next = Math.max(this.next, this.ctx.currentTime + 0.25); this.seq = []; let t = 0; for (const [d, l] of s.mel) { this.seq.push([t, d, l]); t += l; } this.len = s.chords.length * 8; this.pass = 0; }
-  update() {
-    const c = this.ctx; if (!c || !this.song || c.state !== 'running') return; const s = SONGS[this.song], e = 30 / s.bpm; if (this.next < c.currentTime - 0.3) this.next = c.currentTime + 0.05;
-    while (this.next < c.currentTime + 0.35) {
-      const b = this.beat % this.len, bar = b / 8 | 0, in8 = b % 8, t = this.next, ch = s.chords[bar], deg = (d) => s.root + s.scale[((d % 7) + 7) % 7] + 12 * Math.floor(d / 7);
-      if (in8 === 0) { const l = e * 8 * 0.97; this.sing(hz(deg(ch + 2)), t, l, this.pass % 2 ? 'o' : 'u', 0.13, -0.5); this.sing(hz(deg(ch + 4)), t + 0.02, l, this.pass % 2 ? 'a' : 'u', 0.11, 0.5); }
-      if (s.drive ? in8 % 2 === 0 || in8 === 7 : in8 === 0 || in8 === 3 || in8 === 6) this.dum(hz(deg(in8 === 6 && !s.drive ? ch + 4 : ch) - 12), t, e * 1.5, s.drive ? 0.42 : 0.36);
-      if (s.drive || this.pass % 4 !== 3) for (const [q, d, l] of this.seq) if (q === b && d !== null) { this.sing(hz(deg(d) + (s.root < 54 ? 12 : 0)), t + rand(0.012), e * l * 0.96, l > 3 ? s.vow : pick([s.vow, 'a', 'o']), 0.2, 0.05, true); if (this.pass % 2) this.sing(hz(deg(d - 2) + (s.root < 54 ? 12 : 0)), t + 0.015, e * l * 0.95, s.vow, 0.09, -0.25); }
-      this.beat++; this.next += e; if (this.beat % this.len === 0) this.pass++;
-    }
+  volumes() { if (!this.ctx) return; const t = this.ctx.currentTime; this.bus.gain.setTargetAtTime(this.vVoice * 1.25 * this.duck, t, 0.25); this.fx.gain.setTargetAtTime(this.vFx, t, 0.05); }
+  setDuck(d) { d = Math.max(d, 0.55); if (d !== this.duck) { this.duck = d; this.volumes(); } }
+  /** Changes the place you hear. */
+  play(name) { this.want = name; this.place = name; }
+
+  /** Called every frame: moves the air, the water and the small things that happen. */
+  update(dt = 1 / 60) {
+    const c = this.ctx; if (!c || c.state !== 'running') return; const P = PLACE[this.place] || PLACE.hush; this.t += dt;
+    for (const k in P.ev) if (Math.random() < P.ev[k] / 60 * dt * (k === 'chat' ? this.life : 1)) this.event(k);
+    for (const s of this.spots) { s.t = (s.t ?? Math.random() * s.every) - dt; if (s.t < 0) { s.t = s.every * rand(0.8, 1.25); const d = Math.hypot(s.pos.x - this.ear.x, s.pos.y - this.ear.y, s.pos.z - this.ear.z); if (d < s.r) this.event(s.kind, s.pos, (1 - d / s.r) ** 1.5); } }
+    this.k = (this.k || 0) - dt; if (this.k > 0) return; this.k = 0.1; const t = c.currentTime, B = this.beds, set = (p, v, s = 0.35) => p.setTargetAtTime(v, t, s);
+    // gusts wander between calm and strong; waves roll in and drag back
+    if (Math.random() < 0.02) this.gT = Math.random(); this.gust += (this.gT - this.gust) * 0.045; const w = (P.wind || 0) * (0.45 + this.gust * 0.9) * (1 + this.high * 0.6), f = (P.tone || 400) * (0.7 + this.gust * 0.8); this.wave += 0.1 / 8.5; const wv = Math.max(0, Math.sin(this.wave * Math.PI * 2)) ** 1.6, sea = P.sea || 0, wt = this.water;
+    set(B.windL.g, w * 0.55); set(B.windR.g, w * 0.55 * (0.7 + 0.5 * Math.sin(this.t * 0.31))); set(B.windL.F[0].frequency, f, 0.8); set(B.windR.F[0].frequency, f * (1.1 + 0.2 * Math.sin(this.t * 0.23)), 0.8); set(B.low.g, w * 0.16); set(B.grass.g, (P.grass || 0) * (0.02 + this.gust ** 2 * 0.13)); set(B.sand.g, (P.sand || 0) * this.gust ** 2 * 0.2); set(B.sea.g, sea * (0.05 + 0.24 * wv) * (0.3 + wt)); set(B.foam.g, sea * (0.02 + 0.22 * wv * wv) * (0.25 + wt)); set(B.brook.g, wt * 0.3 * (0.8 + Math.random() * 0.4), 0.12); set(B.brook.F[0].frequency, 900 + Math.random() * 900, 0.12); set(B.fizz.g, (P.fizz || 0) * 0.03 * (0.5 + Math.random())); set(B.rain.g, (P.rain || 0) * 0.26); set(B.rumble.g, (P.rumble || 0) * (0.3 + 0.16 * Math.sin(this.t * 0.7)));
+    if (wt > 0.25 && Math.random() < wt * 0.25) this.drop(rand(500, 1300), 0.03 + wt * 0.05, rand(-0.6, 0.6));
   }
-  chain(vow, dest, t, glideTo, dur) { // vowel filter bank
+  /** Something happening nearby, or at a spot in the world. */
+  event(k, pos, g = rand(0.35, 0.9)) {
+    let pan = rand(-0.8, 0.8); if (pos) { const a = Math.atan2(pos.x - this.ear.x, pos.z - this.ear.z) - this.ear.yaw; pan = clamp(-Math.sin(a) * 0.8, -0.8, 0.8); } const o = { pan, out: this.bus };
+    ({
+      gust: () => { this.gT = 1; }, chat: () => { const p = rand(150, 420), n = 2 + Math.random() * 4 | 0; for (let i = 0; i < n; i++) this.syl(p * rand(0.85, 1.2), p * rand(0.8, 1.15), rand(0.08, 0.14), pick(['a', 'o', 'e']), pick(['a', 'i', 'o', 'm']), 0.05 * g, i * rand(0.12, 0.17), 0, o); },
+      crackle: () => { for (let i = 0; i < 5; i++) this.puff(1, 0.012, 5200, 3200, 0.1 * g, Math.random() * 0.25, 3, o); }, creak: () => this.creak(rand(34, 52), rand(0.4, 0.9), 0.16 * g, [520, 1130, 1900], o), iron: () => { this.creak(rand(24, 38), rand(0.7, 1.3), 0.12 * g, [340, 870, 2150], o); this.knock([410, 1090, 2330], 22, 0.14 * g, 0.5, o); },
+      pebbles: () => { let t = 0; for (let i = 0; i < 7; i++) { this.knock([rand(1200, 2600), rand(2800, 4200)], 7, 0.22 * g * (1 - i / 9), t, o); t += rand(0.04, 0.16) * (1 + i * 0.12); } }, bubble: () => { const n = 1 + Math.random() * 4 | 0; for (let i = 0; i < n; i++) this.drop(rand(300, 760), 0.12 * g, pan, i * rand(0.07, 0.13), this.bus); }, drip: () => this.drop(rand(900, 1700), 0.13 * g, pan, 0, this.bus),
+      paper: () => { let t = 0; for (let i = 0; i < 6; i++) { this.puff(1, rand(0.03, 0.09), rand(2500, 4500), rand(2000, 5500), 0.13 * g, t, 1.4, o); t += rand(0.04, 0.11); } }, clock: () => { for (let i = 0; i < 6; i++) this.knock([rand(2300, 2700), 3900], 9, 0.1 * g, i * 0.5 + rand(0.02), o); }, ratchet: () => { for (let i = 0; i < 8; i++) this.knock([1700, 3100], 6, 0.1 * g, i * rand(0.045, 0.055), o); },
+      thunder: () => { this.onStrike?.(g); setTimeout(() => this.thunder(g, pan), 200 + (1 - g) * 1800); }, mill: () => this.puff(1, 0.7, 260, 520, 0.16 * g, 0, 0.8, o), hiss: () => this.puff(1, 0.8, 3200, 4200, 0.08 * g, 0, 0.7, o), cog: () => this.knock([rand(620, 700), 1480, 2600], 8, 0.16 * g, 0, o),
+    }[k] || (() => {}))();
+  }
+
+  // --------------------------------------------------------- small makers
+  to(out, pan) { const c = this.ctx, g = c.createGain(); if (pan && c.createStereoPanner) { const p = c.createStereoPanner(); p.pan.value = pan; g.connect(p).connect(out || this.fx); } else g.connect(out || this.fx); return g; }
+  /** Two hard things touching. `F` are the pitches the object rattles at, never in tune. */
+  knock(F, q, vol, at = 0, o = {}) { const c = this.ctx; if (!c || c.state !== 'running') return; const t = c.currentTime + at, out = this.to(o.out, o.pan), n = c.createBufferSource(), e = c.createGain(); n.buffer = this.noise; e.gain.setValueAtTime(0, t); e.gain.linearRampToValueAtTime(1, t + 0.0012); e.gain.exponentialRampToValueAtTime(0.001, t + 0.016); n.connect(e); F.forEach((f, i) => { const b = c.createBiquadFilter(); b.type = 'bandpass'; b.frequency.value = f * rand(0.95, 1.06); b.Q.value = q; const g = c.createGain(); g.gain.value = vol * Math.sqrt(q) * (i ? 0.75 : 1); e.connect(b).connect(g).connect(out); }); n.start(t, Math.random()); n.stop(t + 0.5); }
+  /** Air: "shh", "fff", whoosh, cloth and sand. */
+  puff(amt, dur, f1, f2, vol = 0.3, at = 0, q = 1.2, o = {}) { const c = this.ctx; if (!c || c.state !== 'running') return; const t = c.currentTime + at, n = c.createBufferSource(); n.buffer = this.noise; n.loop = true; const b = c.createBiquadFilter(); b.type = 'bandpass'; b.Q.value = q; b.frequency.setValueAtTime(f1, t); b.frequency.exponentialRampToValueAtTime(f2, t + dur); const g = this.to(o.out, o.pan); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol * amt, t + dur * 0.25); g.gain.linearRampToValueAtTime(0, t + dur); n.connect(b).connect(g); n.start(t, Math.random()); n.stop(t + dur + 0.02); }
+  /** A falling drop or a bubble: a tiny pocket of air closing up. */
+  drop(f, vol, pan = 0, at = 0, out) { const c = this.ctx; if (!c || c.state !== 'running') return; const t = c.currentTime + at, o = c.createOscillator(), g = this.to(out || this.bus, pan); o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * rand(1.5, 2.3), t + 0.055); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0005, t + 0.07); o.connect(g); o.start(t); o.stop(t + 0.09); }
+  /** Wood or iron under strain: it sticks and slips many times a second. */
+  creak(f, dur, vol, F, o = {}) { const c = this.ctx; if (!c || c.state !== 'running') return; const t = c.currentTime, s = c.createOscillator(), g = this.to(o.out, o.pan); s.type = 'sawtooth'; s.frequency.setValueAtTime(f, t); for (let i = 1; i < 7; i++) s.frequency.linearRampToValueAtTime(f * rand(0.7, 1.7), t + dur * i / 6); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + dur * 0.3); g.gain.linearRampToValueAtTime(0, t + dur); for (const q of F) { const b = c.createBiquadFilter(); b.type = 'bandpass'; b.frequency.value = q; b.Q.value = 9; s.connect(b).connect(g); } s.start(t); s.stop(t + dur + 0.02); }
+  /** Low weight: a stone door, a slam, a far-off strike of lightning. */
+  thud(f, dur, vol, at = 0, o = {}) { const c = this.ctx; if (!c || c.state !== 'running') return; const t = c.currentTime + at, n = c.createBufferSource(), b = c.createBiquadFilter(), g = this.to(o.out, o.pan); n.buffer = this.brown; b.type = 'lowpass'; b.frequency.setValueAtTime(f, t); b.frequency.exponentialRampToValueAtTime(Math.max(40, f * 0.3), t + dur); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol * 1.6, t + 0.008); g.gain.exponentialRampToValueAtTime(0.001, t + dur); n.connect(b).connect(g); n.start(t, Math.random() * 4); n.stop(t + dur + 0.02); }
+  thunder(g = 1, pan = 0) { const o = { out: this.bus, pan }; if (g > 0.6) this.puff(1, 0.18, 2600, 700, 0.3 * g, 0, 0.6, o); let t = rand(0.05, 0.3); for (let i = 0; i < 5; i++) { this.thud(rand(140, 420), rand(0.9, 2.2), g * rand(0.35, 0.8) * (1 - i * 0.13), t, o); t += rand(0.12, 0.6); } }
+
+  chain(vow, dest, t, glideTo, dur) { // the shape of a mouth
     const c = this.ctx, i = c.createGain(); VOW[vow].forEach(([f, g], k) => { const b = c.createBiquadFilter(); b.type = 'bandpass'; b.frequency.setValueAtTime(f, t); if (glideTo) b.frequency.linearRampToValueAtTime(VOW[glideTo][k][0], t + dur); b.Q.value = 5 + k * 3; const a = c.createGain(); a.gain.value = g * (k ? 2.2 : 2.6); i.connect(b).connect(a).connect(dest); }); return i;
   }
-  sing(f, t, dur, vow, vol, pan = 0, lead = false) {
-    const c = this.ctx, g = c.createGain(), p = c.createStereoPanner ? c.createStereoPanner() : c.createGain(); if (p.pan) p.pan.value = pan; g.connect(p).connect(this.bus);
-    const a = Math.min(0.09, dur * 0.3), r = Math.min(0.22, dur * 0.4); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + a); g.gain.setValueAtTime(vol * 0.92, t + Math.max(a, dur - r)); g.gain.linearRampToValueAtTime(0, t + dur + 0.05);
-    const f0 = this.chain(vow, g, t); const vib = c.createOscillator(), vg = c.createGain(); vib.frequency.value = rand(4.8, 5.8); vg.gain.setValueAtTime(0, t); vg.gain.linearRampToValueAtTime(f * (lead ? 0.011 : 0.007), t + Math.min(0.5, dur)); vib.connect(vg); vib.start(t); vib.stop(t + dur + 0.1);
-    for (const d of lead ? [-4, 5] : [-9, 0, 8]) { const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(f * (lead ? 0.965 : 1), t); o.frequency.exponentialRampToValueAtTime(f, t + 0.07); o.detune.value = d; vg.connect(o.frequency); const og = c.createGain(); og.gain.value = 0.34; o.connect(og).connect(f0); o.start(t); o.stop(t + dur + 0.1); }
-    const n = c.createBufferSource(); n.buffer = this.noise; n.loop = true; const ng = c.createGain(); ng.gain.value = 0.02; n.connect(ng).connect(f0); n.start(t, Math.random()); n.stop(t + dur + 0.05); // breath
-  }
-  dum(f, t, dur, vol) { const c = this.ctx, g = c.createGain(); g.connect(this.bus); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + 0.025); g.gain.exponentialRampToValueAtTime(vol * 0.35, t + dur * 0.6); g.gain.linearRampToValueAtTime(0, t + dur); const f0 = this.chain('u', g, t, 'm', dur * 0.5); for (const d of [-5, 4]) { const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(f * 0.94, t); o.frequency.exponentialRampToValueAtTime(f, t + 0.05); o.detune.value = d; const og = c.createGain(); og.gain.value = 0.5; o.connect(og).connect(f0); o.start(t); o.stop(t + dur + 0.05); } }
   /** One spoken syllable sliding between two pitches and two vowels. */
-  syl(f1, f2, dur, v1 = 'u', v2 = 'a', vol = 0.4, at = 0, noise = 0) {
-    const c = this.ctx; if (!c || c.state !== 'running') return; const t = c.currentTime + at, g = c.createGain(); g.connect(this.fx); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + Math.min(0.018, dur * 0.2)); g.gain.linearRampToValueAtTime(vol * 0.6, t + dur * 0.6); g.gain.linearRampToValueAtTime(0, t + dur);
-    const f0 = this.chain(v1, g, t, v2, dur); const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(f1, t); o.frequency.exponentialRampToValueAtTime(f2, t + dur); const og = c.createGain(); og.gain.value = 0.7; o.connect(og).connect(f0); o.start(t); o.stop(t + dur + 0.02); if (noise) this.breath(noise, dur, 1800, 3000, vol, at);
+  syl(f1, f2, dur, v1 = 'u', v2 = 'a', vol = 0.4, at = 0, noise = 0, o = {}) {
+    const c = this.ctx; if (!c || c.state !== 'running') return; const t = c.currentTime + at, g = this.to(o.out, o.pan); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + Math.min(0.018, dur * 0.2)); g.gain.linearRampToValueAtTime(vol * 0.6, t + dur * 0.6); g.gain.linearRampToValueAtTime(0, t + dur);
+    const f0 = this.chain(v1, g, t, v2, dur); const s = c.createOscillator(); s.type = 'sawtooth'; s.frequency.setValueAtTime(f1, t); s.frequency.exponentialRampToValueAtTime(f2, t + dur); const og = c.createGain(); og.gain.value = 0.7; s.connect(og).connect(f0); s.start(t); s.stop(t + dur + 0.02); if (noise) this.puff(noise, dur, 1800, 3000, vol, at);
   }
-  /** "Shh", "fff" and "tss" made with breath noise. */
-  breath(amt, dur, f1, f2, vol = 0.3, at = 0, q = 1.2) { const c = this.ctx; if (!c || c.state !== 'running') return; const t = c.currentTime + at, n = c.createBufferSource(); n.buffer = this.noise; n.loop = true; const b = c.createBiquadFilter(); b.type = 'bandpass'; b.Q.value = q; b.frequency.setValueAtTime(f1, t); b.frequency.exponentialRampToValueAtTime(f2, t + dur); const g = c.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol * amt, t + dur * 0.25); g.gain.linearRampToValueAtTime(0, t + dur); n.connect(b).connect(g).connect(this.fx); n.start(t, Math.random()); n.stop(t + dur + 0.02); }
   babble(pitch = 200, k = 1) { this.syl(pitch * rand(0.88, 1.2), pitch * rand(0.85, 1.15), rand(0.07, 0.12), pick(['a', 'o', 'e', 'u']), pick(['a', 'i', 'o', 'm']), 0.26 * k); }
+  /** A few happy machines calling out at once, each in its own voice. */
+  cheer(n = 6, k = 1) { for (let i = 0; i < n; i++) { const p = rand(170, 460); this.syl(p, p * rand(1.15, 1.5), rand(0.16, 0.34), pick(['e', 'a', 'o']), pick(['a', 'i']), 0.13 * k, rand(0.02, 0.4), 0, { pan: rand(-0.7, 0.7) }); } }
+
+  /** What is under Filo's feet: grass, dirt, metal or water. */
+  foot(on, k = 1) { if (!this.ctx) return; const v = rand(0.75, 1.15) * k; ({ grass: () => { this.puff(1, 0.075, rand(2400, 3400), 1500, 0.11 * v, 0, 0.8); this.thud(230, 0.07, 0.2 * v); }, dirt: () => { this.puff(1, 0.05, rand(1100, 1600), 650, 0.17 * v, 0, 0.8); this.thud(260, 0.08, 0.3 * v); this.knock([rand(1900, 3100)], 5, 0.07 * v, rand(0.01, 0.03)); }, metal: () => { this.knock([rand(340, 400), 930, 2150], 11, 0.16 * v); this.thud(300, 0.06, 0.18 * v); }, water: () => { this.puff(1, 0.16, 1300, 600, 0.22 * v, 0, 0.8); this.drop(rand(500, 900), 0.12 * v, 0, 0.04, this.fx); } }[on] || (() => {}))(); }
+
   sfx(n, p = 1) {
-    if (!this.ctx) return; const s = this;
+    if (!this.ctx) return; const s = this, m = (q) => q.forEach(([F, k, v, t]) => s.knock(F, k, v, t));
     ({
-      jump: () => s.syl(230, 430, 0.14, 'u', 'a', 0.3), jump2: () => { s.syl(330, 620, 0.17, 'u', 'i', 0.3); }, land: () => s.syl(130, 85, 0.09, 'u', 'm', 0.28), step: () => s.breath(0.25, 0.05, 700, 400, 0.3),
-      spin: () => { s.breath(0.9, 0.2, 700 * p, 2800 * p, 0.42); s.syl(260 * p, 390 * p, 0.13, 'u', 'e', 0.2); }, spin3: () => { s.breath(1, 0.34, 500, 3400, 0.5); s.syl(220, 560, 0.26, 'o', 'a', 0.34); }, whirl: () => { for (let i = 0; i < 4; i++) { s.breath(0.8, 0.2, 700, 2600, 0.36, i * 0.15); s.syl(260 + i * 50, 360 + i * 60, 0.13, 'u', 'i', 0.18, i * 0.15); } }, skid: () => s.breath(0.8, 0.2, 3000, 1300, 0.3, 0, 2.2), grab: () => { s.syl(170, 300, 0.1, 'm', 'o', 0.34); s.breath(0.5, 0.04, 2500, 1200, 0.3); }, glim: () => s.syl(740, 990, 0.3, 'u', 'i', 0.07 * p), huh: () => s.syl(240, 420, 0.16, 'm', 'a', 0.3), crunch: () => { s.breath(1, 0.09, 1900, 500, 0.6, 0, 2); s.syl(190, 70, 0.16, 'a', 'u', 0.6, 0, 0.6); }, crack: () => { s.breath(1, 0.05, 3600, 1800, 0.55, 0, 3); s.breath(0.9, 0.08, 1500, 700, 0.45, 0.05, 2); s.syl(300, 160, 0.08, 'e', 'a', 0.25); }, dash: () => s.breath(1, 0.26, 2600, 600, 0.4), slam: () => { s.syl(210, 60, 0.3, 'o', 'u', 0.6, 0, 0.4); }, glide: () => s.breath(0.7, 0.4, 500, 1100, 0.35),
-      bolt: () => s.syl(560 * p, 800 * p, 0.09, 'i', 'i', 0.2), hurt: () => s.syl(420, 200, 0.26, 'a', 'o', 0.42), pop: () => s.syl(160, 520, 0.07, 'o', 'u', 0.4), fix: () => [0, 4, 7].forEach((k, i) => s.syl(330 * 2 ** (k / 12), 345 * 2 ** (k / 12), 0.15, 'u', 'a', 0.26, i * 0.08)),
-      get: () => [0, 4, 7, 12, 16].forEach((k, i) => { s.syl(262 * 2 ** (k / 12), 262 * 2 ** (k / 12), i === 4 ? 0.7 : 0.17, 'o', 'a', 0.26, i * 0.11); s.syl(131 * 2 ** (k / 12), 131 * 2 ** (k / 12), i === 4 ? 0.7 : 0.17, 'u', 'o', 0.2, i * 0.11); }), plug: () => { s.breath(0.8, 0.04, 3500, 2500, 0.5); s.syl(200, 320, 0.12, 'i', 'u', 0.3, 0.03); },
-      spring: () => s.syl(150, 720, 0.34, 'o', 'i', 0.36), charge: () => s.syl(110 + p * 160, 130 + p * 200, 0.12, 'm', 'u', 0.2), zap: () => { s.breath(1, 0.16, 3800, 1800, 0.45, 0, 4); s.syl(700, 180, 0.16, 'i', 'e', 0.22); }, throw: () => { s.breath(0.7, 0.16, 900, 2200, 0.35); s.syl(260, 360, 0.1, 'u', 'a', 0.2); },
-      fizz: () => { for (let i = 0; i < 6; i++) s.breath(0.7, 0.13, 4200, 6000, 0.25, i * 0.06, 2); s.syl(200, 320, 0.3, 'u', 'i', 0.12); }, splash: () => s.breath(1, 0.3, 1400, 500, 0.45), magnet: () => s.syl(150, 260, 0.26, 'm', 'u', 0.3), clank: () => { s.syl(480, 210, 0.12, 'e', 'a', 0.4, 0, 0.5); }, nope: () => { s.syl(200, 185, 0.11, 'a', 'a', 0.3); s.syl(150, 140, 0.18, 'a', 'o', 0.3, 0.13); },
-      door: () => [0, 1, 2].forEach((i) => s.syl(100 + i * 18, 112 + i * 20, 0.24, 'o', 'u', 0.4, i * 0.2)), boom: () => { s.syl(140, 38, 0.6, 'o', 'u', 0.75, 0, 0.7); }, warn: () => { s.syl(300, 330, 0.09, 'e', 'e', 0.28); s.syl(300, 330, 0.09, 'e', 'e', 0.28, 0.14); }, dodge: () => { s.syl(520, 880, 0.26, 'u', 'i', 0.3); s.syl(390, 660, 0.26, 'u', 'i', 0.2); }, click: () => s.syl(420, 480, 0.05, 'i', 'i', 0.2),
-      nap: () => [7, 5, 4, 0].forEach((k, i) => s.syl(196 * 2 ** (k / 12), 190 * 2 ** (k / 12), 0.26, 'o', 'u', 0.3, i * 0.2)), roar: () => { s.syl(95 * p, 150 * p, 0.35, 'o', 'a', 0.6, 0, 0.3); s.syl(150 * p, 70 * p, 0.45, 'a', 'o', 0.6, 0.33, 0.3); }, tick: () => s.breath(1, 0.03, 3000, 2600, 0.35, 0, 5), go: () => s.syl(660, 700, 0.18, 'i', 'a', 0.4), steam: () => s.breath(1, 0.7, 2500, 5000, 0.35),
+      jump: () => { s.syl(210, 400, 0.13, 'u', 'a', 0.22); s.puff(0.6, 0.12, 700, 1500, 0.2); }, jump2: () => { s.syl(300, 560, 0.15, 'u', 'i', 0.2); s.puff(0.8, 0.2, 900, 2400, 0.26); }, land: () => { s.thud(330, 0.13, 0.55); s.puff(0.6, 0.09, 1400, 600, 0.2); }, step: () => s.foot('dirt'),
+      spin: () => { s.puff(0.9, 0.2, 700 * p, 2800 * p, 0.42); s.syl(240 * p, 350 * p, 0.11, 'u', 'e', 0.14); }, spin3: () => { s.puff(1, 0.34, 500, 3400, 0.5); s.syl(200, 480, 0.24, 'o', 'a', 0.26); }, whirl: () => { for (let i = 0; i < 4; i++) s.puff(0.9, 0.22, 600, 2600, 0.4, i * 0.15); s.syl(230, 420, 0.4, 'o', 'e', 0.2); }, skid: () => s.puff(0.8, 0.24, 3000, 1300, 0.3, 0, 2.2), grab: () => { m([[[900, 2100], 6, 0.3, 0]]); s.syl(170, 280, 0.1, 'm', 'o', 0.24); },
+      glim: () => { for (let i = 0; i < 3; i++) s.puff(1, 0.02, 5600, 4200, 0.12 * p, i * 0.09, 4); s.syl(520, 640, 0.12, 'u', 'i', 0.05 * p); }, huh: () => s.syl(240, 420, 0.16, 'm', 'a', 0.3), crunch: () => { s.puff(1, 0.09, 1900, 500, 0.5, 0, 2); m([[[480, 1270, 2900], 9, 0.5, 0], [[760, 1900], 7, 0.3, 0.05]]); s.thud(420, 0.2, 0.7); }, crack: () => { m([[[700, 1600, 3100], 5, 0.5, 0], [[520, 1250], 5, 0.35, 0.06]]); s.puff(0.9, 0.09, 1500, 700, 0.4, 0.05, 2); }, dash: () => s.puff(1, 0.28, 2600, 600, 0.42), slam: () => { s.thud(520, 0.45, 1); s.puff(0.8, 0.25, 900, 300, 0.4, 0, 0.7); }, glide: () => s.puff(0.7, 0.4, 500, 1100, 0.35),
+      bolt: () => m([[[rand(3300, 4300), rand(5200, 6600), 7900], 26, 0.13, 0], [[rand(2600, 3400), 6100], 18, 0.06, 0.055]]), hurt: () => { s.syl(400, 200, 0.24, 'a', 'o', 0.34); s.knock([620, 1450], 8, 0.35); }, pop: () => { s.drop(420, 0.4, 0, 0, s.fx); s.puff(1, 0.03, 1500, 900, 0.3); }, fix: () => { m([[[1500, 3300], 9, 0.25, 0], [[1300, 2900], 9, 0.22, 0.09]]); for (let i = 0; i < 4; i++) s.puff(1, 0.014, 5400, 3600, 0.2, 0.16 + i * 0.035, 3); s.syl(260, 390, 0.18, 'o', 'a', 0.22, 0.2); },
+      get: () => { s.puff(1, 0.5, 400, 3800, 0.3, 0, 0.8); for (let i = 0; i < 9; i++) s.puff(1, 0.014, rand(3500, 6500), 3600, 0.22, 0.25 + Math.random() * 0.5, 3); s.thud(300, 0.4, 0.5, 0.3); s.cheer(6); }, plug: () => { s.puff(0.8, 0.04, 3500, 2500, 0.4, 0, 3); m([[[820, 2050], 9, 0.45, 0.02]]); },
+      spring: () => { s.creak(70, 0.22, 0.5, [600, 1500, 2700]); s.puff(0.9, 0.35, 500, 2200, 0.35); }, charge: () => s.creak(28 + p * 40, 0.14, 0.24, [420 + p * 300, 1300 + p * 700]), zap: () => { for (let i = 0; i < 7; i++) s.puff(1, 0.02, rand(2500, 5500), 1800, 0.4, i * 0.022, 3); s.thud(700, 0.12, 0.4); }, throw: () => s.puff(0.8, 0.2, 800, 2300, 0.4),
+      fizz: () => { for (let i = 0; i < 8; i++) { s.puff(0.7, 0.13, 4200, 6000, 0.2, i * 0.06, 2); s.drop(rand(500, 1200), 0.09, rand(-0.4, 0.4), i * 0.07, s.fx); } }, splash: () => { s.puff(1, 0.35, 1400, 500, 0.5, 0, 0.7); for (let i = 0; i < 6; i++) s.drop(rand(400, 1100), 0.14, rand(-0.4, 0.4), 0.08 + i * 0.05, s.fx); }, magnet: () => { s.creak(46, 0.3, 0.3, [300, 760]); s.knock([700, 1900], 10, 0.3, 0.12); }, clank: () => m([[[430, 1170, 2510, 4100], 16, 0.42, 0]]), nope: () => { m([[[260, 610], 6, 0.5, 0], [[230, 560], 6, 0.45, 0.13]]); },
+      door: () => { s.creak(26, 1.1, 0.5, [190, 430, 900]); s.thud(200, 1.1, 0.8); s.knock([240, 700, 1500], 9, 0.6, 1.0); }, boom: () => { s.thud(600, 0.9, 1.3); s.puff(1, 0.4, 1200, 200, 0.5, 0, 0.6); }, warn: () => { m([[[1150, 2600], 8, 0.35, 0], [[1150, 2600], 8, 0.35, 0.12]]); }, dodge: () => { s.puff(1, 0.32, 3600, 700, 0.42, 0, 1); s.syl(420, 640, 0.2, 'u', 'i', 0.18); }, click: () => m([[[2100, 4300], 7, 0.16, 0]]),
+      nap: () => { s.syl(200, 120, 0.7, 'a', 'm', 0.3); s.puff(0.6, 0.9, 900, 300, 0.2, 0.2); }, roar: () => { s.syl(95 * p, 140 * p, 0.4, 'o', 'a', 0.55, 0, 0.3); s.syl(135 * p, 62 * p, 0.6, 'a', 'o', 0.55, 0.36, 0.3); s.thud(300, 1, 0.9); s.creak(30, 0.9, 0.3, [260, 640, 1300]); }, tick: () => m([[[2500, 4100], 10, 0.3, 0]]), go: () => { s.syl(380, 440, 0.18, 'o', 'a', 0.35); s.puff(1, 0.2, 1200, 3000, 0.3); }, steam: () => s.puff(1, 0.7, 2500, 5000, 0.35),
     }[n] || (() => {}))();
   }
 }
-void clamp;
+
+/** Reads the story aloud with a deep voice already on the device, if there is one. */
+export const teller = {
+  pick() { const v = globalThis.speechSynthesis?.getVoices?.() || [], en = v.filter((x) => /^en/i.test(x.lang) && !/female|woman/i.test(x.name)); return en.find((x) => /\b(male|daniel|david|george|james|alex|fred|mark|guy|ryan|thomas|arthur|oliver|aaron|rishi|gordon|brian|matthew|liam|william|christopher|eric|roger|steffan)\b/i.test(x.name)) || null; },
+  say(text, o = {}) { const v = this.pick(); if (!v) return false; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text.replace(/<[^>]+>/g, '').replace(/[()]/g, '')); u.voice = v; u.lang = v.lang; u.pitch = o.pitch ?? 0.8; u.rate = o.rate ?? 0.94; u.volume = o.volume ?? 1; speechSynthesis.speak(u); return true; } catch { return false; } },
+  hush() { try { speechSynthesis.cancel(); } catch { /* not on this device */ } },
+};

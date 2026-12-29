@@ -149,6 +149,8 @@ export class Player {
     if (hitG) this.landOn(hitG, was, dt); else { if (was && v.y <= 0) this.coyote = 0.12; this.grounded = false; this.ground = null; this.sliding = false; this.n.set(0, 1, 0); }
     void w;
   }
+  /** What Filo is standing on, for the sound of its steps. */
+  surface() { const L = this.g.world.land, c = this.ground, p = this.pos; if (L && p.y < L.sea + 0.12) return 'water'; if (!c?.land) return 'metal'; return L.onRoad(p.x, p.z) > 0.35 || (this.g.world.T.ground.thick ?? 1) < 0.7 ? 'dirt' : 'grass'; }
   landOn(q, was, dt) {
     const g = this.g, p = this.pos, v = this.vel, c = q.c; if (q.n.y > 0.2) { if (was) this.n.lerp(q.n, 1 - Math.exp(-18 * dt)).normalize(); else this.n.copy(q.n); }
     if (!was) { const f = -v.y, k = clamp(f / 16, 0.2, 1); this.squash = lerp(0.88, 0.58, k); this.landT = 0.2; this.landK = k; this.chainT = 0.2; if (f > 5) { g.sound.sfx('land'); g.fx.dust(p.x, p.y, p.z, Math.min(10, f * 0.6 | 0), this.dustC || '#fff'); g.cam.dip = Math.max(g.cam.dip || 0, k * 0.35); } if (this.slam > 0.16) this.slamLand(c); this.flip = 0; this.long = false; if (this.atk?.n === 4) this.atk = null; const into = v.y * q.n.y; if (q.n.y < 0.93 && f > 4) { v.x += -into * q.n.x * 0.55; v.z += -into * q.n.z * 0.55; } }

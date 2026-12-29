@@ -33,11 +33,11 @@ export class Input {
       if (drag && drag.id === e.pointerId) { const k = e.pointerType === 'touch' ? 0.0062 : 0.0045; this.look((e.clientX - drag.x) * k, (e.clientY - drag.y) * k); drag.x = e.clientX; drag.y = e.clientY; }
     });
     canvas.addEventListener('wheel', (e) => { if (this.enabled) { this.zoom = (this.zoom || 0) + Math.sign(e.deltaY) * 0.6; e.preventDefault(); } }, { passive: false });
-    document.addEventListener('pointerlockchange', () => { const was = this.locked; this.locked = document.pointerLockElement === canvas; if (was && !this.locked && this.enabled && this.onUnlock) this.onUnlock(); });
+    document.addEventListener('pointerlockchange', () => { const was = this.locked; this.locked = document.pointerLockElement === canvas; const own = this.own; if (!this.locked) this.own = false; if (was && !this.locked && !own && this.enabled && this.onUnlock) this.onUnlock(); });
     document.addEventListener('pointerlockerror', () => { this.noLock = true; });
   }
   lock() { if (this.isTouch || this.noLock || !this.canvas.requestPointerLock) return; try { const p = this.canvas.requestPointerLock(); if (p && p.catch) p.catch(() => { this.noLock = true; }); } catch { this.noLock = true; } }
-  unlock() { try { if (document.pointerLockElement) document.exitPointerLock(); } catch { /* not allowed here */ } }
+  unlock() { try { if (document.pointerLockElement) { this.own = true; /* the game let go, not the player */ document.exitPointerLock(); } } catch { /* not allowed here */ } }
   look(x, y) { this.lookX += x * this.sens; this.lookY += y * this.sens * (this.invert ? -1 : 1); this.lastLook = 0; }
   press(a) { this.down[a] = true; this.hit[a] = true; }
   release(a) { this.down[a] = false; }

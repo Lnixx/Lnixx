@@ -6,18 +6,19 @@ import { makeMaterials, groundTile } from './look.js';
 import { eyes, makeNPC, makeEnemy, makeCrate, makeFuse, makeCore, makeWisdomChip, makeFlask, boltGeo, mk, grp, mat, steel, glow, glassMat, rb, cy, sp, tor } from './models.js';
 import { Rope, zigzag } from './fx.js';
 import { Land, landMaterial, grass, stones } from './terrain.js';
+import { waterfall, findFalls } from './air.js';
 
 const T1 = V(), T2 = V(), M4 = new THREE.Matrix4(), Q1 = new THREE.Quaternion(), E1 = new THREE.Euler(), ONE = V(1, 1, 1), ZERO = V(0, 0, 0);
 
 export class World {
   constructor(g, id, T) {
-    this.g = g; this.id = id; this.T = T; this.phys = new Physics(); this.tile = groundTile(T.kind); this.mats = makeMaterials(T, this.tile); this.kit = new Kit(this.phys, this.mats, T.seed || 1); this.kit.T = T; this.root = grp(null); g.scene.add(this.root);
+    this.g = g; this.id = id; this.spots = []; this.T = T; this.phys = new Physics(); this.tile = groundTile(T.kind); this.mats = makeMaterials(T, this.tile); this.kit = new Kit(this.phys, this.mats, T.seed || 1); this.kit.T = T; this.root = grp(null); g.scene.add(this.root);
     Object.assign(this, { ents: [], sockets: [], rails: [], mags: [], targets: [], enemies: [], uses: [], shots: [], flasks: [], slams: [], spins: [], drafts: [], bolts: [], spawns: {}, killY: -16, marks: [], hints: [], puddles: [], fusesPos: [], breaks: [], trips: [], land: null, dustC: T.dust || '#ffffff', tokens: 0 });
   }
   /** Shapes the landscape. `fn` lists hills, cliffs, rivers and roads. */
   terrain(size, sea, fn) {
     const T = this.T, L = new Land(T.seed, size, sea); T.sea0 = sea; fn(L); L.build(T.ground); this.land = this.phys.land = L; this.killY = sea - 30; this.kit.land = L;
-    this.landMat = landMaterial(T, this.tile); this.root.add(this.landMesh = L.mesh(this.landMat)); this.hm = L.texture(); return L;
+    this.landMat = landMaterial(T, this.tile); this.root.add(this.landMesh = L.mesh(this.landMat, this.g.q === 'high' ? 4 : this.g.q === 'mid' ? 2 : 0)); this.hm = L.texture(); return L;
   }
   h(x, z) { return this.land ? this.land.h(x, z) : 0; }
   /** Plants things on open ground: fn(x, y, z, random). */
@@ -25,7 +26,7 @@ export class World {
   add(e) { this.ents.push(e); if (e.root) this.root.add(e.root); return e; }
   /** Called once after the level script has placed everything. */
   finish() {
-    this.root.add(this.kit.finish()); if (this.land) this.root.add(stones(this.land, this.T, this.kit.floors)); if (this.land && this.T.ground.grass !== false) this.root.add(this.grass = grass(this.land, this.T.ground, this.g.q === 'low' ? 0.3 : this.g.q === 'mid' ? 0.6 : 1, this.kit.floors)); const n = this.bolts.length + 90, m = this.boltMesh = new THREE.InstancedMesh(boltGeo(), new THREE.MeshStandardMaterial({ color: '#ffcf4a', metalness: 0.85, roughness: 0.25, emissive: '#c77a00', emissiveIntensity: 0.55 }), n); m.frustumCulled = false; m.castShadow = false; this.root.add(m); this.nStatic = this.bolts.length; const got = new Set(this.g.save.got[this.id] || []);
+    this.root.add(this.kit.finish()); if (this.land) this.root.add(stones(this.land, this.T, this.kit.floors)); if (this.land && this.T.ground.grass !== false) this.root.add(this.grass = grass(this.land, this.T.ground, this.g.q === 'low' ? 0.3 : this.g.q === 'mid' ? 0.6 : 1, this.kit.floors, this.T.trace)); this.falls = []; if (this.land && this.T.nFalls !== 0) for (const f of findFalls(this.land, this.T.nFalls ?? 3, this.T.fallMin)) this.falls.push(waterfall(this.root, this.T, this.land, f.x, f.z, f.a)); const n = this.bolts.length + 90, m = this.boltMesh = new THREE.InstancedMesh(boltGeo(), new THREE.MeshStandardMaterial({ color: '#ffcf4a', metalness: 0.85, roughness: 0.25, emissive: '#c77a00', emissiveIntensity: 0.55 }), n); m.frustumCulled = false; m.castShadow = false; this.root.add(m); this.nStatic = this.bolts.length; const got = new Set(this.g.save.got[this.id] || []);
     this.bolts.forEach((b, i) => { b.i = i; b.got = got.has(i); }); while (this.bolts.length < n) this.bolts.push({ p: V(), got: true, loose: true });
   }
   dispose() { this.g.scene.remove(this.root); this.root.traverse((o) => { if (o.isInstancedMesh) o.dispose(); }); this.kit.group.traverse((o) => o.geometry?.dispose()); for (const k in this.mats) this.mats[k].dispose(); for (const q of [this.landMesh, this.grass]) q?.traverse((o) => { o.geometry?.dispose(); }); this.landMat?.dispose(); this.hm?.dispose(); }
@@ -104,9 +105,9 @@ export class World {
   // ---------------------------------------------------------------- pieces
   use(pos, r, label, fn, on) { const u = { pos, r, label, use: fn, on }; this.uses.push(u); return u; }
   npc(kind, name, x, y, z, yaw, talk, o = {}) {
-    const n = makeNPC(kind), s = o.scale || 1; n.root.position.set(x, y, z); n.root.rotation.y = yaw; n.root.scale.setScalar(s); const e = this.add(n), g = this.g; e.name = name; e.kind = kind; e.pos = V(x, y, z); e.by = n.bob?.position.y; if (!o.ghost) this.kit.solidCyl(x, y + 0.9 * s, z, 0.85 * s, 1.8 * s, { noCam: true });
+    const n = makeNPC(kind), s = o.scale || 1; n.root.position.set(x, y, z); n.root.rotation.y = yaw; n.root.scale.setScalar(s); const e = this.add(n), g = this.g; e.name = name; e.kind = kind; e.pos = V(x, y, z); e.by = n.bob?.position.y; if (!o.ghost) this.kit.solidCyl(x, y + (o.h || 1.8) / 2 * s, z, (o.r || 0.85) * s, (o.h || 1.8) * s, { noCam: true });
     e.update = (dt) => { n.eyes?.update(dt); const d = dist2(g.player.pos, e.pos), near = d < 6 && Math.abs(g.player.pos.y - y) < 3; n.root.rotation.y = dampAng(n.root.rotation.y, near ? Math.atan2(g.player.pos.x - x, g.player.pos.z - z) : yaw, 4, dt); const tk = g.ui.speaker === e; n.root.scale.y = s * (1 + (tk ? Math.sin(g.time * 18) * 0.035 : Math.sin(g.time * 2.2 + x) * 0.012)); if (n.bob) { n.bob.position.y = e.by + (tk ? Math.abs(Math.sin(g.time * 13)) * 0.08 : Math.max(0, Math.sin(g.time * 1.6 + x)) * 0.02); if (n.ring) n.bob.rotation.z = near && Math.sin(g.time * 3) > 0.4 ? Math.sin(g.time * 40) * 0.05 : 0; } if (n.spin) n.spin.rotation.z = n.wobble ? Math.sin(g.time * 1.3) * 0.5 : n.spin.rotation.z + dt * (tk ? 7 : 0.8); };
-    if (talk) { const u = this.use(e.pos, 3.4, 'Talk', () => talk(e)); u.npc = e; } return e;
+    if (talk) { const u = this.use(e.pos, 3.4 + (o.r || 0) * s, 'Talk', () => talk(e)); u.npc = e; } return e;
   }
   /** Roadside phone: Dial gives advice while you stand near it, without stopping you. */
   phone(x, y, z, yaw, text) { const e = this.npc('phone', 'Dial', x, y, z, yaw, null); this.hints.push({ pos: e.pos, r: 5.5, text }); return e; }
