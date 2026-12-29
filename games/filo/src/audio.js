@@ -14,6 +14,7 @@ const PLACE = {
   boss: { wind: 0.7, tone: 260, rumble: 1, ev: { thunder: 3, iron: 8, crackle: 8 } },
   storm: { wind: 1.6, tone: 620, grass: 0.3, rain: 1, rumble: 0.9, ev: { thunder: 16, gust: 14 } },
   finale: { wind: 0.35, tone: 340, grass: 0.5, sea: 0.6, ev: { chat: 16, crackle: 8, gust: 3 } },
+  ride: { wind: 1.35, tone: 620, rumble: 1.1, ev: { pebbles: 9, creak: 9, iron: 5 } },
   cave: { wind: 0.22, tone: 170, rumble: 0.3, ev: { drip: 22, pebbles: 4, creak: 2 } },
   hush: { wind: 0.18, tone: 300, ev: {} },
 };
@@ -99,6 +100,7 @@ export class Sound {
   sfx(n, p = 1) {
     if (!this.ctx) return; const s = this, m = (q) => q.forEach(([F, k, v, t]) => s.knock(F, k, v, t));
     ({
+      clack: () => { m([[[430, 980, 1700], 5, 0.16 * p, 0], [[380, 900], 5, 0.12 * p, 0.045]]); s.thud(170, 0.07, 0.22 * p); },
       jump: () => { s.syl(210, 400, 0.13, 'u', 'a', 0.22); s.puff(0.6, 0.12, 700, 1500, 0.2); }, jump2: () => { s.syl(300, 560, 0.15, 'u', 'i', 0.2); s.puff(0.8, 0.2, 900, 2400, 0.26); }, land: () => { s.thud(330, 0.13, 0.55); s.puff(0.6, 0.09, 1400, 600, 0.2); }, step: () => s.foot('dirt'),
       spin: () => { s.puff(0.9, 0.2, 700 * p, 2800 * p, 0.42); s.syl(240 * p, 350 * p, 0.11, 'u', 'e', 0.14); }, spin3: () => { s.puff(1, 0.34, 500, 3400, 0.5); s.syl(200, 480, 0.24, 'o', 'a', 0.26); }, whirl: () => { for (let i = 0; i < 4; i++) s.puff(0.9, 0.22, 600, 2600, 0.4, i * 0.15); s.syl(230, 420, 0.4, 'o', 'e', 0.2); }, skid: () => s.puff(0.8, 0.24, 3000, 1300, 0.3, 0, 2.2), grab: () => { m([[[900, 2100], 6, 0.3, 0]]); s.syl(170, 280, 0.1, 'm', 'o', 0.24); },
       glim: () => { for (let i = 0; i < 3; i++) s.puff(1, 0.02, 5600, 4200, 0.12 * p, i * 0.09, 4); s.syl(520, 640, 0.12, 'u', 'i', 0.05 * p); }, huh: () => s.syl(240, 420, 0.16, 'm', 'a', 0.3), crunch: () => { s.puff(1, 0.09, 1900, 500, 0.5, 0, 2); m([[[480, 1270, 2900], 9, 0.5, 0], [[760, 1900], 7, 0.3, 0.05]]); s.thud(420, 0.2, 0.7); }, crack: () => { m([[[700, 1600, 3100], 5, 0.5, 0], [[520, 1250], 5, 0.35, 0.06]]); s.puff(0.9, 0.09, 1500, 700, 0.4, 0.05, 2); }, dash: () => s.puff(1, 0.28, 2600, 600, 0.42), slam: () => { s.thud(520, 0.45, 1); s.puff(0.8, 0.25, 900, 300, 0.4, 0, 0.7); }, glide: () => s.puff(0.7, 0.4, 500, 1100, 0.35),

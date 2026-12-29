@@ -4,6 +4,7 @@ import { World } from './world.js';
 import { Collider } from './physics.js';
 import { BOSSES } from './bosses.js';
 import { CAVES, CAVE_NAMES, caveThemes, caveDoor } from './caves.js';
+import { cart, CART_NAME } from './cart.js';
 import * as S from './story.js';
 import { mk, grp, mat, steel, glow, glassMat, rb, cy, sp, tor, makeCore, gearGeo } from './models.js';
 
@@ -20,7 +21,7 @@ const TH = {
     sky: { top: '#070a1f', mid: '#2b3a7a', low: '#120f2e', sun: '#bfe8ff', sd: [-0.4, 0.5, -0.7], stars: 1.4, storm: 0.55 }, fog: ['#232c5e', 60, 280], sea: ['#0d1030', '#3b3f8f', 0], light: { sun: '#ffe2bd', si: 3.0, sky: '#93a6ea', gr: '#4a3a52', hi: 1.45, pos: [-24, 34, 20], env: 1.0, rim: 0.8 } },
 };
 export const NAMES = { hub: ['Socket Town', 'Where everybody shared one light'], ferro: ['Ferro Canyon', 'Land of pushes, pulls and heavy things'], litmus: ['Litmus Lagoon', 'Land of drops, bubbles and balance'], gear: ['Blueprint Heights', 'Land of plans, gears and strong shapes'], tower: ['Star Tower', 'Where the storm keeps the sky'] };
-caveThemes(TH); Object.assign(NAMES, CAVE_NAMES);
+caveThemes(TH); Object.assign(NAMES, CAVE_NAMES, { cart: CART_NAME });
 export const PORTAL = { ferro: '#ff8a4a', litmus: '#5fd0ff', gear: '#ffd257', tower: '#b49bff', hub: '#7dffb0' };
 
 // ------------------------------------------------------------ shared parts
@@ -119,7 +120,7 @@ function ferro(w, g) {
   w.socket(-25.5, 11.4, -10.4, { side: 0.7 }); w.socket(-31.5, 12, -17.4, { side: 0.7 }); w.socket(-37.5, 12.6, -24.4, { side: 0.7 }); w.fuse(2, -47.5, 5, -34.5, ...S.FUSE.ferro[2]); w.enemy('buzzer', -43.5, null, -34); say(-21.6, 1.8, 1, () => `Three sockets, one long gap. Swing forward, let go with ${KEY(g, 'jump')} at the top, then plug into the next with ${KEY(g, 'act')}. If you fall, a path leads back up.`); w.checkpoint(-17, 4, 1.4);
   w.rail([[-49, 9, -29], [-56, 11, -14], [-55, 10, 4], [-48, 8, 16]], { oneWay: true }); for (const [x, y, z] of [[-25.5, 5.8, -10.4], [-31.5, 6.4, -17.4], [-37.5, 7, -24.4]]) w.boltLine(x + 0.8, y, z + 1, x - 0.8, y, z - 1, 3, -0.3);
   w.brawl('a', -33, -17, 10, [['nutty', 5], ['popper', 2, 'nutty', 2], ['rammer', 1, 'stomper', 1]]); w.cannon(-24.4, -2, -24, [-19.5, 4, -1], {});
-  caveDoor(w, 42, 12, 0, 'xferro', '#ffb84a');
+  caveDoor(w, 42, 12, 0, 'xferro', '#ffb84a'); caveDoor(w, -2, 70, 2.75, 'cart', '#ff8a4a');
   // Copper chimney: wall jumps
   K.wall(12.4, 0.1, -6, 0.9, 13, 4, { grip: true }); K.wall(16, 0.1, -6, 0.9, 9.6, 4, { grip: true }); K.plat(17.7, 9.8, -6, 3.2, 4.4, { h: 0.8, bare: true, color: '#d98a55' }); w.chip(1, 24, 9.8, -6); w.boltLine(14.2, 2, -6, 14.2, 8, -6, 4); say(8.6, -1.6, 0.6, () => `Ribbed copper gives grip. Jump at it, then press ${KEY(g, 'jump')} to bounce from wall to wall.`);
   // Secrets
@@ -234,6 +235,6 @@ function tower(w, g) {
   w.scatter(26, 5, (x, y, z, R) => K.antenna(x, y - 0.1, z, 3 + R() * 6, T.leds[R() * 3 | 0]), { gap: 9, clear: 2 }); w.scatter(26, 7, (x, y, z, R) => K.capTree(x, y - 0.1, z, 0.7 + R() * 0.7), { gap: 7, clear: 2 }); w.scatter(26, 8, (x, y, z, R) => K.crystals(x, y - 0.1, z, 0.6 + R(), ['#7fe8ff', '#a9a0ff', '#ffffff']), { gap: 7, clear: 2 }); w.scatter(16, 9, (x, y, z, R) => K.chip(x, y - 0.3, z, 2 + R() * 2, 0.8 + R() * 1.6, 1.6 + R(), R() * 3), { gap: 9, clear: 2 });
   K.skyline(0, 0, 112, 195, 28, -12); flyers(w, g, 5, () => { const r = grp(null); mk(r, rb(0.7, 0.7, 0.9, 0.1), steel('#e8b04a'), 0, 0, 0); for (const s of [-1, 1]) mk(r, rb(1.7, 0.05, 0.75, 0.02), mat('#2f56b8', 0.25, 0.3), s * 1.35, 0, 0); mk(r, sp(0.1, 8, 6), glow('#ff5a4d'), 0, 0.45, 0, 0, 0, 0, false); return r; }, { r: 30, y: 22, v: 0.09 }); void clamp; void damp; void dist2; void Collider; void gearGeo; void tor;
 }
-const MAKE = { hub, ferro, litmus, gear, tower, ...CAVES };
+const MAKE = { hub, ferro, litmus, gear, tower, cart, ...CAVES };
 export function buildLevel(g, id) { const w = new World(g, id, TH[id]); MAKE[id](w, g); w.finish(); return w; }
 export { TH };

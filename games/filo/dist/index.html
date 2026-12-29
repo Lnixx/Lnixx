@@ -125,6 +125,23 @@ body.fin #toast{display:none}
 #film{position:absolute;inset:0;z-index:30;display:grid;grid-template-rows:9vh 1fr auto;cursor:pointer;animation:fi .5s both}#film i{background:#0b0812}#film i:nth-of-type(2){position:absolute;left:0;right:0;bottom:0;height:9vh;z-index:-1}
 #film p{grid-row:3;margin:0 auto;padding:0 24px calc(9vh + 18px);max-width:34em;text-align:center;text-wrap:balance;font-size:clamp(19px,2.6vw,28px);line-height:1.4;color:#fff6e4;text-shadow:0 2px 3px #0b0812,0 0 22px #0b0812,0 0 8px #0b0812;transition:opacity .45s;min-height:4.2em;display:grid;align-items:end}
 #film button{position:absolute;right:max(16px,env(safe-area-inset-right));top:calc(9vh + 14px);min-height:44px;padding:0 20px;border-radius:12px;border:2px solid rgba(255,246,228,.55);background:rgba(11,8,18,.55);color:#fff6e4;font:inherit;font-size:16px;cursor:pointer}#film button:hover,#film button:focus-visible{background:#fff6e4;color:#171026}@keyframes fi{from{opacity:0}}
+
+/* The mine cart ride has its own gauges */
+.ride #bolts,.ride #gl,.ride #am,.ride .fz,.ride #tool,.ride #form,.ride #obj,.ride #tbt,.ride #tbc,.ride #tbf,.ride .mk,.ride .tb[data-a=dash]{display:none!important}
+#ride{position:absolute;inset:0;pointer-events:none}
+#ride .ore{position:absolute;left:calc(16px + var(--sl));top:calc(62px + var(--st));display:flex;align-items:center;gap:9px;font-size:26px;text-shadow:0 2px 0 var(--ink),0 0 6px rgba(20,12,30,.6)}
+#ride .ore i{width:20px;height:20px;background:linear-gradient(135deg,#e8feff,#38c8ff);border:3px solid var(--ink);transform:rotate(45deg);border-radius:4px;margin-left:4px}
+#ride .way{position:absolute;left:50%;top:calc(24px + var(--st));transform:translateX(-50%);width:min(42vw,420px);height:14px;border-radius:9px;background:var(--ink);border:3px solid var(--ink);overflow:visible}
+#ride .way u{position:absolute;left:0;top:0;bottom:0;background:#ffb52e;border-radius:6px;width:0}
+#ride .way i{position:absolute;top:50%;width:8px;height:8px;border-radius:50%;background:#7ff5ff;transform:translate(-50%,-50%);z-index:1}
+#ride .way b{position:absolute;top:50%;width:24px;height:24px;border-radius:7px;background:#d8432f;border:3px solid #fff1d6;transform:translate(-50%,-50%);z-index:2}
+#ride .en{position:absolute;left:calc(18px + var(--sl));bottom:calc(20px + var(--sb));display:grid;gap:8px;font-weight:900;font-size:15px;text-shadow:0 2px 0 var(--ink)}
+#ride .en div{display:grid;grid-template-columns:58px 150px;align-items:center;gap:8px}
+#ride .en i{height:14px;border-radius:8px;background:var(--ink);border:3px solid var(--ink);display:block;overflow:hidden}
+#ride .en u{display:block;height:100%;width:0;border-radius:5px;transition:width .1s linear}
+#ride .en .h u{background:#7ff5ff}#ride .en .s u{background:#ff8a2b}
+.touch #ride .en{bottom:auto;top:calc(104px + var(--st))}
+@media (max-width:640px){#ride .way{top:calc(74px + var(--st));width:88vw}#ride .ore{top:calc(100px + var(--st));font-size:22px}.touch #ride .en{top:calc(140px + var(--st))}#ride .en div{grid-template-columns:54px 96px}}
 </style>
 </head>
 <body>
@@ -22476,22 +22493,22 @@ body.fin #toast{display:none}
     clip.name = name;
     const tracks = [];
     for (let i = 0; i < clip.tracks.length; ++i) {
-      const track = clip.tracks[i];
-      const valueSize = track.getValueSize();
+      const track2 = clip.tracks[i];
+      const valueSize = track2.getValueSize();
       const times = [];
       const values = [];
-      for (let j = 0; j < track.times.length; ++j) {
-        const frame = track.times[j] * fps;
+      for (let j = 0; j < track2.times.length; ++j) {
+        const frame = track2.times[j] * fps;
         if (frame < startFrame || frame >= endFrame) continue;
-        times.push(track.times[j]);
+        times.push(track2.times[j]);
         for (let k = 0; k < valueSize; ++k) {
-          values.push(track.values[j * valueSize + k]);
+          values.push(track2.values[j * valueSize + k]);
         }
       }
       if (times.length === 0) continue;
-      track.times = convertArray(times, track.times.constructor);
-      track.values = convertArray(values, track.values.constructor);
-      tracks.push(track);
+      track2.times = convertArray(times, track2.times.constructor);
+      track2.values = convertArray(values, track2.values.constructor);
+      tracks.push(track2);
     }
     clip.tracks = tracks;
     let minStartTime = Infinity;
@@ -22514,8 +22531,8 @@ body.fin #toast{display:none}
       const referenceTrack = referenceClip.tracks[i];
       const referenceTrackType = referenceTrack.ValueTypeName;
       if (referenceTrackType === "bool" || referenceTrackType === "string") continue;
-      const targetTrack = targetClip.tracks.find(function(track) {
-        return track.name === referenceTrack.name && track.ValueTypeName === referenceTrackType;
+      const targetTrack = targetClip.tracks.find(function(track2) {
+        return track2.name === referenceTrack.name && track2.ValueTypeName === referenceTrackType;
       });
       if (targetTrack === void 0) continue;
       let referenceOffset = 0;
@@ -22929,23 +22946,23 @@ body.fin #toast{display:none}
      * @param {KeyframeTrack} track - The keyframe track to serialize.
      * @return {Object} The serialized keyframe track as JSON.
      */
-    static toJSON(track) {
-      const trackType = track.constructor;
+    static toJSON(track2) {
+      const trackType = track2.constructor;
       let json;
       if (trackType.toJSON !== this.toJSON) {
-        json = trackType.toJSON(track);
+        json = trackType.toJSON(track2);
       } else {
         json = {
-          "name": track.name,
-          "times": convertArray(track.times, Array),
-          "values": convertArray(track.values, Array)
+          "name": track2.name,
+          "times": convertArray(track2.times, Array),
+          "values": convertArray(track2.values, Array)
         };
-        const interpolation = track.getInterpolation();
-        if (interpolation !== track.DefaultInterpolation) {
+        const interpolation = track2.getInterpolation();
+        if (interpolation !== track2.DefaultInterpolation) {
           json.interpolation = interpolation;
         }
       }
-      json.type = track.ValueTypeName;
+      json.type = track2.ValueTypeName;
       return json;
     }
     /**
@@ -23206,9 +23223,9 @@ body.fin #toast{display:none}
       const times = this.times.slice();
       const values = this.values.slice();
       const TypedKeyframeTrack = this.constructor;
-      const track = new TypedKeyframeTrack(this.name, times, values);
-      track.createInterpolant = this.createInterpolant;
-      return track;
+      const track2 = new TypedKeyframeTrack(this.name, times, values);
+      track2.createInterpolant = this.createInterpolant;
+      return track2;
     }
   };
   KeyframeTrack.prototype.ValueTypeName = "";
@@ -23603,8 +23620,8 @@ body.fin #toast{display:none}
       const tracks = this.tracks;
       let duration = 0;
       for (let i = 0, n = tracks.length; i !== n; ++i) {
-        const track = this.tracks[i];
-        duration = Math.max(duration, track.times[track.times.length - 1]);
+        const track2 = this.tracks[i];
+        duration = Math.max(duration, track2.times[track2.times.length - 1]);
       }
       this.duration = duration;
       return this;
@@ -28858,7 +28875,7 @@ body.fin #toast{display:none}
         bindingsByRoot[rootUuid] = bindingsByName;
       }
       for (let i = 0; i !== nTracks; ++i) {
-        const track = tracks[i], trackName = track.name;
+        const track2 = tracks[i], trackName = track2.name;
         let binding = bindingsByName[trackName];
         if (binding !== void 0) {
           ++binding.referenceCount;
@@ -28875,8 +28892,8 @@ body.fin #toast{display:none}
           const path = prototypeAction && prototypeAction._propertyBindings[i].binding.parsedPath;
           binding = new PropertyMixer(
             PropertyBinding.create(root, trackName, path),
-            track.ValueTypeName,
-            track.getValueSize()
+            track2.ValueTypeName,
+            track2.getValueSize()
           );
           ++binding.referenceCount;
           this._addInactiveBinding(binding, rootUuid, trackName);
@@ -42567,6 +42584,7 @@ varying vec3 vOp,vOn;uniform vec4 uK,uJ;uniform vec3 uRim;uniform mat3 normalMat
     boss: { wind: 0.7, tone: 260, rumble: 1, ev: { thunder: 3, iron: 8, crackle: 8 } },
     storm: { wind: 1.6, tone: 620, grass: 0.3, rain: 1, rumble: 0.9, ev: { thunder: 16, gust: 14 } },
     finale: { wind: 0.35, tone: 340, grass: 0.5, sea: 0.6, ev: { chat: 16, crackle: 8, gust: 3 } },
+    ride: { wind: 1.35, tone: 620, rumble: 1.1, ev: { pebbles: 9, creak: 9, iron: 5 } },
     cave: { wind: 0.22, tone: 170, rumble: 0.3, ev: { drip: 22, pebbles: 4, creak: 2 } },
     hush: { wind: 0.18, tone: 300, ev: {} }
   };
@@ -43014,6 +43032,10 @@ varying vec3 vOp,vOn;uniform vec4 uK,uJ;uniform vec3 uRim;uniform mat3 normalMat
       if (!this.ctx) return;
       const s = this, m = (q) => q.forEach(([F, k, v, t]) => s.knock(F, k, v, t));
       ({
+        clack: () => {
+          m([[[430, 980, 1700], 5, 0.16 * p, 0], [[380, 900], 5, 0.12 * p, 0.045]]);
+          s.thud(170, 0.07, 0.22 * p);
+        },
         jump: () => {
           s.syl(210, 400, 0.13, "u", "a", 0.22);
           s.puff(0.6, 0.12, 700, 1500, 0.2);
@@ -45275,6 +45297,33 @@ varying vec3 vOp,vOn;uniform vec4 uK,uJ;uniform vec3 uRim;uniform mat3 normalMat
         arm(0, 0.3, 0, -0.35, 0.2);
         arm(1, 0.3, 0, 0.35, 0.2);
         kk = 5;
+      } else if (p.cart) {
+        st = "cart";
+        const q2 = p.cart, d = q2.duck, w = Math.sin(g.time * 17) * 0.02, f = clamp2(q2.v / 24, 0, 1);
+        T3.hy = -0.1 - d * 0.36 + w * 0.5;
+        T3.sp[0] = 0.16 + f * 0.12 + d * 0.62;
+        T3.sp[2] = -q2.lean * 0.9;
+        T3.nk[0] = -0.12 - f * 0.1 - d * 0.35;
+        T3.nk[2] = -q2.lean * 0.5;
+        L(0, -0.05, 0, 0.12, 0);
+        L(1, 0.05, 0, -0.1, 0);
+        arm(0, -1.15 + w - d * 0.2, 0.2, -0.34, 0.35);
+        arm(1, -1.15 - w - d * 0.2, -0.2, 0.34, 0.35);
+        if (q2.air) {
+          arm(0, -2.8 + w * 5, 0, -0.5, 0.15);
+          arm(1, -2.8 - w * 5, 0, 0.5, 0.15);
+          T3.sp[0] = -0.1;
+          T3.nk[0] = -0.2;
+          mouth = 1;
+        }
+        if (q2.sw > 0) {
+          const u = 1 - q2.sw / 0.4;
+          T3.sp[1] = lerp2(-0.9, 0.9, smooth(u));
+          arm(1, -1.5, 0, lerp2(1.1, -0.7, smooth(u)), 0.05);
+          mouth = 0.9;
+        }
+        if (mouth < 0.3) mouth = 0.3 + f * 0.4;
+        kk = 24;
       } else if (p.shotT) {
         st = "shot";
         const u = p.shotT.t;
@@ -46437,6 +46486,11 @@ varying vec3 vOp,vOn;uniform vec4 uK,uJ;uniform vec3 uRim;uniform mat3 normalMat
       this.idle = this.moving || !this.grounded ? 0 : this.idle + dt;
       if (ctl && I2.take("jump")) this.buffer = 0.16;
       const held = ctl && (I2.down.jump || I2.bot?.glide);
+      if (w.ride) {
+        w.ride.drive(this, dt);
+        if (w === g.world) this.animate(dt, 0);
+        return;
+      }
       if (ctl) {
         if (I2.take("form")) this.forms.press();
         for (const [k, f] of [["form1", "iron"], ["form2", "steam"], ["form3", "turbo"]]) if (I2.take(k)) this.forms.press(f);
@@ -47531,7 +47585,7 @@ varying vec3 vOp,vOn;uniform vec4 uK,uJ;uniform vec3 uRim;uniform mat3 normalMat
         t2.add(T3[n].p);
         this.plug.lookAt(t2);
       }
-      this.rope.mesh.visible = this.plug.visible = !this.cannon;
+      this.rope.mesh.visible = this.plug.visible = !this.cannon && !this.cart;
       this.plug.scale.setScalar(whip ? 1.45 : 1);
       const fast = (this.rolling || this.form === "turbo") && Math.hypot(this.vel.x, this.vel.z) > 11;
       if (fast) {
@@ -47540,7 +47594,7 @@ varying vec3 vOp,vOn;uniform vec4 uK,uJ;uniform vec3 uRim;uniform mat3 normalMat
         this.trail.update(dt, t3, t2, true, this.form === "turbo" ? "#7ff5ff" : "#ffb04a");
       } else this.trail.update(dt, T3[n].p, T3[n * 0.45 | 0].p, whip && !(a && a.t < 0.04), g.fever > 0 || this.whirl > 0 ? "#7ff5ff" : a?.n === 3 ? "#ff9a3c" : "#ffd257");
       const gr = this.cannon ? null : this.grounded ? { y: pos.y, n: this.n } : g.world.phys.ground(pos.x, pos.z, pos.y + 0.3, pos.y - 26);
-      this.blob.visible = !!gr && !this.swim;
+      this.blob.visible = !!gr && !this.swim && !this.cart;
       if (gr) {
         const d = pos.y - gr.y;
         this.blob.position.set(pos.x, gr.y, pos.z).addScaledVector(gr.n, 0.05);
@@ -47963,9 +48017,9 @@ varying vec3 vOp,vOn;uniform vec4 uK,uJ;uniform vec3 uRim;uniform mat3 normalMat
       side: three_module_exports.BackSide,
       depthWrite: false,
       fog: false,
-      uniforms: { top: { value: new three_module_exports.Color() }, mid: { value: new three_module_exports.Color() }, low: { value: new three_module_exports.Color() }, haze: { value: new three_module_exports.Color() }, sun: { value: new three_module_exports.Color() }, sd: { value: new three_module_exports.Vector3(0.4, 0.35, -0.8).normalize() }, stars: { value: 0 }, storm: { value: 0 }, aur: { value: 0 }, uTime: U.time },
+      uniforms: { top: { value: new three_module_exports.Color() }, mid: { value: new three_module_exports.Color() }, low: { value: new three_module_exports.Color() }, haze: { value: new three_module_exports.Color() }, sun: { value: new three_module_exports.Color() }, sd: { value: new three_module_exports.Vector3(0.4, 0.35, -0.8).normalize() }, stars: { value: 0 }, storm: { value: 0 }, aur: { value: 0 }, clear: { value: 0 }, uTime: U.time },
       vertexShader: "varying vec3 d;void main(){d=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position.z=gl_Position.w*.99999;}",
-      fragmentShader: `varying vec3 d;uniform vec3 top,mid,low,haze,sun,sd;uniform float stars,storm,aur,uTime;
+      fragmentShader: `varying vec3 d;uniform vec3 top,mid,low,haze,sun,sd;uniform float stars,storm,aur,uTime,clear;
       float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
       float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
       float fb(vec2 p){return n(p)*.5+n(p*2.1+3.)*.28+n(p*4.3+9.)*.15;}
@@ -47973,7 +48027,7 @@ varying vec3 vOp,vOn;uniform vec4 uK,uJ;uniform vec3 uRim;uniform mat3 normalMat
       void main(){vec3 v=normalize(d);float y=v.y;
         vec3 c=mix(mid,top,pow(clamp(y*1.2,0.,1.),.55));c=mix(haze,c,smoothstep(-.03,.26,y));
         float s=max(dot(v,sd),0.);c+=sun*(pow(s,1400.)*26.+pow(s,60.)*.45+pow(s,6.)*.22)*smoothstep(-.03,.12,y);
-        if(y>.005){vec2 u=v.xz/(y+.16);float k=cd(u);vec2 to=normalize(sd.xz-v.xz*.5+1e-4)*.16;float sh=clamp((cd(u+to)+cd(u+to*2.4)*.7)*.62,0.,1.);
+        if(y>.005){vec2 u=v.xz/(y+.16);float k=cd(u)*(1.-clear);vec2 to=normalize(sd.xz-v.xz*.5+1e-4)*.16;float sh=clamp((cd(u+to)+cd(u+to*2.4)*.7)*.62,0.,1.);
           vec3 li=mix(vec3(1.),sun,.55)*(1.12+pow(s,8.)*1.5),dk=mix(mid,top,.45)*.62+haze*.16;vec3 cl=mix(li,dk,sh*.82);cl=mix(cl,low*.55,storm*.85);c=mix(c,cl,k*smoothstep(.0,.17,y)*(.86-.25*smoothstep(.5,1.,y)));
           vec2 sg=v.xz/(y+.35)*70.,g=floor(sg),sf=fract(sg)-.5-(vec2(h(g+3.),h(g+5.))-.5)*.5;float sr=length(sf),st=step(.9925,h(g))*(.45+.55*sin(uTime*(1.+h(g+9.)*2.)+h(g+7.)*40.))*(smoothstep(.13,.03,sr)*2.2+smoothstep(.3,.0,sr)*.35)*(.4+h(g+11.));c+=st*stars*2.*smoothstep(.05,.4,y)*(1.-k);
           if(aur>0.){vec2 q=v.xz/(y+.32);for(int i=0;i<2;i++){float fi=float(i),f=n(q*vec2(.75,.42)+vec2(uTime*.018+fi*7.,fi*3.))+.22*n(q*2.6+uTime*.03);float b=smoothstep(.13,.0,abs(f-.62));float st2=.45+.55*n(vec2(atan(v.x,v.z)*34.+f*9.,uTime*.22+fi*5.));c+=aur*b*st2*smoothstep(.06,.24,y)*smoothstep(.92,.35,y)*mix(vec3(.16,.95,.62),vec3(.62,.32,1.),smoothstep(.18,.6,y+fi*.12))*(1.-k*.85);}}
@@ -48430,16 +48484,16 @@ varying vec3 vOp,vOn;uniform vec4 uK,uJ;uniform vec3 uRim;uniform mat3 normalMat
         e = { g, m: null };
         this.flats.set(key, e);
       }
-      const A = e.g.attributes, P2 = A.position.array, Q3 = A.normal.array, C4 = A.color.array, R2 = A.road.array, X = e.g.index.array;
+      const A = e.g.attributes, P2 = A.position.array, Q4 = A.normal.array, C4 = A.color.array, R2 = A.road.array, X = e.g.index.array;
       let n = 0;
       for (let j = 0; j < d; j++) for (let i = 0; i < w; i++) {
         const k = j * w + i, gi = ci + i, gj = cj + j, q = gj * W + gi, nx = this.hv(gi - 1, gj) - this.hv(gi + 1, gj), nz = this.hv(gi, gj - 1) - this.hv(gi, gj + 1), l = Math.hypot(nx, 2, nz);
         P2[k * 3] = gi - S2;
         P2[k * 3 + 1] = H2[q];
         P2[k * 3 + 2] = gj - S2;
-        Q3[k * 3] = nx / l;
-        Q3[k * 3 + 1] = 2 / l;
-        Q3[k * 3 + 2] = nz / l;
+        Q4[k * 3] = nx / l;
+        Q4[k * 3 + 1] = 2 / l;
+        Q4[k * 3 + 2] = nz / l;
         C4[k * 3] = K[q * 3];
         C4[k * 3 + 1] = K[q * 3 + 1];
         C4[k * 3 + 2] = K[q * 3 + 2];
@@ -48574,9 +48628,9 @@ varying vec3 vWp,vWn;varying float vR;uniform sampler2D tA,tE;uniform vec3 cA,cB
       if (land.keep.some((k) => Math.hypot(k.x - x, k.z - z) < k.r * 0.8) || floors.some((k) => Math.hypot(k.x - x, k.z - z) < k.r)) continue;
       L.push([x, h, z, (0.07 + R2() * R2() * 0.3) * (foot > 2 ? 1.25 : 1), R2()]);
     }
-    const im = new three_module_exports.InstancedMesh(g, m, L.length || 1), M2 = new three_module_exports.Matrix4(), Q3 = new three_module_exports.Quaternion(), E3 = new three_module_exports.Euler(), cols = G3.cliff.map((c) => new three_module_exports.Color(c));
+    const im = new three_module_exports.InstancedMesh(g, m, L.length || 1), M2 = new three_module_exports.Matrix4(), Q4 = new three_module_exports.Quaternion(), E3 = new three_module_exports.Euler(), cols = G3.cliff.map((c) => new three_module_exports.Color(c));
     L.forEach(([x, h, z, s, c], i) => {
-      im.setMatrixAt(i, M2.compose(V(x, h + s * 0.2, z), Q3.setFromEuler(E3.set(c * 3, c * 40, c * 5)), V(s * (0.8 + c * 0.6), s, s)));
+      im.setMatrixAt(i, M2.compose(V(x, h + s * 0.2, z), Q4.setFromEuler(E3.set(c * 3, c * 40, c * 5)), V(s * (0.8 + c * 0.6), s, s)));
       im.setColorAt(i, C2.copy(cols[i % cols.length]).multiplyScalar(0.7 + c * 0.5));
     });
     im.castShadow = im.receiveShadow = true;
@@ -48613,7 +48667,7 @@ varying vec3 vWp,vWn;varying float vR;uniform sampler2D tA,tE;uniform vec3 cA,cB
       s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nuniform float uTime,uPower,uCloud;uniform vec3 who;uniform sampler2D tNa;varying float vG,vC;").replace("#include <begin_vertex>", `vec3 at=vec3(instanceMatrix[3]);float far=distance(at.xz,cameraPosition.xz);vec3 transformed=position*vec3(1.+smoothstep(12.,45.,far)*.9,smoothstep(62.,38.,far),1.+smoothstep(12.,45.,far)*.9);float bend=position.y*position.y;float wv=sin(uTime*1.9+at.x*.35+at.z*.28)+.5*sin(uTime*3.7+at.x*.9);vec3 aw=at-who;float dd=length(aw.xz);float ps=smoothstep(1.5,.2,dd)*step(abs(aw.y),1.6);mat3 bm=mat3(instanceMatrix);vec3 wd=vec3(wv*.16,0.,wv*.09)*bend*${(B.sway ?? 1).toFixed(2)}+vec3(aw.x,-.7,aw.z)/max(dd,.3)*ps*.55*position.y;transformed+=wd*bm/dot(bm[0],bm[0]);float tip=smoothstep(.1,.42,position.y);vG=tip*(smoothstep(4.6,.5,distance(at,who))*.42+pow(.5+.5*sin(length(at.xz)*.3-uTime*2.2),9.)*uPower*.3);vC=1.-uCloud*smoothstep(.44,.66,texture2D(tNa,at.xz*.0042+uTime*vec2(.0016,.0009)).r);`);
       s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nvarying float vG,vC;uniform vec3 cT;").replace("#include <color_fragment>", "#include <color_fragment>\ndiffuseColor.rgb*=vC;").replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\ntotalEmissiveRadiance+=mix(diffuseColor.rgb*2.,cT,.45)*vG;").replace("#include <normal_fragment_begin>", "#include <normal_fragment_begin>\nnormal=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz);");
     };
-    const R2 = seeded(77), CH2 = 24, M2 = new three_module_exports.Matrix4(), Q3 = new three_module_exports.Quaternion(), P2 = V(), Sc = V(), up = V(0, 1, 0), cols = (G3.grass || ["#5fc46a", "#3f9e5a"]).map((c) => new three_module_exports.Color(c)), per = Math.round(CH2 * CH2 * (G3.thick ?? 0.55));
+    const R2 = seeded(77), CH2 = 24, M2 = new three_module_exports.Matrix4(), Q4 = new three_module_exports.Quaternion(), P2 = V(), Sc = V(), up = V(0, 1, 0), cols = (G3.grass || ["#5fc46a", "#3f9e5a"]).map((c) => new three_module_exports.Color(c)), per = Math.round(CH2 * CH2 * (G3.thick ?? 0.55));
     for (let cx = -land.S; cx < land.S; cx += CH2) for (let cz = -land.S; cz < land.S; cz += CH2) {
       const list = [];
       for (let i = 0; i < per; i++) {
@@ -48626,7 +48680,7 @@ varying vec3 vWp,vWn;varying float vR;uniform sampler2D tA,tE;uniform vec3 cA,cB
       if (!list.length) continue;
       const im = new three_module_exports.InstancedMesh(geo, m, list.length);
       list.forEach(([x, y, z, s, c], i) => {
-        im.setMatrixAt(i, M2.compose(P2.set(x, y, z), Q3.setFromAxisAngle(up, c * 20), Sc.set(s, s, s)));
+        im.setMatrixAt(i, M2.compose(P2.set(x, y, z), Q4.setFromAxisAngle(up, c * 20), Sc.set(s, s, s)));
         im.setColorAt(i, C2.copy(cols[c * cols.length | 0]).multiplyScalar(0.7 + c * 7 % 1 * 0.5));
       });
       im.receiveShadow = true;
@@ -52095,6 +52149,7 @@ varying vec3 vWp,vWn;varying float vR;uniform sampler2D tA,tE;uniform vec3 cA,cB
     TH2.xferro = dark(TH2.ferro, { fog: "#24110c", sky: "#ffb48a", beam: "#ffd2a0", o: { seed: 121 } });
     TH2.xlitmus = dark(TH2.litmus, { fog: "#0c2030", sky: "#9fe0ff", beam: "#d8f6ff", si: 1.9, sea: ["#07747f", "#4fe0cf", 1], ground: { top: "#3c7f86", alt: "#2c6570", soil: "#7a6470", road: "#a3b9b4", cliff: ["#77507a", "#b27fa4", "#4f3a63"] }, o: { seed: 131 } });
     TH2.xgear = dark(TH2.gear, { fog: "#1a1c2c", sky: "#ffd9a0", beam: "#ffe7bf", ground: { top: "#45557a", alt: "#36435f", cliff: ["#7a5a38", "#a37d50", "#523c27"] }, o: { seed: 141 } });
+    TH2.cart = { ...dark(TH2.ferro, { fog: "#2a130a", sky: "#ffb070", beam: "#ffd2a0", si: 1.1, o: { seed: 161, dig: false } }), fog: ["#2a130a", 26, 150], mist: [2e-3, 0.1] };
     TH2.xtower = dark(TH2.tower, { fog: "#0d0f2a", sky: "#a9b0ff", beam: "#bfe0ff", o: { seed: 151, storm: 0 } });
   }
   var CAVE_NAMES = { xhub: ["The Mirror Hall", "Where light has to be shown the way"], xferro: ["The Pendulum Mine", "Where everything swings in its own time"], xlitmus: ["The Float Well", "Where the water does the lifting"], xgear: ["The Conveyor Works", "Where the floor has other plans"], xtower: ["The Gravity Vault", "Where you weigh something new in every room"] };
@@ -52740,6 +52795,1063 @@ varying vec3 vWp,vWn;varying float vR;uniform sampler2D tA,tE;uniform vec3 cA,cB
   }
   var CAVES = { xhub, xferro, xlitmus, xgear, xtower };
 
+  // src/cart.js
+  var CART_NAME = ["Trundle's Runaway Ride", "Height becomes speed. Speed becomes height"];
+  var LW = 2.7;
+  var STEP = 1;
+  var T17 = V();
+  var T25 = V();
+  var M43 = new three_module_exports.Matrix4();
+  var Q3 = new three_module_exports.Quaternion();
+  var S12 = V();
+  var PIECES = [[50, 0, 0], [60, 0, -5], [60, 35, -3], [35, -35, -1], [50, 0, -23], [70, 50, 7], [60, -60, 7], [70, 0, -11], [80, 80, -6], [70, -70, -5], [60, 0, 10], [50, 0, -17], [70, 40, 0], [70, -40, -4], [40, 0, 12], [60, 0, -27], [80, 60, -4], [80, -70, -6], [60, 30, -2], [44, 0, 9], [70, 0, -12], [130, 0, -2]];
+  var KINDS = [[0, "mine"], [196, "cave"], [396, "mine"], [452, "crystal"], [664, "works"], [852, "mine"], [898, "red"], [1222, "cave"], [1290, "day"]];
+  var MOOD = [[0, "#2a130a", "#ffb070", 1.5], [190, "#2a130a", "#ffb070", 1.5], [215, "#101a34", "#93a8ff", 1.7], [390, "#101a34", "#93a8ff", 1.7], [410, "#2a130a", "#ffb070", 1.5], [446, "#2a130a", "#ffb070", 1.5], [470, "#0c2b38", "#8ff0ff", 2.1], [650, "#1b1440", "#c9a8ff", 2.1], [680, "#2b2110", "#ffd890", 1.8], [845, "#2b2110", "#ffd890", 1.8], [905, "#380a0a", "#ff8a6a", 1.8], [1205, "#380a0a", "#ff8a6a", 1.8], [1235, "#13204a", "#a9c4ff", 2], [1290, "#4a5f8a", "#dfeaff", 2.4], [1345, "#dff0ff", "#ffffff", 3.4], [1450, "#f4fbff", "#ffffff", 3.6]];
+  var FINISH = 1346;
+  var LEAP = 1222;
+  var LAND = 1250;
+  function track() {
+    const yawR = [], slope = [];
+    for (const [n, a, h] of PIECES) for (let i = 0; i < n; i++) {
+      yawR.push(a * Math.PI / 180 / n);
+      slope.push(h / n);
+    }
+    const N4 = yawR.length;
+    const blur = (a, w) => {
+      const o = new Float32Array(N4);
+      for (let i = 0; i < N4; i++) {
+        let q = 0, k = 0;
+        for (let j = -w; j <= w; j++) {
+          q += a[clamp2(i + j, 0, N4 - 1)];
+          k++;
+        }
+        o[i] = q / k;
+      }
+      return o;
+    };
+    const Y = blur(blur(yawR, 9), 7), H2 = blur(blur(slope, 8), 6);
+    const P2 = [], D = [], R2 = [], U2 = [];
+    let yaw = Math.PI;
+    const p = V(0, 0, 0);
+    for (let i = 0; i < N4; i++) {
+      yaw += Y[i];
+      const d = V(Math.sin(yaw), H2[i], Math.cos(yaw)).normalize(), r = V(-Math.cos(yaw), Math.sin(clamp2(Y[i] * 13, -0.24, 0.24)), Math.sin(yaw)).normalize(), u = V().crossVectors(r, d).normalize();
+      P2.push(p.clone());
+      D.push(d);
+      R2.push(r);
+      U2.push(u);
+      p.addScaledVector(d, STEP);
+    }
+    return { N: N4, P: P2, D, R: R2, U: U2, at(s, x = 0, y = 0, o = V()) {
+      s = clamp2(s, 0, N4 - 1.001);
+      const i = s | 0, f = s - i;
+      return o.lerpVectors(P2[i], P2[i + 1], f).addScaledVector(R2[i], x * (1 - f)).addScaledVector(R2[i + 1], x * f).addScaledVector(U2[i], y * (1 - f)).addScaledVector(U2[i + 1], y * f);
+    }, dir: (s, o = V()) => o.copy(D[clamp2(s | 0, 0, N4 - 1)]).lerp(D[clamp2((s | 0) + 1, 0, N4 - 1)], s % 1).normalize(), up: (s) => U2[clamp2(s | 0, 0, N4 - 1)], right: (s) => R2[clamp2(s | 0, 0, N4 - 1)], yaw: (s) => {
+      const d = D[clamp2(s | 0, 0, N4 - 1)], e = D[clamp2((s | 0) + 1, 0, N4 - 1)], f = s % 1;
+      return Math.atan2(lerp2(d.x, e.x, f), lerp2(d.z, e.z, f));
+    } };
+  }
+  function pillar(L, r, y0, h, sd, top) {
+    const n = 13, m = Math.max(2, Math.ceil(h / 1.7)), pos = [], idx = [];
+    const R2 = (a, y) => {
+      const k = L.fbm(Math.sin(a) * 1.5 + sd, Math.cos(a) * 1.5 + y * 0.11 + sd), l = L.noise(sd, y * 0.42) - 0.5;
+      return r * (0.74 + k * 0.72 + l * 0.34);
+    };
+    for (let i = 0; i <= m; i++) for (let j = 0; j <= n; j++) {
+      const a = j / n * TAU, y = y0 + h * i / m, q = R2(a, y) * (i === 0 ? 0.94 : i === m ? 0.97 : 1.03);
+      pos.push(Math.sin(a) * q, y, Math.cos(a) * q);
+      if (i < m && j < n) {
+        const k = i * (n + 1) + j;
+        idx.push(k, k + 1, k + n + 1, k + 1, k + n + 2, k + n + 1);
+      }
+    }
+    if (top) {
+      const c = pos.length / 3, b = m * (n + 1);
+      pos.push(0, y0 + h + r * 0.16, 0);
+      for (let j = 0; j < n; j++) idx.push(c, b + j, b + j + 1);
+    }
+    const g = new three_module_exports.BufferGeometry();
+    g.setAttribute("position", new three_module_exports.Float32BufferAttribute(pos, 3));
+    g.setIndex(idx);
+    g.computeVertexNormals();
+    const N4 = g.attributes.normal;
+    for (let i = 0; i <= m; i++) {
+      const a = i * (n + 1), b = a + n;
+      const x = N4.getX(a) + N4.getX(b), y = N4.getY(a) + N4.getY(b), z = N4.getZ(a) + N4.getZ(b), l = Math.hypot(x, y, z) || 1;
+      N4.setXYZ(a, x / l, y / l, z / l);
+      N4.setXYZ(b, x / l, y / l, z / l);
+    }
+    return g;
+  }
+  function course() {
+    const C4 = [], A = [0, 1, 2], put2 = (k) => (s, l, o) => C4.push({ k, s, l: l ?? A, ...o }), gap = (s, l, len, o) => C4.push({ k: "gap", s, l: l || A, len, ...o }), beam = put2("beam"), low = put2("low"), crate = put2("crate"), press2 = put2("press"), boost = put2("boost"), cp = (s) => C4.push({ k: "cp", s, l: [] }), tip = (s, a, b) => C4.push({ k: "tip", s, l: [], a, b });
+    const ore = (s, l, n, arc = 0, d = 2.6) => {
+      for (let i = 0; i < n; i++) C4.push({ k: "ore", s: s + i * d, l: [l], y: 0.95 + (arc ? Math.sin((i + 0.5) / n * Math.PI) * arc : 0) });
+    };
+    ore(20, 1, 5);
+    tip(32, "Left and right", "Hop to another rail");
+    ore(42, 0, 5);
+    ore(62, 2, 5);
+    tip(74, "Jump", "The rails are broken ahead");
+    gap(94, null, 6);
+    ore(90, 1, 6, 1.7, 2.4);
+    tip(108, "Crouch", "Keep your head down");
+    beam(126);
+    ore(130, 1, 4);
+    tip(136, "Strike", "Break the crates before they break you");
+    crate(156);
+    ore(160, 1, 3);
+    low(178, [0, 1]);
+    ore(172, 2, 6);
+    ore(204, 2, 4);
+    boost(214, [1]);
+    ore(218, 1, 5);
+    ore(236, 0, 5);
+    cp(256);
+    gap(264, [0], 9);
+    ore(262, 1, 4);
+    gap(284, [1, 2], 9);
+    ore(280, 0, 6);
+    beam(308, [0, 1]);
+    ore(302, 2, 5);
+    gap(328, null, 7);
+    ore(324, 2, 6, 1.7, 2.5);
+    low(350, [1, 2]);
+    ore(346, 0, 5);
+    beam(368);
+    ore(372, 0, 4);
+    crate(388, [0, 2]);
+    gap(386, [1], 8);
+    ore(392, 0, 3);
+    cp(410);
+    low(426, [0, 2]);
+    ore(420, 1, 6);
+    beam(442, [1]);
+    ore(440, 2, 4);
+    gap(482, [0, 2], 10);
+    ore(458, 1, 12);
+    gap(504, [1], 9);
+    ore(500, 0, 5);
+    beam(522);
+    ore(526, 0, 3);
+    gap(542, null, 9);
+    ore(538, 1, 7, 1.8, 2.5);
+    crate(566, [0, 1]);
+    low(566, [2]);
+    ore(570, 1, 4);
+    boost(586, [2]);
+    gap(602, [0, 1], 13);
+    ore(592, 2, 9);
+    beam(630, [1, 2]);
+    ore(624, 0, 6);
+    low(648, [0, 1]);
+    ore(644, 2, 4);
+    cp(668);
+    press2(692, [1]);
+    ore(686, 0, 5);
+    press2(710, [0, 2]);
+    ore(704, 1, 5);
+    press2(728, [1, 2]);
+    ore(722, 0, 5);
+    beam(746);
+    press2(766, [0]);
+    crate(766, [1]);
+    gap(762, [2], 9);
+    ore(770, 1, 4);
+    press2(786, [0, 1]);
+    ore(784, 2, 4);
+    gap(804, null, 8);
+    ore(800, 2, 6, 1.8, 2.6);
+    press2(824, [1]);
+    ore(820, 2, 4);
+    beam(842, [0, 2]);
+    press2(842, [1]);
+    ore(846, 2, 3);
+    cp(872);
+    for (const l of A) ore(880, l, 4, 0, 3);
+    const live = { live: 1 };
+    gap(926, [1], 10, live);
+    ore(918, 2, 8);
+    gap(948, [2], 10, live);
+    ore(944, 1, 6);
+    gap(970, [0, 1], 10, live);
+    ore(966, 2, 5);
+    gap(992, [1, 2], 11, live);
+    ore(988, 0, 5);
+    beam(1014);
+    ore(1018, 0, 3);
+    gap(1036, [0], 11, live);
+    ore(1032, 1, 6);
+    gap(1058, [1, 2], 11, live);
+    ore(1054, 0, 6);
+    gap(1080, [0, 1], 11, live);
+    ore(1078, 2, 5);
+    cp(1102);
+    low(1118);
+    ore(1114, 2, 4, 1.6);
+    gap(1138, null, 10, live);
+    ore(1134, 1, 7, 1.9, 2.5);
+    gap(1164, [0, 1], 11, live);
+    ore(1160, 2, 6);
+    boost(1190, [0, 1, 2]);
+    for (let i = 0; i < 9; i++) {
+      const u = (i + 0.7) / 9.6;
+      C4.push({ k: "ore", s: LEAP + 2 + u * 30, l: [1], y: 0.95 + 4 * 4.4 * u * (1 - u) });
+    }
+    gap(LEAP, null, LAND - LEAP, { leap: 1 });
+    for (const l of A) ore(1266 + l * 12, l, 7, 0, 3);
+    C4.sort((a, b) => a.s - b.s);
+    return C4;
+  }
+  function cart(w, g) {
+    w.place = "ride";
+    w.terrain(24, -190, (L) => {
+      L.ops.push({ f: () => -240 });
+    });
+    w.spawns.start = [V(0, 0.6, 0), Math.PI];
+    const tr = track(), C4 = course(), ride = w.ride = new Ride(w, tr, C4);
+    w.goal = () => ({ text: "", pts: [] });
+    w.cam = (c, dt) => ride.cam(c, dt);
+    const kill = w.dispose.bind(w);
+    w.dispose = () => {
+      ride.hud.remove();
+      g.ui.root.classList.remove("ride");
+      for (const k of ride.kits) k.group.traverse((o) => o.geometry?.dispose());
+      g.player.cart = null;
+      kill();
+    };
+  }
+  var Ride = class {
+    constructor(w, tr, C4) {
+      Object.assign(this, { w, g: w.g, tr, C: C4, s: 5, v: 0, lane: 1, lx: 0, y: 0, vy: 0, on: true, coy: 0, grav: 25, sw: 0, duck: 0, armed: true, rep: 0, state: "wait", cp: 5, n: 0, k: 0, zoom: 0, boost: 0, clack: 0, kits: [], chunks: [], t: 0, hits: 0 });
+      this.ores = C4.filter((q) => q.k === "ore");
+      this.N = this.ores.length;
+      this.scenery();
+      this.things();
+      this.makeCart();
+      this.makeHud();
+      let lo = 1e9, hi = -1e9;
+      for (const p of tr.P) {
+        lo = Math.min(lo, p.y);
+        hi = Math.max(hi, p.y);
+      }
+      this.lo = lo;
+      this.hi = hi;
+      w.g.after(0.7, () => this.hello());
+    }
+    hello() {
+      const g = this.g, first = !g.save.met.trundle;
+      g.save.met.trundle = 1;
+      const L = first ? [["Trundle", "Hop in, little lamp! I am Trundle, and I only know one direction. <b>Down.</b>"], ["Filo", "Do you have brakes?"], ["Trundle", "I had some once. They were very quiet about leaving. Hold on!"]] : [["Trundle", "Back again? My wheels are still warm!"]];
+      g.talk(L, () => {
+        this.state = "count";
+        this.t = 0;
+      });
+    }
+    // ------------------------------------------------------------ building
+    sweep(kit, m, s0, s1, x, y, wd, h, c, step = 1.5) {
+      const n = Math.max(1, Math.ceil((s1 - s0) / step)), pos = [], idx = [], O = [[-wd / 2, 0], [wd / 2, 0], [wd / 2, -h], [-wd / 2, -h]];
+      for (let f = 0; f < 4; f++) {
+        const a = O[f], b = O[(f + 1) % 4], k0 = pos.length / 3;
+        for (let i = 0; i <= n; i++) {
+          const s = lerp2(s0, s1, i / n);
+          for (const q of [a, b]) {
+            this.tr.at(s, x + q[0], y + q[1], T17);
+            pos.push(T17.x, T17.y, T17.z);
+          }
+          if (i < n) {
+            const k = k0 + i * 2;
+            idx.push(k, k + 1, k + 2, k + 1, k + 3, k + 2);
+          }
+        }
+      }
+      for (const s of [s0, s1]) {
+        const k = pos.length / 3;
+        for (const q of O) {
+          this.tr.at(s, x + q[0], y + q[1], T17);
+          pos.push(T17.x, T17.y, T17.z);
+        }
+        if (s === s0) idx.push(k, k + 2, k + 1, k, k + 3, k + 2);
+        else idx.push(k, k + 1, k + 2, k, k + 2, k + 3);
+      }
+      const gm = new three_module_exports.BufferGeometry();
+      gm.setAttribute("position", new three_module_exports.Float32BufferAttribute(pos, 3));
+      gm.setIndex(idx);
+      const g22 = gm.toNonIndexed();
+      g22.computeVertexNormals();
+      kit.geo(m, g22, 0, 0, 0, c);
+    }
+    /** Puts a shape on the track, turned the way the track runs. */
+    set(kit, m, gm, s, x, y, c, ry = 0, rx = 0, rz = 0, sx = 1, sy = 1, sz = 1) {
+      const p = this.tr.at(s, x, y, T17), d = this.tr.dir(s, T25);
+      kit.geo(m, gm, p.x, p.y, p.z, c, rx, Math.atan2(d.x, d.z) + ry, rz, sx, sy, sz);
+    }
+    kind(s) {
+      let k = "mine";
+      for (const [a, n] of KINDS) if (s >= a) k = n;
+      return k;
+    }
+    scenery() {
+      const { w, tr } = this, CH2 = 44, R2 = seeded(77), wood = ["#7a4c2a", "#8f5a32", "#6a4023"], gaps = this.C.filter((q) => q.k === "gap"), col = { mine: ["#8a4a2c", "#a55c36", "#5c2f1e"], cave: ["#4a5688", "#3a4470", "#5f6ca6"], crystal: ["#2f6f80", "#4a5a9a", "#235464"], works: ["#7a6040", "#8f98a3", "#5a4630"], red: ["#6a2420", "#853028", "#471614"], day: ["#7f8fae", "#a3b4d0", "#64749a"] };
+      for (let c = 0; c * CH2 < tr.N - 1; c++) {
+        const a = c * CH2, b = Math.min(tr.N - 2, a + CH2), kit = new Kit(w.phys, w.mats, 100 + c);
+        kit.T = w.T;
+        this.kits.push(kit);
+        const mid = a + CH2 / 2, K = this.kind(mid), F = col[K];
+        for (let l = 0; l < 3; l++) {
+          let s0 = a;
+          const cuts = gaps.filter((q) => !q.live && q.l.includes(l) && q.s < b && q.s + q.len > a).concat(gaps.filter((q) => q.live && q.l.includes(l) && q.s < b && q.s + q.len > a)).sort((p, q) => p.s - q.s);
+          for (const q of [...cuts, { s: b, len: 0 }]) {
+            const e = Math.min(q.s, b);
+            if (e > s0 + 0.3) this.rails(kit, s0, e, l, R2);
+            if (q.len) this.ends(kit, q, l, a, b);
+            s0 = Math.max(s0, q.s + q.len);
+          }
+        }
+        for (let s = a + 4; s < b; s += 8.8) {
+          if (s > LEAP - 1 && s < LAND + 1) continue;
+          const p = tr.at(s, 0, -0.7), yaw = tr.yaw(s);
+          for (const q of [-1, 1]) {
+            tr.at(s, q * 3.6, -12.8, T17);
+            kit.geo("matte", new three_module_exports.BoxGeometry(0.42, 25, 0.42), T17.x, p.y - 12.4, T17.z, wood[(s | 0) % 3], 0, yaw, q * 0.07);
+          }
+          kit.geo("matte", new three_module_exports.BoxGeometry(8.6, 0.4, 0.45), p.x, p.y, p.z, wood[1], 0, yaw, Math.asin(tr.right(s).y) * -1);
+          kit.geo("matte", new three_module_exports.BoxGeometry(10, 0.26, 0.26), p.x, p.y - 5, p.z, wood[2], 0, yaw, 0.7);
+          kit.geo("matte", new three_module_exports.BoxGeometry(10, 0.26, 0.26), p.x, p.y - 5, p.z, wood[0], 0, yaw, -0.7);
+        }
+        const grpC = grp(w.root);
+        if (K === "mine" || K === "day") {
+          this.tunnel(grpC, Math.max(0, a - 1), b + 1, F, R2);
+          for (let s = a + 5; s < b; s += 11) {
+            for (const q of [-1, 1]) {
+              this.set(kit, "matte", new three_module_exports.BoxGeometry(0.5, 9, 0.5), s, q * 6.1, 1.6, wood[0]);
+              this.set(kit, "glow", new three_module_exports.SphereGeometry(0.24, 12, 8), s, q * 5.5, 3.1, K === "day" ? "#ffffff" : "#ffb84a");
+              this.set(kit, "metal", new three_module_exports.CylinderGeometry(0.05, 0.3, 0.2, 12), s, q * 5.5, 3.42, "#e8b04a");
+            }
+            this.set(kit, "matte", new three_module_exports.BoxGeometry(13.2, 0.55, 0.55), s, 0, 6.2, wood[1]);
+          }
+        } else this.cavern(kit, a, b, K, F, R2);
+        grpC.add(kit.finish());
+        this.chunks.push({ a, b, g: grpC });
+      }
+    }
+    rails(kit, s0, s1, l, R2) {
+      const x = (l - 1) * LW;
+      for (const q of [-1, 1]) this.sweep(kit, "metal", s0, s1, x + q * 0.62, 0.06, 0.13, 0.15, "#b9c2cc");
+      for (let s = Math.ceil(s0 / 1.45) * 1.45; s < s1 - 0.2; s += 1.45) this.set(kit, "matte", new three_module_exports.BoxGeometry(2.05 + R2() * 0.2, 0.17, 0.42), s, x + (R2() - 0.5) * 0.12, -0.18, R2() < 0.5 ? "#6f4526" : "#83532f", (R2() - 0.5) * 0.08);
+    }
+    /** Bent rails and warning lamps where the way is broken. */
+    ends(kit, q, l, a, b) {
+      const x = (l - 1) * LW;
+      if (q.s >= a && q.s < b) for (const k of [-1, 1]) {
+        this.set(kit, "metal", new three_module_exports.BoxGeometry(0.13, 0.15, 1.5), q.s + 0.5, x + k * 0.62, -0.32, "#b9c2cc", 0, 0.5);
+        this.set(kit, "glow", new three_module_exports.SphereGeometry(0.17, 10, 8), q.s - 0.7, x + k * 1.02, 0.12, "#ff4a2d");
+      }
+      const e = q.s + q.len;
+      if (e >= a && e < b) for (const k of [-1, 1]) this.set(kit, "metal", new three_module_exports.BoxGeometry(0.13, 0.15, 1.2), e - 0.4, x + k * 0.62, -0.26, "#b9c2cc", 0, -0.45);
+    }
+    tunnel(parent, s0, s1, F, R2) {
+      const nn = 18, m = Math.ceil((s1 - s0) / 2.4), pos = [], col = [], idx = [], c = new three_module_exports.Color(), c2 = F.map((q) => new three_module_exports.Color(q)), L = this.w.land;
+      for (let i = 0; i <= m; i++) {
+        const s = lerp2(s0, s1, i / m);
+        for (let j = 0; j <= nn; j++) {
+          const a = j / nn * TAU, k = L.fbm(Math.sin(a) * 2 + s * 0.11 + 40, Math.cos(a) * 2 + s * 0.07 + 40), r = 8.4 + (k - 0.5) * 6.5, p = this.tr.at(s, Math.sin(a) * r * 1.02, 2.6 - Math.cos(a) * r * 0.92, T17);
+          pos.push(p.x, p.y, p.z);
+          const h = (2.6 - Math.cos(a) * r) * 0.45 + k * 5;
+          c.copy(c2[((h | 0) % 3 + 3) % 3]).multiplyScalar(0.72 + k * 0.5);
+          col.push(c.r, c.g, c.b);
+          if (i < m && j < nn) {
+            const q = i * (nn + 1) + j;
+            idx.push(q, q + nn + 1, q + 1, q + 1, q + nn + 1, q + nn + 2);
+          }
+        }
+      }
+      const g = new three_module_exports.BufferGeometry();
+      g.setAttribute("position", new three_module_exports.Float32BufferAttribute(pos, 3));
+      g.setAttribute("color", new three_module_exports.Float32BufferAttribute(col, 3));
+      g.setAttribute("uv", new three_module_exports.Float32BufferAttribute(new Float32Array(pos.length / 3 * 2), 2));
+      g.setIndex(idx);
+      g.computeVertexNormals();
+      this.rock ||= skin(new three_module_exports.MeshStandardMaterial({ vertexColors: true, roughness: 0.94, side: three_module_exports.DoubleSide }), "rough");
+      const o = new three_module_exports.Mesh(g, this.rock);
+      o.receiveShadow = true;
+      parent.add(o);
+      void R2;
+    }
+    cavern(kit, a, b, K, F, R2) {
+      const cr = { cave: ["#9fb4ff", "#c9d4ff", "#7f9bff"], crystal: ["#7ff5ff", "#c9a8ff", "#ff9ac8", "#a8f0ff"], works: ["#ffd257", "#ffb84a"], red: ["#ff7a4a", "#ff4a2d", "#ffb84a"] }[K];
+      for (let s = a; s < b; s += 5.5) for (const q of [-1, 1]) {
+        const far = 13 + R2() ** 1.4 * 42, p = this.tr.at(s + R2() * 5, q * far, 0, V()), r = 1.6 + R2() * 3.4 + far * 0.045, y1 = R2() < 0.3 ? 34 : -4 + R2() * 15 + far * 0.12;
+        let y = -44;
+        const L = this.w.land, sd = R2() * 90;
+        while (y < y1) {
+          const h = Math.min(3 + R2() * 6, y1 - y + 0.01);
+          kit.geo("matte", pillar(L, r, y, h, sd, y + h >= y1), p.x, p.y, p.z, F[R2() * 3 | 0]);
+          y += h;
+        }
+        if (y1 < 30 && (K === "crystal" ? R2() < 0.95 : R2() < 0.4)) for (let i = 0, n = K === "crystal" ? 5 : 3; i < n; i++) {
+          const h = (1.5 + R2() * 4) * (K === "crystal" ? 1.25 : 0.8), an = R2() * TAU, t = 0.15 + R2() * 0.5;
+          kit.geo("glow", new three_module_exports.CylinderGeometry(0.02, h * 0.13, h, 6), p.x + Math.sin(an) * r * 0.4, p.y + y + h * 0.4, p.z + Math.cos(an) * r * 0.4, cr[R2() * cr.length | 0], Math.cos(an) * t, 0, -Math.sin(an) * t);
+        }
+      }
+      for (let s = a + 6; s < b; s += 15) {
+        if (s > LEAP - 2 && s < LAND + 2) continue;
+        const q = (s / 15 | 0) % 2 ? 1 : -1;
+        this.set(kit, "matte", new three_module_exports.BoxGeometry(0.24, 4.4, 0.24), s, q * 4.7, 1.6, "#6a4023");
+        this.set(kit, "matte", new three_module_exports.BoxGeometry(1.3, 0.2, 0.2), s, q * 4.2, 3.7, "#6a4023");
+        this.set(kit, "glow", new three_module_exports.SphereGeometry(0.28, 12, 8), s, q * 3.7, 3.25, K === "red" ? "#ff5a3a" : "#ffc45a");
+      }
+      if (K === "works") for (let s = a + 8; s < b; s += 22) for (const q of [-1, 1]) {
+        const r = 4.5 + R2() * 4.5, p = this.tr.at(s + R2() * 6, q * (12 + r * 0.6 + R2() * 6), 2 + R2() * 6, V()), m = new three_module_exports.Mesh(gearGeo(r, 1.1), steel(["#d9a441", "#8f98a3", "#c98a4a"][R2() * 3 | 0])), o = grp(this.w.root, p.x, p.y, p.z);
+        o.rotation.y = this.tr.yaw(s) + q * 0.5;
+        m.rotation.x = Math.PI / 2;
+        o.add(m);
+        const sp0 = q * (R2() < 0.5 ? 1 : -1) * 3 / r;
+        this.w.add({ root: o, update: (dt) => {
+          o.visible = Math.abs(s - this.s - 40) < 130;
+          m.rotation.y += sp0 * dt;
+        } });
+      }
+    }
+    things() {
+      const { w, tr } = this, warn = mat("#ffcf3a", 0.5), blk = mat("#23262d", 0.6), root = grp(w.root);
+      const place = (o, s, x, y = 0) => {
+        tr.at(s, x, y, o.position);
+        const d = tr.dir(s, T25);
+        o.rotation.set(0, Math.atan2(d.x, d.z), 0);
+        root.add(o);
+        return o;
+      };
+      for (const it of this.C) {
+        it.l0 = it.l;
+        if (it.k === "ore" || it.k === "tip" || it.k === "cp") {
+          if (it.k === "cp") {
+            const o = place(grp(null), it.s, 0);
+            for (const q of [-1, 1]) {
+              mk(o, cy(0.16, 0.2, 5.4, 12), steel("#e8b04a"), q * 4.9, 2.2, 0);
+              mk(o, sp(0.42, 16, 12), glow("#7ff5ff"), q * 4.9, 5, 0, 0, 0, 0, false);
+            }
+            it.o = o;
+          }
+          continue;
+        }
+        if (it.k === "gap") {
+          if (!it.live) continue;
+          const kit = new Kit(w.phys, w.mats, 3);
+          kit.T = w.T;
+          for (const l of it.l) this.rails(kit, it.s, it.s + it.len, l, seeded(it.s));
+          it.o = kit.finish();
+          this.kits.push(kit);
+          root.add(it.o);
+          continue;
+        }
+        it.parts = it.l.map((l) => {
+          const x = (l - 1) * LW, o = place(grp(null), it.s, x);
+          if (it.k === "beam") {
+            const n2 = 5;
+            for (let i = 0; i < n2; i++) mk(o, rb(LW / n2, 0.46, 0.5, 0.05), i % 2 ? blk : warn, (i + 0.5) / n2 * LW - LW / 2, 1.98, 0);
+            for (const q of [-1, 1]) mk(o, cy(0.06, 0.06, 7, 8), steel("#8f98a3"), q * 0.9, 5.6, 0);
+            mk(o, sp(0.16, 12, 8), glow("#ff4a2d"), 0, 2.36, -0.1, 0, 0, 0, false);
+          } else if (it.k === "low") {
+            const col = w.T.ground.cliff;
+            for (let i = 0; i < 4; i++) {
+              const m2 = new three_module_exports.Mesh(lumpGeo(), mat(col[i % 3], 0.92));
+              m2.position.set((i - 1.5) * 0.55, 0.2 + i % 2 * 0.16, i % 2 * 0.4 - 0.2);
+              m2.scale.setScalar(0.5 + i % 3 * 0.1);
+              m2.rotation.set(i, i * 2, 0);
+              m2.castShadow = true;
+              o.add(m2);
+            }
+            mk(o, rb(2, 0.26, 0.14, 0.04), warn, 0, 0.82, -0.62, 0, 0, 0.05);
+            for (const q of [-0.62, 0, 0.62]) mk(o, rb(0.22, 0.27, 0.15, 0.02), blk, q, 0.82 + q * 0.05, -0.625, 0, 0, 0.35);
+          } else if (it.k === "crate") {
+            mk(o, rb(1.7, 1.5, 1.5, 0.06), mat("#a8703e", 0.8), 0, 0.82, 0);
+            for (const y of [0.14, 1.5]) mk(o, rb(1.78, 0.18, 1.58, 0.04), steel("#6b7280"), 0, y, 0);
+            for (const r of [0.75, -0.75]) mk(o, rb(0.16, 1.7, 0.06, 0.02), mat("#7a4c2a", 0.8), 0, 0.82, -0.77, 0, 0, r);
+            mk(o, sp(0.2, 12, 8), glow("#7ff5ff"), 0, 1.72, 0, 0, 0, 0, false);
+          } else if (it.k === "press") {
+            const h = grp(o, 0, 5.4, 0);
+            mk(h, rb(2.3, 1.5, 2.1, 0.12), steel("#c85a3a"), 0, 0.85, 0);
+            mk(h, rb(2.4, 0.26, 2.2, 0.05), warn, 0, 0.16, 0);
+            mk(h, cy(0.34, 0.34, 12, 16), steel("#8f98a3"), 0, 7.4, 0);
+            mk(h, sp(0.2, 12, 8), glow("#ff4a2d"), 0, 1.72, -1.05, 0, 0, 0, false);
+            o.userData.h = h;
+          } else if (it.k === "boost") for (let i = 0; i < 3; i++) {
+            const m2 = mk(o, new three_module_exports.ConeGeometry(0.62, 0.7, 3), glow("#7dffb0"), 0, 0.14, -0.9 + i * 0.95, Math.PI / 2, 0, 0, false);
+            m2.scale.set(1, 1, 0.12);
+          }
+          return { l, o };
+        });
+      }
+      const n = this.N, m = this.oreM = new three_module_exports.InstancedMesh(new three_module_exports.OctahedronGeometry(0.36), new three_module_exports.MeshStandardMaterial({ color: "#8ff4ff", emissive: "#2fc4ff", emissiveIntensity: 1.7, roughness: 0.12 }), n);
+      m.frustumCulled = false;
+      root.add(m);
+      this.ores.forEach((q, i) => {
+        q.i = i;
+        q.p = tr.at(q.s, (q.l[0] - 1) * LW, q.y);
+        m.setMatrixAt(i, M43.makeTranslation(q.p.x, q.p.y, q.p.z));
+      });
+      const G3 = this.gear = grp(w.root);
+      const gm = mk(G3, gearGeo(3.3, 1.3), steel("#c98a4a"), 0, 0, 0, 0, 0, Math.PI / 2);
+      mk(gm, cy(1.1, 1.1, 1.7, 24), steel("#5b6474"));
+      G3.visible = false;
+      this.gm = gm;
+      this.gx = 0;
+      const e = tr.at(tr.N - 6, 0, 3), sun = new three_module_exports.Mesh(new three_module_exports.CircleGeometry(30, 40), new three_module_exports.MeshBasicMaterial({ color: new three_module_exports.Color(1.8, 1.9, 2), fog: false }));
+      sun.position.copy(e);
+      sun.rotation.y = tr.yaw(tr.N - 6) + Math.PI;
+      root.add(sun);
+    }
+    makeCart() {
+      const { w } = this, r = this.root = grp(w.root), b = this.body = grp(r), red = mat("#a8362b", 0.45), dk = mat("#2b2f3a", 0.6);
+      const tub = new three_module_exports.CylinderGeometry(1.12, 0.86, 1.02, 4, 1, true, Math.PI / 4);
+      const t = mk(b, tub, skin(new three_module_exports.MeshStandardMaterial({ color: "#a8362b", roughness: 0.45, side: three_module_exports.DoubleSide }), "paint"), 0, 0.95, 0);
+      t.scale.z = 1.3;
+      mk(b, rb(1.25, 0.1, 1.7, 0.03), mat("#8f5a32", 0.8), 0, 0.88, 0);
+      for (const q of [-1, 1]) {
+        mk(b, rb(0.12, 0.14, 2.18, 0.05), steel("#e8b04a"), q * 0.79, 1.46, 0);
+        mk(b, rb(1.7, 0.14, 0.12, 0.05), steel("#e8b04a"), 0, 1.46, q * 1.03);
+        mk(b, rb(0.1, 1, 0.12, 0.03), steel("#5b6474"), q * 0.72, 0.95, 0.5, 0, 0, q * -0.22);
+        mk(b, rb(0.1, 1, 0.12, 0.03), steel("#5b6474"), q * 0.72, 0.95, -0.5, 0, 0, q * -0.22);
+        mk(b, rb(1.1, 0.16, 0.3, 0.05), dk, 0, 0.42, q * 0.62);
+      }
+      this.wheels = [];
+      for (const x of [-0.62, 0.62]) for (const z of [-0.62, 0.62]) {
+        const h = grp(b, x, 0.32, z);
+        mk(h, cy(0.31, 0.31, 0.16, 20), steel("#5b6474"), 0, 0, 0, 0, 0, Math.PI / 2);
+        mk(h, cy(0.36, 0.36, 0.05, 20), steel("#8f98a3"), -Math.sign(x) * 0.08, 0, 0, 0, 0, Math.PI / 2);
+        for (let i = 0; i < 2; i++) mk(h, rb(0.18, 0.5, 0.07, 0.02), steel("#e8b04a"), 0, 0, 0, i * Math.PI / 2);
+        this.wheels.push(h);
+      }
+      const back = grp(b, 0, 0.98, -0.98);
+      back.rotation.y = Math.PI;
+      back.rotation.x = -0.1;
+      this.eyes = [eyes(back, 0, 0.04, 0, 1.1), eyes(b, 0, 1, 1, 0.9)];
+      mk(back, tor(0.13, 0.03, Math.PI, 14), steel("#e8b04a"), 0, -0.24, 0.03, 0, 0, Math.PI);
+      mk(b, sp(0.2, 16, 12), glow("#fff3c4"), 0, 1.62, 1.1, 0, 0, 0, false);
+      mk(b, cy(0.24, 0.16, 0.2, 16), steel("#e8b04a"), 0, 1.62, 0.98, Math.PI / 2);
+      this.lamp = new three_module_exports.PointLight("#ffdf9a", 90, 30, 1.6);
+      this.hue = new three_module_exports.PointLight("#ffb070", 60, 40, 1.4);
+      w.root.add(this.lamp, this.hue);
+      void red;
+    }
+    makeHud() {
+      const g = this.g;
+      g.ui.root.classList.add("ride");
+      const t = document.createElement("div");
+      t.id = "ride";
+      t.innerHTML = '<div class="ore d"><i></i><span></span></div><div class="way"><b></b><u></u></div><div class="en"><div><span>Height</span><i class="h"><u></u></i></div><div><span>Speed</span><i class="s"><u></u></i></div></div>';
+      for (const q of this.C) if (q.k === "cp") {
+        const m = document.createElement("i");
+        m.style.left = q.s / FINISH * 100 + "%";
+        t.querySelector(".way").append(m);
+      }
+      g.ui.hudEl.append(t);
+      this.hud = t;
+      this.hE = t.querySelector(".h u");
+      this.sE = t.querySelector(".s u");
+      this.wE = t.querySelector(".way u");
+      this.wB = t.querySelector(".way b");
+      this.oE = t.querySelector(".ore span");
+      this.oE.textContent = `0/${this.N}`;
+    }
+    // ------------------------------------------------------------- riding
+    gap(s, l) {
+      for (const q of this.C) if (q.k === "gap" && s > q.s && s < q.s + q.len && q.l.includes(l)) return q;
+      return null;
+    }
+    drive(p, dt) {
+      const { g, tr } = this, I2 = g.input, easy = g.save.easy ? 0.84 : 1;
+      this.t += dt;
+      const run = this.state === "run";
+      if (this.state === "count") {
+        const n = Math.ceil(2.4 / 0.8 - this.t / 0.8);
+        if (n !== this.cn) {
+          this.cn = n;
+          if (n > 0) {
+            g.ui.tip(String(n), "Hold on tight");
+            g.sound.sfx("tick");
+          } else {
+            this.state = "run";
+            this.v = 9;
+            g.ui.tip("Go!", "Down we go");
+            g.sound.sfx("go");
+            g.sound.cheer(3, 0.8);
+          }
+        }
+      }
+      const s0 = this.s;
+      if (run || this.state === "end") {
+        const d = tr.dir(this.s, T17);
+        this.v += (-9.8 * d.y * 0.95 - (this.v - 17.5) * 0.32) * dt;
+        this.boost = Math.max(0, this.boost - dt);
+        if (this.boost > 0) this.v += 9 * dt;
+        if (run) this.v = clamp2(this.v, Math.min(12, 6 + this.t * 3), 25.5 * easy);
+        else {
+          this.v = Math.max(0, this.v - 13 * dt);
+          if (this.v > 2 && Math.random() < 0.8) for (const q of [-0.62, 0.62]) {
+            tr.at(this.s - 0.6, this.lx + q, 0.1, T17);
+            g.fx.spawn(T17.x, T17.y, T17.z, rand(-2, 2), rand(1, 4), rand(-2, 2), 0.4, 0.14, "#ffd257", { g: 12 });
+          }
+          if (this.v < 0.2 && !this.done) {
+            this.done = true;
+            this.result();
+          }
+        }
+        this.s = Math.min(tr.N - 3, this.s + this.v * dt);
+      }
+      if (run) {
+        const mx = I2.mx;
+        this.rep -= dt;
+        if (Math.abs(mx) < 0.35) {
+          this.armed = true;
+          this.rep = 0;
+        } else if (Math.abs(mx) > 0.55 && (this.armed || this.rep < 0)) {
+          const to = clamp2(this.lane + Math.sign(mx), 0, 2);
+          if (to !== this.lane) {
+            this.lane = to;
+            g.sound.sfx("dash");
+            this.tip = Math.sign(mx) * 0.3;
+            if (this.on) this.hop = 1;
+          }
+          this.armed = false;
+          this.rep = 0.3;
+        }
+        if (p.buffer > 0 && (this.on || this.coy > 0)) {
+          p.buffer = 0;
+          this.vy = 9.8;
+          this.grav = 25;
+          this.on = false;
+          this.coy = 0;
+          g.sound.sfx("jump");
+          g.sound.sfx("clank");
+          this.sq = 1.15;
+        }
+        const low = I2.down.slam || I2.my < -0.6;
+        if (low && !this.on && this.vy < 6 && this.grav > 20) this.vy = Math.min(this.vy, -15);
+        this.duck = damp2(this.duck, low ? 1 : 0, 20, dt);
+        if (I2.take("act") && this.sw <= 0) {
+          this.sw = 0.4;
+          g.sound.sfx("spin");
+        }
+      }
+      for (const k of ["act", "dash", "slam", "tool", "cycle", "form", "form1", "form2", "form3"]) I2.take(k);
+      const x = (this.lane - 1) * LW;
+      this.lx += clamp2(x - this.lx, -12 * dt, 12 * dt);
+      this.hop = Math.max(0, (this.hop || 0) - dt * 4.2);
+      this.tip = damp2(this.tip || 0, 0, 7, dt);
+      this.sw = Math.max(0, this.sw - dt);
+      this.sq = damp2(this.sq ?? 1, 1, 9, dt);
+      const L = clamp2(Math.round(this.lx / LW) + 1, 0, 2), hole = this.gap(this.s, L);
+      if (hole?.leap && !this.lept && this.s < LEAP + 6) this.leap();
+      if (run || this.state === "end") {
+        if (this.on) {
+          if (hole) {
+            this.on = false;
+            this.coy = 0.12;
+            this.vy = 0;
+            this.grav = 25;
+          }
+        } else if (this.jumpT) {
+          const u = (this.s - LEAP) / (LAND - LEAP + 4);
+          this.y = 4 * 4.6 * u * (1 - u) + this.y0 * (1 - u);
+          this.vy = 13 * (1 - 2 * u);
+          if (u >= 1) {
+            this.jumpT = 0;
+            this.y = 0.01;
+            this.vy = -14;
+          }
+        } else {
+          this.coy -= dt;
+          this.vy -= this.grav * dt;
+          this.y += this.vy * dt;
+          if (this.y <= 0 && this.vy <= 0) {
+            if (!hole && this.y > -1.2) {
+              const hard2 = this.vy < -13;
+              this.y = 0;
+              this.vy = 0;
+              this.on = true;
+              this.sq = hard2 ? 0.72 : 0.84;
+              g.sound.sfx("land");
+              g.sound.sfx("clank");
+              g.shake(hard2 ? 0.5 : 0.22);
+              for (let i = 0; i < 12; i++) {
+                tr.at(this.s, this.lx + rand(-0.8, 0.8), 0.1, T17);
+                g.fx.spawn(T17.x, T17.y, T17.z, rand(-4, 4), rand(1, 5), rand(-4, 4), 0.45, 0.14, "#ffd257", { g: 14 });
+              }
+            } else if (this.y < -4.5) this.fell(hole);
+          }
+        }
+      }
+      if (run) {
+        this.meet(p, s0, L);
+        if (this.s >= FINISH) {
+          this.state = "end";
+          g.sound.sfx("skid");
+          g.sound.cheer(8, 1);
+          g.fx.confetti(tr.at(this.s + 8, 0, 3), 60);
+        }
+      }
+      this.gearRoll(dt);
+      this.pose(p, dt);
+      this.light(dt);
+    }
+    meet(p, s0, L) {
+      const { g, tr } = this, s1 = this.s;
+      for (const it of this.C) {
+        if (it.s > s1 + 40) break;
+        if (it.s < s0 - 34) continue;
+        const d = it.s - s1, hit = it.s > s0 - 0.2 && it.s <= s1 + 0.5, here = it.l.includes(L);
+        if (it.k === "ore") {
+          if (!it.got && Math.abs(d) < 1.3 && Math.abs(this.lx - (it.l[0] - 1) * LW) < 1.5 && Math.abs(this.y + 1.1 - it.y) < 1.7) {
+            it.got = true;
+            this.n++;
+            this.oE.textContent = `${this.n}/${this.N}`;
+            g.sound.sfx("bolt", 1);
+            g.fx.burst(it.p, 5, ["#8ff4ff", "#ffffff"], 3);
+          }
+          continue;
+        }
+        if (it.k === "tip") {
+          if (hit && !it.done) {
+            it.done = true;
+            const k = { Jump: "jump", Crouch: "slam", Strike: "act" }[it.a];
+            g.ui.tip(it.a + (k ? `: ${g.input.isTouch ? { jump: "Jump button", slam: "Slam button", act: "Hit button" }[k] : g.input.key(k)}` : ""), it.b);
+          }
+          continue;
+        }
+        if (it.k === "cp") {
+          if (hit && this.cp < it.s) {
+            this.cp = it.s;
+            g.cells = Math.min(p.maxCells, g.cells + 1);
+            g.ui.cells();
+            g.ui.toast("Checkpoint");
+            g.sound.sfx("fix");
+            g.fx.confetti(tr.at(it.s + 6, 0, 3), 16);
+          }
+          continue;
+        }
+        if (it.k === "press" && !it.down && d < 27) {
+          it.down = 1;
+          it.t = 0;
+          g.sound.sfx("warn");
+        }
+        if (it.k === "crate" && here && !it.dead?.[L] && this.sw > 0.05 && d < 5.4 && d > -1) {
+          this.smash(it, L, true);
+          continue;
+        }
+        if (it.k === "gap" || !here || it.dead?.[L]) continue;
+        if (it.k === "boost") {
+          if (hit && this.y < 0.6 && !it.used) {
+            it.used = true;
+            this.boost = 1.1;
+            this.zoom = 1;
+            g.sound.sfx("dash");
+            g.sound.sfx("charge");
+            g.ui.toast("Boost!");
+          }
+          continue;
+        }
+        if (!hit || p.inv > 0) continue;
+        if (it.k === "beam" && (this.duck > 0.5 && this.y < 0.4 || this.y > 2.5)) continue;
+        if (it.k === "low" && this.y > 0.7) continue;
+        if (it.k === "crate") {
+          if (this.y > 1.35) continue;
+          this.smash(it, L, false);
+        }
+        this.ouch(p);
+      }
+      for (const it of this.C) if (it.k === "press" && it.down) {
+        it.t += 1 / 60;
+        const u = clamp2((it.t - 0.28) / 0.16, 0, 1), y = 5.4 * (1 - u * u) + 0.12;
+        for (const q of it.parts) {
+          q.o.userData.h.position.y = y;
+          q.o.userData.h.position.x = it.t < 0.28 ? Math.sin(it.t * 80) * 0.05 : 0;
+        }
+        if (u >= 1 && it.down === 1) {
+          it.down = 2;
+          g.sound.sfx("boom");
+          g.shake(0.3);
+          for (const q of it.parts) g.fx.dust(q.o.position.x, q.o.position.y, q.o.position.z, 6, "#ffd890", 2);
+        }
+      }
+    }
+    smash(it, L, good) {
+      (it.dead ||= {})[L] = 1;
+      const g = this.g, q = it.parts.find((k) => k.l === L);
+      q.o.visible = false;
+      g.sound.sfx("crunch");
+      g.fx.burst(q.o.position, 26, ["#a8703e", "#7a4c2a", "#ffcf5a", "#7ff5ff"], 9, { up: 4, g: 16 });
+      g.fx.flash(T17.copy(q.o.position).setY(q.o.position.y + 1), 2);
+      if (good) {
+        g.hitStop(0.04);
+        g.save.bolts += 2;
+        g.ui.bolts();
+        g.shake(0.2);
+      }
+    }
+    ouch(p) {
+      const g = this.g;
+      if (p.inv > 0) return;
+      this.hits++;
+      g.stats.hits++;
+      g.cells = Math.max(0, g.cells - 1);
+      g.ui.cells();
+      p.inv = g.save.easy ? 2.4 : 1.6;
+      p.hurtT = 0.34;
+      this.v *= 0.66;
+      g.sound.sfx("hurt");
+      g.sound.sfx("clank");
+      g.shake(0.6);
+      g.hitStop(0.06);
+      g.fx.burst(p.pos, 16, ["#ffd257", "#ff7a2b", "#ffffff"], 8);
+      this.eyes.forEach((e) => {
+        e.t = 0.1;
+      });
+      if (g.cells <= 0) this.again();
+    }
+    fell(hole) {
+      const g = this.g, p = g.player;
+      g.stats.falls++;
+      p.inv = 0;
+      this.ouch(p);
+      if (this.back) {
+        this.back = 0;
+        return;
+      }
+      const e = hole ? hole.s + hole.len : this.s;
+      let s = e + 4, l = 1;
+      for (const q of [this.lane, 1, 0, 2]) if (!this.gap(s, q) && !this.gap(s + 6, q) && !this.C.some((c) => c.s > s && c.s < s + 14 && "low press crate".includes(c.k) && c.l.includes(q))) {
+        l = q;
+        break;
+      }
+      this.s = s;
+      this.lane = l;
+      this.lx = (l - 1) * LW;
+      this.y = 3;
+      this.vy = 0;
+      this.grav = 25;
+      this.v = 13;
+      p.inv = 2;
+      g.ui.wipe();
+      g.sound.sfx("spring");
+      this.snap = true;
+    }
+    /** Out of power: back to the last pair of blue lamps with a full battery. */
+    again() {
+      const g = this.g, p = g.player;
+      g.cells = p.maxCells;
+      g.ui.cells();
+      this.tries = this.tryAt === this.cp ? this.tries + 1 : 1;
+      this.tryAt = this.cp;
+      if (this.tries > 1) {
+        g.ui.toast("Trundle shares its spark: full battery, keep going!");
+        g.sound.sfx("fix");
+        return;
+      }
+      this.back = 1;
+      g.ui.wipe();
+      g.ui.toast("Trundle shares its spark. Try that part again!");
+      this.s = this.cp;
+      this.lane = 1;
+      this.lx = 0;
+      this.y = 0;
+      this.vy = 0;
+      this.on = true;
+      this.jumpT = 0;
+      this.lept = false;
+      this.v = 12;
+      p.inv = 2;
+      this.snap = true;
+      for (const it of this.C) if (it.s > this.cp) {
+        it.done = it.used = false;
+        it.dead = null;
+        if (it.k === "press") {
+          it.down = 0;
+          for (const q of it.parts) q.o.userData.h.position.set(0, 5.4, 0);
+        }
+        if (it.parts) for (const q of it.parts) q.o.visible = true;
+        if (it.o) it.o.visible = true;
+      }
+      setTimeout(() => {
+        this.back = 0;
+      }, 0);
+    }
+    leap() {
+      const g = this.g;
+      this.jumpT = 1;
+      this.lept = true;
+      this.on = false;
+      this.coy = 0;
+      this.y0 = Math.max(0, this.y);
+      this.zoom = 1;
+      g.slow(0.55, 1.5);
+      g.sound.sfx("spring");
+      g.sound.sfx("jump2");
+      g.sound.cheer(5, 0.9);
+      g.ui.tip("Wheee!", "Speed becomes height, height becomes speed");
+    }
+    gearRoll(dt) {
+      const { g, tr } = this, on = this.s > 880 && this.s < LEAP + 10 && this.state === "run";
+      const G3 = this.gear;
+      G3.visible = on;
+      if (!on) return;
+      const s = this.s + 31, q = this.C.find((c) => c.k === "gap" && c.live && c.s + c.len > s) || { l: [1] }, tx = (q.l.reduce((a, b) => a + b, 0) / q.l.length - 1) * LW;
+      this.gx = damp2(this.gx, tx, 3.4, dt);
+      const over = s > LEAP ? (s - LEAP) ** 2 * 0.06 : 0;
+      tr.at(s, this.gx, 3.3 - over, G3.position);
+      G3.rotation.y = tr.yaw(s);
+      this.gm.rotation.y += this.v / 3.3 * dt;
+      if (Math.random() < 0.7 && !over) {
+        tr.at(s, this.gx + rand(-0.6, 0.6), 0.1, T17);
+        g.fx.spawn(T17.x, T17.y, T17.z, rand(-5, 5), rand(2, 7), rand(-5, 5), 0.5, 0.18, "#ffb04a", { g: 16 });
+      }
+      for (const c of this.C) if (c.live && c.o?.visible && c.s + c.len / 2 < s) {
+        c.o.visible = false;
+        g.sound.sfx("boom");
+        g.sound.sfx("crunch");
+        g.shake(0.45);
+        for (const l of c.l) for (let i = 0; i < 16; i++) {
+          tr.at(c.s + rand(c.len), (l - 1) * LW + rand(-1, 1), 0, T17);
+          g.fx.spawn(T17.x, T17.y, T17.z, rand(-5, 5), rand(3, 10), rand(-5, 5), 1.2, rand(0.2, 0.5), Math.random() < 0.5 ? "#83532f" : "#b9c2cc", { g: 18 });
+        }
+      }
+    }
+    pose(p, dt) {
+      const { g, tr, root } = this, s = this.s, d = tr.dir(s, V()), u = tr.up(s), r = tr.right(s), hop = Math.sin(this.hop * Math.PI) * 0.34;
+      tr.at(s, this.lx, this.y + hop, root.position);
+      M43.makeBasis(V().crossVectors(u, d), u, d);
+      Q3.setFromRotationMatrix(M43);
+      if (this.snap) root.quaternion.copy(Q3);
+      else root.quaternion.slerp(Q3, 1 - Math.exp(-14 * dt));
+      this.body.rotation.set(clamp2(-this.vy * 0.022, -0.26, 0.26) * (this.on ? 0 : 1) + Math.sin(this.t * 31) * 6e-3 * this.v / 20, 0, -this.tip + Math.sin(this.t * 23) * 8e-3);
+      this.body.scale.set(1 / Math.sqrt(this.sq), this.sq, 1 / Math.sqrt(this.sq));
+      for (const h of this.wheels) h.rotation.x += this.v / 0.31 * dt;
+      this.eyes.forEach((e) => e.update(dt));
+      p.cart = { duck: this.duck, sw: this.sw, air: !this.on, lean: this.tip, v: this.v, vy: this.vy };
+      p.yaw = tr.yaw(s);
+      p.vel.set(0, 0, 0);
+      p.grounded = true;
+      p.n?.copy(u);
+      T17.set(0, 0.92, -0.05).applyQuaternion(root.quaternion);
+      p.pos.copy(root.position).add(T17);
+      p.safe?.copy(p.pos);
+      void r;
+      this.clack += this.on ? this.v * dt : 0;
+      if (this.clack > 5.6) {
+        this.clack = 0;
+        g.sound.sfx("clack", this.v / 20);
+      }
+      if (this.on && this.v > 20 && Math.random() < 0.4) {
+        tr.at(s - 0.7, this.lx + (Math.random() < 0.5 ? 0.62 : -0.62), 0.1, T17);
+        g.fx.spawn(T17.x, T17.y, T17.z, rand(-1.5, 1.5), rand(1, 3), rand(-1.5, 1.5), 0.35, 0.11, "#ffd257", { g: 12 });
+      }
+      for (const c of this.chunks) c.g.visible = c.b > s - 24 && c.a < s + 175;
+      for (const it of this.C) {
+        const v = it.s > s - 14 && it.s < s + 125;
+        if (it.parts) for (const q of it.parts) q.o.visible = v && !it.dead?.[q.l];
+        else if (it.k === "cp") it.o.visible = v;
+      }
+      this.ores.forEach((q, i) => {
+        const k = q.got || q.s < s - 8 || q.s > s + 110 ? 0 : 1;
+        Q3.setFromAxisAngle(T17.set(0, 1, 0), g.time * 2.4 + i * 0.4);
+        M43.compose(q.p, Q3, S12.set(k, k * 1.35, k));
+        this.oreM.setMatrixAt(i, M43);
+      });
+      this.oreM.instanceMatrix.needsUpdate = true;
+      if ((this.ht = (this.ht || 0) - dt) < 0) {
+        this.ht = 0.08;
+        const q = tr.P[Math.min(tr.N - 1, s | 0)];
+        this.hE.style.width = clamp2((q.y - this.lo) / (this.hi - this.lo), 0, 1) * 100 + "%";
+        this.sE.style.width = clamp2((this.v - 4) / 21.5, 0, 1) * 100 + "%";
+        const w = clamp2(s / FINISH, 0, 1) * 100 + "%";
+        this.wE.style.width = w;
+        this.wB.style.left = w;
+      }
+    }
+    light() {
+      const { g, tr } = this, s = this.s;
+      let i = 0;
+      while (i < MOOD.length - 2 && MOOD[i + 1][0] < s) i++;
+      const a = MOOD[i], b = MOOD[i + 1], k = smooth(clamp2((s - a[0]) / (b[0] - a[0]), 0, 1)), f = g.scene.fog.color;
+      f.set(a[1]).lerp((this.c1 ||= new three_module_exports.Color()).set(b[1]), k);
+      const S2 = g.sky.material.uniforms;
+      S2.low.value.copy(f);
+      S2.mid.value.copy(f);
+      S2.top.value.copy(f).multiplyScalar(0.5);
+      S2.haze.value.copy(f);
+      g.post.out.uniforms.fogC.value.copy(f);
+      g.sea.material.uniforms.far.value.copy(f);
+      g.hemi.color.set(a[2]).lerp(this.c1.set(b[2]), k);
+      g.hemi.intensity = lerp2(a[3], b[3], k);
+      this.hue.color.copy(g.hemi.color);
+      tr.at(s + 4, this.lx, 4, this.lamp.position);
+      tr.at(s + 20, 0, 6, this.hue.position);
+    }
+    cam(c, dt) {
+      const { tr, g } = this, s = this.s, tall = g.W < g.H ? 1.4 : 1, sway = this.lx * 0.62;
+      this.zoom = damp2(this.zoom, 0, 1.2, dt);
+      if (this.state === "wait" || this.state === "count") {
+        const k = this.state === "count" ? smooth(clamp2(this.t / 2.1, 0, 1)) : 0;
+        tr.at(s + lerp2(5.4, -7.6, k), lerp2(3.4, 0, Math.min(1, k * 1.3)) + Math.sin(k * Math.PI) * 4.4, lerp2(2.4, 4, k), c.position);
+        tr.at(s + lerp2(0, 8, k), 0, lerp2(1.6, 1.3, k), T17);
+        (this.lk ||= V()).copy(T17);
+        (this.cpv ||= V()).copy(c.position);
+        c.lookAt(T17);
+        this.fv(c, 56, dt);
+        return;
+      }
+      const out = this.state === "end" ? 1 : 0;
+      tr.at(s - 7.4 * tall - this.zoom * 1.6 + out * 14, sway + out * 3.2, 4.1 + this.y * 0.45 + (tall - 1) * 3 - out * 1.4, T17);
+      tr.at(s + 9 - out * 9, this.lx * 0.5, 1.3 + this.y * 0.35, T25);
+      if (this.snap) {
+        this.cpv.copy(T17);
+        this.lk.copy(T25);
+        this.snap = false;
+      }
+      this.cpv.lerp(T17, 1 - Math.exp(-(out ? 2.2 : 15) * dt));
+      this.lk.lerp(T25, 1 - Math.exp(-(out ? 3 : 13) * dt));
+      c.position.copy(this.cpv);
+      const q = g.cam.shake * g.cam.shake * 0.6 + (this.on ? (this.v / 25) ** 2 * 0.012 : 0);
+      g.cam.shake = Math.max(0, g.cam.shake - dt * 1.3);
+      c.position.x += rand(-q, q);
+      c.position.y += rand(-q, q);
+      c.up.set(0, 1, 0).addScaledVector(tr.right(s + 4), -tr.right(s + 4).y * -0.55 - this.tip * 0.12).normalize();
+      c.lookAt(this.lk);
+      c.up.set(0, 1, 0);
+      this.fv(c, 58 + (this.v - 12) * 1.15 + this.zoom * 9, dt);
+    }
+    fv(c, f, dt) {
+      c.fov = damp2(c.fov, f, 5, dt);
+      c.updateProjectionMatrix();
+    }
+    result() {
+      const g = this.g, k = this.n / this.N, M2 = k >= 0.85 ? 3 : k >= 0.6 ? 2 : 1, name = ["", "Bronze", "Silver", "Gold"][M2], col = ["", "#c9834a", "#cfd8e0", "#ffcf3a"][M2], best = g.save.met.cart || 0, won = [0, 1, 2].filter((i) => i < M2 && !g.save.amber["cart" + i]);
+      if (this.n > best) {
+        g.save.bolts += Math.round((this.n - best) / 2);
+        g.save.met.cart = this.n;
+      }
+      for (const i of won) g.save.amber["cart" + i] = 1;
+      g.store();
+      g.ui.bolts();
+      g.sound.sfx("get");
+      g.halt();
+      const next = M2 === 3 ? "Every rail on this line knows your name." : `For ${M2 === 1 ? "silver" : "gold"}, collect ${Math.ceil(this.N * (M2 === 1 ? 0.6 : 0.85))}.`, medal = `<svg viewBox="0 0 90 100" width="96" height="106" aria-hidden="true"><path d="M26 2h16l8 34H34zM64 2H48l-8 34h16z" fill="#b3262e"/><circle cx="45" cy="64" r="32" fill="${col}" stroke="#2b2030" stroke-width="4"/><path d="M45 44l6 13 14 2-10 10 3 14-13-7-13 7 3-14-10-10 14-2z" fill="#fff6dc" opacity=".85"/></svg>`;
+      const p = g.ui.open(`${medal}<h2>${name} ride</h2><p style="font-size:20px"><b>${this.n}</b> of ${this.N} glow stones${this.hits ? "" : ", and not a single bump!"}</p>${won.length ? `<p style="font-size:18px">You won <b>${won.length} amber</b>.</p>` : ""}<p style="font-size:18px">Energy is never made and never lost. It only changes: height into speed, speed into height, and a little into the warmth of the rails.</p><p style="font-size:16px">${next}</p><button class="btn" data-g="back">Back to the canyon</button> <button class="btn b" data-g="cart">Ride again</button>`, () => {
+        g.resume();
+        g.travel(this.to || "ferro");
+      });
+      p.querySelector(".card").style.textAlign = "center";
+      p.querySelector(".card").style.width = "min(560px,100%)";
+      p.addEventListener("click", (e) => {
+        const b = e.target.closest("[data-g]");
+        if (!b) return;
+        this.to = b.dataset.g === "cart" ? "cart" : "ferro";
+        g.ui.close();
+      });
+    }
+  };
+
   // src/levels.js
   var TH = {
     hub: {
@@ -52868,7 +53980,7 @@ varying vec3 vWp,vWn;varying float vR;uniform sampler2D tA,tE;uniform vec3 cA,cB
   };
   var NAMES = { hub: ["Socket Town", "Where everybody shared one light"], ferro: ["Ferro Canyon", "Land of pushes, pulls and heavy things"], litmus: ["Litmus Lagoon", "Land of drops, bubbles and balance"], gear: ["Blueprint Heights", "Land of plans, gears and strong shapes"], tower: ["Star Tower", "Where the storm keeps the sky"] };
   caveThemes(TH);
-  Object.assign(NAMES, CAVE_NAMES);
+  Object.assign(NAMES, CAVE_NAMES, { cart: CART_NAME });
   var PORTAL = { ferro: "#ff8a4a", litmus: "#5fd0ff", gear: "#ffd257", tower: "#b49bff", hub: "#7dffb0" };
   function stage(w, g, c, r) {
     const K = w.kit, T3 = w.T, all = () => g.save.fuses[w.id]?.every(Boolean);
@@ -53157,6 +54269,7 @@ varying vec3 vWp,vWn;varying float vR;uniform sampler2D tA,tE;uniform vec3 cA,cB
     w.brawl("a", -33, -17, 10, [["nutty", 5], ["popper", 2, "nutty", 2], ["rammer", 1, "stomper", 1]]);
     w.cannon(-24.4, -2, -24, [-19.5, 4, -1], {});
     caveDoor(w, 42, 12, 0, "xferro", "#ffb84a");
+    caveDoor(w, -2, 70, 2.75, "cart", "#ff8a4a");
     K.wall(12.4, 0.1, -6, 0.9, 13, 4, { grip: true });
     K.wall(16, 0.1, -6, 0.9, 9.6, 4, { grip: true });
     K.plat(17.7, 9.8, -6, 3.2, 4.4, { h: 0.8, bare: true, color: "#d98a55" });
@@ -53779,7 +54892,7 @@ varying vec3 vWp,vWn;varying float vR;uniform sampler2D tA,tE;uniform vec3 cA,cB
     void gearGeo;
     void tor;
   }
-  var MAKE = { hub, ferro, litmus, gear, tower, ...CAVES };
+  var MAKE = { hub, ferro, litmus, gear, tower, cart, ...CAVES };
   function buildLevel(g, id) {
     const w = new World(g, id, TH[id]);
     MAKE[id](w, g);
@@ -54743,6 +55856,7 @@ varying vec3 vWp,vWn;varying float vR;uniform sampler2D tA,tE;uniform vec3 cA,cB
       S2.sd.value.set(...A.sd).lerp(V(...B.sd), k).normalize();
       S2.stars.value = lerp2(A.stars, B.stars, k);
       S2.storm.value = this.save.won ? 0 : A.storm;
+      S2.clear.value = T3.cave ? 1 : 0;
       const f = T3.fog, fb = T3.fogB || f;
       this.scene.fog.color.set(f[0]).lerp(new three_module_exports.Color(fb[0]), k);
       this.scene.fog.near = lerp2(f[1], fb[1], k);
@@ -55282,6 +56396,11 @@ varying vec3 vWp,vWn;varying float vR;uniform sampler2D tA,tE;uniform vec3 cA,cB
     camUpdate(dt) {
       if (this.film) {
         this.film.cam(dt);
+        return;
+      }
+      if (this.world.cam) {
+        this.world.cam(this.camera, dt);
+        this.lightAt(this.player.pos);
         return;
       }
       const c = this.cam, I2 = this.input, p = this.player, cam = this.camera;

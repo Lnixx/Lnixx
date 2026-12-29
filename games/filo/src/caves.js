@@ -15,6 +15,7 @@ export function caveThemes(TH) {
   TH.xferro = dark(TH.ferro, { fog: '#24110c', sky: '#ffb48a', beam: '#ffd2a0', o: { seed: 121 } });
   TH.xlitmus = dark(TH.litmus, { fog: '#0c2030', sky: '#9fe0ff', beam: '#d8f6ff', si: 1.9, sea: ['#07747f', '#4fe0cf', 1], ground: { top: '#3c7f86', alt: '#2c6570', soil: '#7a6470', road: '#a3b9b4', cliff: ['#77507a', '#b27fa4', '#4f3a63'] }, o: { seed: 131 } });
   TH.xgear = dark(TH.gear, { fog: '#1a1c2c', sky: '#ffd9a0', beam: '#ffe7bf', ground: { top: '#45557a', alt: '#36435f', cliff: ['#7a5a38', '#a37d50', '#523c27'] }, o: { seed: 141 } });
+  TH.cart = { ...dark(TH.ferro, { fog: '#2a130a', sky: '#ffb070', beam: '#ffd2a0', si: 1.1, o: { seed: 161, dig: false } }), fog: ['#2a130a', 26, 150], mist: [0.002, 0.1] };
   TH.xtower = dark(TH.tower, { fog: '#0d0f2a', sky: '#a9b0ff', beam: '#bfe0ff', o: { seed: 151, storm: 0 } });
 }
 export const CAVE_NAMES = { xhub: ['The Mirror Hall', 'Where light has to be shown the way'], xferro: ['The Pendulum Mine', 'Where everything swings in its own time'], xlitmus: ['The Float Well', 'Where the water does the lifting'], xgear: ['The Conveyor Works', 'Where the floor has other plans'], xtower: ['The Gravity Vault', 'Where you weigh something new in every room'] };

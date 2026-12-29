@@ -118,3 +118,20 @@ body.fin #toast{display:none}
 #film{position:absolute;inset:0;z-index:30;display:grid;grid-template-rows:9vh 1fr auto;cursor:pointer;animation:fi .5s both}#film i{background:#0b0812}#film i:nth-of-type(2){position:absolute;left:0;right:0;bottom:0;height:9vh;z-index:-1}
 #film p{grid-row:3;margin:0 auto;padding:0 24px calc(9vh + 18px);max-width:34em;text-align:center;text-wrap:balance;font-size:clamp(19px,2.6vw,28px);line-height:1.4;color:#fff6e4;text-shadow:0 2px 3px #0b0812,0 0 22px #0b0812,0 0 8px #0b0812;transition:opacity .45s;min-height:4.2em;display:grid;align-items:end}
 #film button{position:absolute;right:max(16px,env(safe-area-inset-right));top:calc(9vh + 14px);min-height:44px;padding:0 20px;border-radius:12px;border:2px solid rgba(255,246,228,.55);background:rgba(11,8,18,.55);color:#fff6e4;font:inherit;font-size:16px;cursor:pointer}#film button:hover,#film button:focus-visible{background:#fff6e4;color:#171026}@keyframes fi{from{opacity:0}}
+
+/* The mine cart ride has its own gauges */
+.ride #bolts,.ride #gl,.ride #am,.ride .fz,.ride #tool,.ride #form,.ride #obj,.ride #tbt,.ride #tbc,.ride #tbf,.ride .mk,.ride .tb[data-a=dash]{display:none!important}
+#ride{position:absolute;inset:0;pointer-events:none}
+#ride .ore{position:absolute;left:calc(16px + var(--sl));top:calc(62px + var(--st));display:flex;align-items:center;gap:9px;font-size:26px;text-shadow:0 2px 0 var(--ink),0 0 6px rgba(20,12,30,.6)}
+#ride .ore i{width:20px;height:20px;background:linear-gradient(135deg,#e8feff,#38c8ff);border:3px solid var(--ink);transform:rotate(45deg);border-radius:4px;margin-left:4px}
+#ride .way{position:absolute;left:50%;top:calc(24px + var(--st));transform:translateX(-50%);width:min(42vw,420px);height:14px;border-radius:9px;background:var(--ink);border:3px solid var(--ink);overflow:visible}
+#ride .way u{position:absolute;left:0;top:0;bottom:0;background:#ffb52e;border-radius:6px;width:0}
+#ride .way i{position:absolute;top:50%;width:8px;height:8px;border-radius:50%;background:#7ff5ff;transform:translate(-50%,-50%);z-index:1}
+#ride .way b{position:absolute;top:50%;width:24px;height:24px;border-radius:7px;background:#d8432f;border:3px solid #fff1d6;transform:translate(-50%,-50%);z-index:2}
+#ride .en{position:absolute;left:calc(18px + var(--sl));bottom:calc(20px + var(--sb));display:grid;gap:8px;font-weight:900;font-size:15px;text-shadow:0 2px 0 var(--ink)}
+#ride .en div{display:grid;grid-template-columns:58px 150px;align-items:center;gap:8px}
+#ride .en i{height:14px;border-radius:8px;background:var(--ink);border:3px solid var(--ink);display:block;overflow:hidden}
+#ride .en u{display:block;height:100%;width:0;border-radius:5px;transition:width .1s linear}
+#ride .en .h u{background:#7ff5ff}#ride .en .s u{background:#ff8a2b}
+.touch #ride .en{bottom:auto;top:calc(104px + var(--st))}
+@media (max-width:640px){#ride .way{top:calc(74px + var(--st));width:88vw}#ride .ore{top:calc(100px + var(--st));font-size:22px}.touch #ride .en{top:calc(140px + var(--st))}#ride .en div{grid-template-columns:54px 96px}}

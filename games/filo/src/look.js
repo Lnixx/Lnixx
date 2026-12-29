@@ -116,9 +116,9 @@ export { stripes };
 export function makeSky() {
   const m = new THREE.ShaderMaterial({
     side: THREE.BackSide, depthWrite: false, fog: false,
-    uniforms: { top: { value: new THREE.Color() }, mid: { value: new THREE.Color() }, low: { value: new THREE.Color() }, haze: { value: new THREE.Color() }, sun: { value: new THREE.Color() }, sd: { value: new THREE.Vector3(0.4, 0.35, -0.8).normalize() }, stars: { value: 0 }, storm: { value: 0 }, aur: { value: 0 }, uTime: U.time },
+    uniforms: { top: { value: new THREE.Color() }, mid: { value: new THREE.Color() }, low: { value: new THREE.Color() }, haze: { value: new THREE.Color() }, sun: { value: new THREE.Color() }, sd: { value: new THREE.Vector3(0.4, 0.35, -0.8).normalize() }, stars: { value: 0 }, storm: { value: 0 }, aur: { value: 0 }, clear: { value: 0 }, uTime: U.time },
     vertexShader: 'varying vec3 d;void main(){d=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position.z=gl_Position.w*.99999;}',
-    fragmentShader: `varying vec3 d;uniform vec3 top,mid,low,haze,sun,sd;uniform float stars,storm,aur,uTime;
+    fragmentShader: `varying vec3 d;uniform vec3 top,mid,low,haze,sun,sd;uniform float stars,storm,aur,uTime,clear;
       float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
       float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
       float fb(vec2 p){return n(p)*.5+n(p*2.1+3.)*.28+n(p*4.3+9.)*.15;}
@@ -126,7 +126,7 @@ export function makeSky() {
       void main(){vec3 v=normalize(d);float y=v.y;
         vec3 c=mix(mid,top,pow(clamp(y*1.2,0.,1.),.55));c=mix(haze,c,smoothstep(-.03,.26,y));
         float s=max(dot(v,sd),0.);c+=sun*(pow(s,1400.)*26.+pow(s,60.)*.45+pow(s,6.)*.22)*smoothstep(-.03,.12,y);
-        if(y>.005){vec2 u=v.xz/(y+.16);float k=cd(u);vec2 to=normalize(sd.xz-v.xz*.5+1e-4)*.16;float sh=clamp((cd(u+to)+cd(u+to*2.4)*.7)*.62,0.,1.);
+        if(y>.005){vec2 u=v.xz/(y+.16);float k=cd(u)*(1.-clear);vec2 to=normalize(sd.xz-v.xz*.5+1e-4)*.16;float sh=clamp((cd(u+to)+cd(u+to*2.4)*.7)*.62,0.,1.);
           vec3 li=mix(vec3(1.),sun,.55)*(1.12+pow(s,8.)*1.5),dk=mix(mid,top,.45)*.62+haze*.16;vec3 cl=mix(li,dk,sh*.82);cl=mix(cl,low*.55,storm*.85);c=mix(c,cl,k*smoothstep(.0,.17,y)*(.86-.25*smoothstep(.5,1.,y)));
           vec2 sg=v.xz/(y+.35)*70.,g=floor(sg),sf=fract(sg)-.5-(vec2(h(g+3.),h(g+5.))-.5)*.5;float sr=length(sf),st=step(.9925,h(g))*(.45+.55*sin(uTime*(1.+h(g+9.)*2.)+h(g+7.)*40.))*(smoothstep(.13,.03,sr)*2.2+smoothstep(.3,.0,sr)*.35)*(.4+h(g+11.));c+=st*stars*2.*smoothstep(.05,.4,y)*(1.-k);
           if(aur>0.){vec2 q=v.xz/(y+.32);for(int i=0;i<2;i++){float fi=float(i),f=n(q*vec2(.75,.42)+vec2(uTime*.018+fi*7.,fi*3.))+.22*n(q*2.6+uTime*.03);float b=smoothstep(.13,.0,abs(f-.62));float st2=.45+.55*n(vec2(atan(v.x,v.z)*34.+f*9.,uTime*.22+fi*5.));c+=aur*b*st2*smoothstep(.06,.24,y)*smoothstep(.92,.35,y)*mix(vec3(.16,.95,.62),vec3(.62,.32,1.),smoothstep(.18,.6,y+fi*.12))*(1.-k*.85);}}
