@@ -32,7 +32,8 @@ export function caveDoor(w, x, z, yaw, to, color) {
   mk(r, rb(1.5, 1.2, 0.14, 0.06), mat('#f0dcae', 0.8), 0, 4.55, 0.62); mk(r, new THREE.ConeGeometry(0.34, 0.42, 3), glow(color), 0, 4.38, 0.72, Math.PI, 0, 0, false).scale.z = 0.25; mk(r, rb(0.22, 0.42, 0.06, 0.02), glow(color), 0, 4.76, 0.72, 0, 0, 0, false);
   const sp2 = mk(r, new THREE.CircleGeometry(3.4, 32), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.16, depthWrite: false, blending: THREE.AdditiveBlending }), 0, 0.16, 1.7, -Math.PI / 2, 0, 0, false); sp2.scale.y = 0.75;
   for (const q of [-1, 1]) { mk(r, cy(0.05, 0.07, 1.5, 8), steel('#8f98a3'), q * 3.2, 0.7, 0.7); mk(r, sp(0.2, 14, 10), glow(color), q * 3.2, 1.55, 0.7, 0, 0, 0, false); } w.add({ root: r, pos: V(x, y, z), update: (dt) => { m.uniforms.t.value += dt; if (Math.random() < 0.12) g.fx.spawn(x + rand(-1.6, 1.6), y + 0.3, z + rand(-1.6, 1.6), s * 1.2, 0.7, k * 1.2, 1.4, 0.14, color, { a: 0.7 }); } });
-  w.fix.push([x, z, 5.4]); const [fx, fz] = at(0, 3.4); w.spawns[to] = [V(fx, w.h(fx, fz) + 0.3, fz), yaw]; const u = w.use(V(...at(0, 0.9).flatMap((v, i) => (i ? [y + 0.3, v] : [v]))), 2.7, to === 'cart' ? 'Ride the runaway mine cart' : `Go down: ${CAVE_NAMES[to][0]}`, () => g.travel(to)); u.portal = true;
+  { const [cx, cz] = at(0, -0.9); w.phys.add(new Collider('box', cx, y + 2.7, cz, { w: 7, h: 5.6, d: 3.2, yaw, camOnly: true })); }
+  w.fix.push([x, z, 5.4]); const [fx, fz] = at(0, 3.6); w.spawns[to] = [V(fx, w.h(fx, fz) + 0.3, fz), yaw]; const u = w.use(V(...at(0, 0.9).flatMap((v, i) => (i ? [y + 0.3, v] : [v]))), 2.7, to === 'cart' ? 'Ride the runaway mine cart' : `Go down: ${CAVE_NAMES[to][0]}`, () => g.travel(to)); u.portal = true;
 }
 /** A piece of amber under a glass cage, or free for the taking. */
 function prize(w, i, x, y, z, locked = false) {

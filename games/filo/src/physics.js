@@ -14,7 +14,7 @@ export class Collider {
     this.grip = !!o.grip;           // ribbed wall that allows wall jumps
     this.dynamic = !!o.dynamic;
     this.solid = true;
-    this.noCam = !!o.noCam;
+    this.noCam = !!o.noCam; this.camOnly = !!o.camOnly; // camOnly: stops the camera, not Filo
     this.owner = o.owner || null;
     this.onStand = null;
     this.delta = { x: 0, y: 0, z: 0, yaw: 0 };
@@ -83,7 +83,7 @@ export class Physics {
   /** Highest surface under (x,z) between y0 (start) and y1 (end). */
   ground(x, z, y0, y1, skip) {
     let best = null, by = y1;
-    for (const c of this.near(x, z, 0.01, this._g || (this._g = []))) {
+    for (const c of this.near(x, z, 0.01, this._g || (this._g = []))) { if (c.camOnly) continue;
       if (c === skip || c.c.y - c.ey > y0 || c.c.y + c.ey < by) continue;
       if (c.type === 'cyl') {
         const dx = x - c.c.x, dz = z - c.c.z, top = c.c.y + c.h.y;
@@ -99,7 +99,7 @@ export class Physics {
   /** Lowest underside above (x,z) between y0 and y1, or null. */
   ceiling(x, z, y0, y1) {
     let by = null;
-    for (const c of this.near(x, z, 0.01, this._c || (this._c = []))) {
+    for (const c of this.near(x, z, 0.01, this._c || (this._c = []))) { if (c.camOnly) continue;
       if (c.c.y - c.ey > y1 || c.c.y + c.ey < y0) continue;
       if (c.type === 'cyl') {
         const dx = x - c.c.x, dz = z - c.c.z, bot = c.c.y - c.h.y;
@@ -116,7 +116,7 @@ export class Physics {
     let touch = null;
     for (let it = 0; it < 2; it++) {
       let any = false;
-      for (const c of this.near(p.x, p.z, r + 0.05, this._w || (this._w = []))) {
+      for (const c of this.near(p.x, p.z, r + 0.05, this._w || (this._w = []))) { if (c.camOnly) continue;
         if (c === skip || c.c.y + c.ey <= y0 || c.c.y - c.ey >= y1) continue;
         let nx = 0, nz = 0, pen = 0;
         if (c.type === 'cyl') {
