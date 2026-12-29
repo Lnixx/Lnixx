@@ -1,0 +1,16 @@
+{
+  "name": "filo-and-the-last-light",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node test/play.mjs && node test/real.mjs"
+  },
+  "devDependencies": {
+    "@fontsource/lilita-one": "5.2.8",
+    "@fontsource/nunito": "5.2.7",
+    "esbuild": "0.25.10",
+    "three": "0.180.0"
+  }
+}

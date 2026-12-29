@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // The game is a separate project with its own bundled output:
+    "games/**",
   ]),
 ]);
 
