@@ -4,8 +4,10 @@ import { THREE, V, clamp, lerp, damp, dampAng, angDiff, TAU, dist2, rand } from 
 import { mat, steel, mk, rb } from './models.js';
 import { makeFilo, FiloAnim, Swoosh } from './filo.js';
 import { Rope } from './fx.js';
+import { Forms } from './forms.js';
 
 export const R = 0.42, H = 1.6, GRAV = 27;
+const WATER = { c: V(), unsafe: true, noMantle: true, water: true };
 const t1 = V(), t2 = V(), t3 = V(), TOP = 9.4, STEEP = 0.63;
 const toward = (a, b, d) => (a < b ? Math.min(b, a + d) : Math.max(b, a - d));
 /** Length of each attack, and when it connects: [length, from, to, next press allowed]. */
@@ -18,29 +20,30 @@ export class Player {
     const plug = this.plug = new THREE.Group(); mk(plug, rb(0.24, 0.24, 0.28, 0.07), mat('#ff6f1f', 0.42)); mk(plug, rb(0.27, 0.27, 0.06, 0.03), steel('#f0b84e'), 0, 0, 0.12); for (const s of [-1, 1]) mk(plug, rb(0.045, 0.1, 0.18, 0.015), steel(), s * 0.06, 0, 0.23); g.scene.add(plug);
     const blob = this.blob = new THREE.Mesh(new THREE.CircleGeometry(0.5, 24), new THREE.MeshBasicMaterial({ color: '#0a0f1a', transparent: true, opacity: 0.4, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); blob.renderOrder = 2; g.scene.add(blob);
     const aim = this.aim = new THREE.Mesh(new THREE.RingGeometry(0.62, 0.8, 32), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.9, depthTest: false, depthWrite: false })); aim.visible = false; aim.renderOrder = 9; g.scene.add(aim);
-    this.trail = new Swoosh(g.scene); this.anim = new FiloAnim(this); this.reset(V(), 0);
+    this.trail = new Swoosh(g.scene); this.form = null; this.forms = new Forms(this); this.anim = new FiloAnim(this); this.reset(V(), 0);
   }
-  get maxCells() { return 5 + (this.g.save.up.cell || 0); }
+  get maxCells() { return 5 + (this.g.save.up.cell || 0) + (this.g.save.skill?.cell || 0); }
   get cord() { return 8 + (this.g.save.up.cord ? 3 : 0); }
-  get spinR() { return 2.3 + (this.g.save.up.spin ? 0.9 : 0); }
+  get spinR() { return 2.3 + (this.g.save.up.spin ? 0.9 : 0) + (this.form === 'iron' ? 0.7 : 0); }
   get land() { return this.g.world?.land; }
   /** True while a hit from Filo is on its way, so touching a machine does not hurt. */
   get armed() { return !!this.atk || this.whirl > 0 || !!this.zip || this.rolling || this.slam > 0; }
   reset(p, yaw = 0) {
+    this.forms?.end(true);
     this.pos.copy(p); this.vel.set(0, 0, 0); this.n.set(0, 1, 0); this.yaw = yaw;
-    Object.assign(this, { grounded: false, ground: null, coyote: 0, buffer: 0, airJumps: 1, airDash: true, flip: 0, flipK: 0, flipD: 0.46, atk: null, atkQ: 0, comboN: 0, comboT: 0, whole: 0, whirl: 0, whirlCd: 0, zip: null, dash: 0, dashCd: 0, rolling: false, rollT: 0, slam: 0, slamT: 9, slamNext: 0, charge: 0, inv: 0, hurtT: 0, swing: null, rail: null, railCd: 0, hang: null, hangCd: 0, cannon: null, shotT: null, gliding: false, wall: null, held: null, squash: 1, lock: 0, safeT: 0, napping: false, landT: 0, landK: 0, throwT: 0, lift: 0, idle: 0, skid: 0, sliding: false, swim: false, long: false, chainN: 0, chainT: 0, accel: 0, foe: null, short: false, wasGl: false });
+    Object.assign(this, { grounded: false, ground: null, coyote: 0, buffer: 0, airJumps: 1, airDash: true, flip: 0, flipK: 0, flipD: 0.46, atk: null, atkQ: 0, comboN: 0, comboT: 0, whole: 0, whirl: 0, whirlCd: 0, zip: null, dash: 0, dashCd: 0, rolling: false, rollT: 0, slam: 0, slamT: 9, slamNext: 0, charge: 0, inv: 0, hurtT: 0, swing: null, rail: null, railCd: 0, hang: null, hangCd: 0, cannon: null, shotT: null, gliding: false, wall: null, held: null, squash: 1, lock: 0, safeT: 0, napping: false, ripT: 0, blip: 0, landT: 0, landK: 0, throwT: 0, lift: 0, idle: 0, skid: 0, sliding: false, swim: false, long: false, chainN: 0, chainT: 0, accel: 0, foe: null, short: false, wasGl: false });
     this.safe = p.clone(); this.tail.forEach((n, i) => { n.p.set(p.x, p.y + 0.6 - i * 0.02, p.z - 0.3 - i * 0.1); n.o.copy(n.p); }); this.trail.clear(); this.m.root.visible = true;
   }
   hurt(n = 1, from = null, force = 7) {
     const g = this.g; if (this.inv > 0 || g.frozen || this.napping || this.cannon || this.shotT) return false;
-    if (this.dash > 0) { if (!this.dodged) { this.dodged = true; g.perfectDodge(); } return false; } if (this.zip) return false;
+    if (this.dash > 0) { if (!this.dodged) { this.dodged = true; g.perfectDodge(); } return false; } if (this.zip) return false; if (this.form === 'iron') { this.forms.shrug(); return false; }
     if (g.save.easy) n = Math.min(n, 1); g.cells = Math.max(0, g.cells - n); this.inv = g.save.easy ? 2.2 : 1.4; this.hurtT = 0.32; g.sound.sfx('hurt'); g.shake(0.4); g.hitStop(0.06); g.fx.burst(this.mid(t1), 14, ['#ffd257', '#ff7a2b', '#fff'], 7); g.stats.hits++; g.dropCombo();
     if (from) { const dx = this.pos.x - from.x, dz = this.pos.z - from.z, d = Math.hypot(dx, dz) || 1; this.vel.x = dx / d * force; this.vel.z = dz / d * force; this.vel.y = Math.max(this.vel.y, 6); this.grounded = false; this.lock = 0.24; this.yaw = Math.atan2(-dx, -dz); }
     this.swing = this.rail = this.atk = this.hang = null; this.rolling = false; this.whirl = 0; this.charge = 0; this.whole = 0; this.slam = 0; g.ui.cells(); if (g.cells <= 0) g.nap(); return true;
   }
   mid(o = t2) { return o.set(this.pos.x, this.pos.y + 0.9, this.pos.z); }
   fwd(o = V()) { return o.set(Math.sin(this.yaw), 0, Math.cos(this.yaw)); }
-  refresh() { this.airJumps = 1; this.airDash = true; }
+  refresh() { this.airJumps = 1; this.airDash = true; if (this.forms) this.forms.fuel = 1.9; }
   launch(v, sound = 'spring') { this.vel.y = v; this.short = false; this.grounded = false; this.coyote = 0; this.refresh(); this.slam = 0; this.gliding = false; this.rolling = false; this.zip = null; this.atk = null; this.lift = 0.25; this.somersault(0, 0.5); if (sound) this.g.sound.sfx(sound); this.squash = 1.35; }
   somersault(kind = 0, d = 0.44) { this.flip = 0.001; this.flipK = kind; this.flipD = d; }
 
@@ -50,6 +53,7 @@ export class Player {
     if (this.grounded && this.ground?.dynamic) { const c = this.ground, d = c.delta; if (d.yaw) { const s = Math.sin(d.yaw), k = Math.cos(d.yaw), x = p.x - c.c.x + d.x, z = p.z - c.c.z + d.z; p.x = c.c.x + x * k + z * s; p.z = c.c.z - x * s + z * k; this.yaw += d.yaw; } else { p.x += d.x; p.z += d.z; } p.y += d.y; }
     let ix = 0, iz = 0, mag = 0; if (ctl) { const s = Math.sin(g.cam.yaw), c = Math.cos(g.cam.yaw); ix = -s * I.my + c * I.mx; iz = -c * I.my - s * I.mx; mag = Math.min(1, Math.hypot(ix, iz)); }
     this.moving = mag > 0.1; this.idle = this.moving || !this.grounded ? 0 : this.idle + dt; if (ctl && I.take('jump')) this.buffer = 0.16; const held = ctl && (I.down.jump || I.bot?.glide);
+    if (ctl) { if (I.take('form')) this.forms.press(); for (const [k, f] of [['form1', 'iron'], ['form2', 'steam'], ['form3', 'turbo']]) if (I.take(k)) this.forms.press(f); } this.puffing = false; this.forms.update(dt); if (this.forms.mt > 0) { this.vel.set(0, 0, 0); this.atk = null; for (const k of ['act', 'dash', 'slam', 'tool']) I.take(k); this.whole = -9; this.animate(dt, 0); return; }
     this.foe = w.findFoe(this, 9, this.moving ? Math.atan2(ix, iz) : this.yaw, 1.9);
     if (this.cannon) { this.inCannon(dt); I.take('act'); I.take('dash'); I.take('slam'); I.take('tool'); }
     else if (this.shotT) this.flight(dt);
@@ -75,10 +79,10 @@ export class Player {
   doMove(dt, ix, iz, mag, held, ctl, ph) {
     const g = this.g, w = g.world, p = this.pos, v = this.vel, grav = GRAV * (w.gravity?.(p) ?? 1), L = this.land, sea = L ? L.sea : -1e9; const sp0 = Math.hypot(v.x, v.z);
     // Water: a bulb is mostly empty space, so Filo floats
-    const gh = L ? L.h(p.x, p.z) : -1e9, deep = gh < sea - 0.95, was0 = this.swim; this.swim = deep && p.y < sea - 0.62 && v.y < 5 && !(this.grounded && this.ground && !this.ground.land);
+    const gh = L ? L.h(p.x, p.z) : -1e9, deep = gh < sea - 0.95, was0 = this.swim; this.swim = deep && p.y < sea - 0.62 && v.y < 5 && !(this.grounded && this.ground && !this.ground.land && p.y > sea - 1.3);
     if (this.swim) {
       if (!was0) { g.sound.sfx('splash'); g.fx.ring(p.x, sea, p.z, 2.6, '#ffffff', 0.6); g.fx.burst(t1.set(p.x, sea, p.z), 18, ['#ffffff', '#bfefff'], 6, { up: 3 }); this.slam = 0; this.rolling = false; this.gliding = false; this.atk = null; v.y *= 0.3; g.met('swim'); } this.grounded = false; this.refresh(); this.coyote = 0.1; this.sliding = false;
-      const top = this.dash > 0 ? 13 : 6.4; const out = Math.max(Math.abs(p.x), Math.abs(p.z)) - (L.S - 7); let tx = ix * top, tz = iz * top; if (out > 0) { tx = -p.x / L.S * 7; tz = -p.z / L.S * 7; } if (this.dash > 0) { this.dash -= dt; tx = this.dashX * 13; tz = this.dashZ * 13; } v.x = damp(v.x, tx, 3.4, dt); v.z = damp(v.z, tz, 3.4, dt); v.y = damp(v.y, (sea - 0.82 + Math.sin(g.time * 2.4) * 0.05 - p.y) * 9, 9, dt); if (mag > 0.1) this.yaw = dampAng(this.yaw, Math.atan2(ix, iz), 7, dt);
+      const top = this.dash > 0 ? 13 : this.form === 'turbo' ? 10 : 6.4; const out = Math.max(Math.abs(p.x), Math.abs(p.z)) - (L.S - 7); let tx = ix * top, tz = iz * top; if (out > 0) { tx = -p.x / L.S * 7; tz = -p.z / L.S * 7; } if (this.dash > 0) { this.dash -= dt; tx = this.dashX * 13; tz = this.dashZ * 13; } v.x = damp(v.x, tx, 3.4, dt); v.z = damp(v.z, tz, 3.4, dt); v.y = damp(v.y, (sea - 0.82 + Math.sin(g.time * 2.4) * 0.05 - p.y) * 9, 9, dt); if (mag > 0.1) this.yaw = dampAng(this.yaw, Math.atan2(ix, iz), 7, dt);
       if (sp0 > 1.5 && Math.random() < sp0 * 0.05) g.fx.spawn(p.x + rand(-0.4, 0.4), sea + 0.05, p.z + rand(-0.4, 0.4), 0, 0.4, 0, 0.6, 0.3, '#ffffff', { end: 0.9, a: 0.55 }); if (Math.random() < 0.02) g.fx.ring(p.x, sea, p.z, 1.6, '#ffffff', 1);
       if (this.buffer > 0) { this.jump(12.2, false); g.sound.sfx('splash'); g.fx.burst(t1.set(p.x, sea, p.z), 12, ['#ffffff', '#bfefff'], 5, { up: 3 }); this.swim = false; }
     } else {
@@ -88,15 +92,17 @@ export class Player {
         else if (this.wall?.grip) { v.x = this.wall.x * 8.6; v.z = this.wall.z * 8.6; this.yaw = Math.atan2(v.x, v.z); this.jump(12, 0); this.lock = 0.2; this.refresh(); this.wall = null; }
         else if (this.airJumps > 0 && this.slam === 0) { this.airJumps--; this.rolling = false; this.atk = null; this.jump(10.4, [0, 1, 3][Math.random() * 3 | 0]); }
       }
-      this.gliding = !this.grounded && held && this.slam === 0 && !this.atk && !this.rolling && (this.gliding || (v.y < 0.5 && this.airJumps === 0 && this.flip === 0)); if (this.gliding && !this.wasGl) g.sound.sfx('glide'); this.wasGl = this.gliding;
+      this.gliding = !this.grounded && held && this.slam === 0 && !this.atk && !this.rolling && (this.gliding || (v.y < 0.5 && (this.form === 'steam' ? this.forms.fuel <= 0 : this.airJumps === 0 && this.flip === 0))); if (this.gliding && !this.wasGl) g.sound.sfx('glide'); this.wasGl = this.gliding;
       const lift0 = w.updraft?.(p);
       if (this.slam > 0) { this.slam += dt; if (this.slam < 0.16) { v.x *= 0.8; v.z *= 0.8; v.y = 1.5; } else v.y = -34; }
       else if (lift0) { v.y = damp(v.y, lift0, 6, dt); this.grounded = false; this.gliding = false; this.rolling = false; this.refresh(); }
       else if (this.grounded) v.y = 0;
       else if (this.dash > 0) v.y = Math.max(v.y - grav * 0.2 * dt, -1);
-      else { let k = v.y > 0 ? grav : grav * 1.18; if (v.y > 0 && !held && this.short && v.y < 13) k *= 1.75; if (this.atk && v.y < 0) k *= 0.45; v.y -= k * dt; if (this.gliding) v.y = damp(v.y, -1, 14, dt); v.y = Math.max(v.y, -28); }
+      else if (this.form === 'steam' && held && this.forms.fuel > 0 && !this.atk && (v.y < 7 || this.forms.fuel < 1.9)) { this.forms.fuel -= dt; this.puffing = true; v.y = damp(v.y, 6.8, 5, dt); this.flip = 0; if (Math.random() < 0.12) g.sound.sfx('puff'); }
+      else { let k = v.y > 0 ? grav : grav * 1.18; if (v.y > 0 && !held && this.short && v.y < 13) k *= 1.75; if (this.atk && v.y < 0) k *= 0.45; v.y -= k * dt; if (this.gliding) v.y = damp(v.y, this.form === 'steam' || g.save.skill?.glide ? -0.55 : -1, 14, dt); v.y = Math.max(v.y, -28); }
     }
-    this.sweep(dt, ix, iz, ph, L);
+    this.sweep(dt, ix, iz, ph, L); const turbo = this.form === 'turbo', out1 = L ? Math.max(Math.abs(p.x), Math.abs(p.z)) - (L.S - 9) : 0; if (turbo && out1 > 0) { v.x -= p.x / L.S * 60 * dt; v.z -= p.z / L.S * 60 * dt; }
+    if (turbo && L && v.y <= 0 && !this.swim && p.y < sea + 0.06 && L.h(p.x, p.z) < sea - 0.12 && Math.hypot(v.x, v.z) > 7) { /* fast enough to run on water */ p.y = sea; const w0 = this.wr; this.wr = true; this.landOn({ y: sea, n: t3.set(0, 1, 0), c: WATER }, w0, dt); if (Math.random() < 0.8) g.fx.burst(t1.set(p.x, sea, p.z), 2, ['#ffffff', '#bfefff'], 4, { up: 3, life: 0.6 }); g.met('water'); } else this.wr = false;
     if (L && !this.swim && this.grounded && p.y < sea - 0.05 && sp0 > 2 && Math.random() < 0.5) g.fx.burst(t1.set(p.x, sea, p.z), 2, ['#ffffff'], 3, { up: 2, life: 0.6 });
     if (!this.grounded && !this.swim && this.railCd <= 0 && v.y < 3 && !this.rolling) for (const r of w.rails) { const q = r.near(p); if (q && q.d < 1.25) { this.rail = { r, s: q.s, dir: (r.oneWay ? 1 : (v.x * q.t.x + v.z * q.t.z) >= 0 ? 1 : -1), v: clamp(sp0, 7, 16) }; this.atk = null; this.slam = 0; g.sound.sfx('plug'); break; } }
   }
@@ -113,7 +119,7 @@ export class Player {
     }
     if (this.lock > 0) return;
     if (this.sliding && this.grounded) { v.x += n.x * 24 * dt + ix * 5 * dt; v.z += n.z * 24 * dt + iz * 5 * dt; const s = Math.hypot(v.x, v.z); if (s > 15) { v.x *= 15 / s; v.z *= 15 / s; } if (s > 1) this.yaw = dampAng(this.yaw, Math.atan2(v.x, v.z), 9, dt); if (Math.random() < 0.6) g.fx.dust(this.pos.x, this.pos.y, this.pos.z, 1, this.dustC || '#fff', 0.8); return; }
-    let top = this.charge > 0 ? 1.4 : this.held ? 7.2 : this.whirl > 0 ? 7.6 : TOP;
+    const turbo = this.form === 'turbo'; let top = this.charge > 0 ? 1.4 : this.held ? 7.2 : this.whirl > 0 ? 7.6 : turbo ? 18.5 : TOP;
     if (this.atk) { const a = this.atk; if (a.n < 4) { const k = a.t < 0.16 ? a.lunge : 0; if (this.grounded) { v.x = damp(v.x, Math.sin(this.yaw) * k, 26, dt); v.z = damp(v.z, Math.cos(this.yaw) * k, 26, dt); } return; } top = 7.5; }
     if (this.grounded) {
       const slope = ix * n.x + iz * n.z; top *= clamp(1 + slope * 0.6, 0.72, 1.4); let sp = sp0; const old = sp0;
@@ -121,7 +127,7 @@ export class Player {
         const want = Math.atan2(ix, iz), cur = sp > 0.6 ? Math.atan2(v.x, v.z) : want, d = angDiff(cur, want);
         if (Math.abs(d) > 2.1 && sp > 6 && this.skid <= 0) { this.skid = 0.26; g.sound.sfx('skid'); }
         if (this.skid > 0) { sp = Math.max(0, sp - 44 * dt); v.x = Math.sin(cur) * sp; v.z = Math.cos(cur) * sp; this.yaw = dampAng(this.yaw, want, 7, dt); if (Math.random() < 0.7) g.fx.dust(this.pos.x + Math.sin(cur) * 0.3, this.pos.y, this.pos.z + Math.cos(cur) * 0.3, 1, this.dustC || '#fff', 0.9); if (sp < 0.8) this.skid = 0; }
-        else { const rate = sp < 3 ? 30 : lerp(17, 8.5, clamp((sp - 3) / 6, 0, 1)), a = cur + clamp(d, -rate * dt, rate * dt), goal = top * mag * (1 - clamp(Math.abs(d) - 0.7, 0, 1) * 0.45); sp = toward(sp, goal, (sp < goal ? (sp < 5.6 ? 44 : 13) : sp > TOP * 1.45 ? 9 : 26) * dt); v.x = Math.sin(a) * sp; v.z = Math.cos(a) * sp; this.yaw = dampAng(this.yaw, want, sp < 3 ? 20 : 15, dt); if (old < 1 && sp > 1) g.fx.dust(this.pos.x, this.pos.y, this.pos.z, 3, this.dustC || '#fff', 0.7); }
+        else { const rate = sp < 3 ? 30 : lerp(17, 8.5, clamp((sp - 3) / 6, 0, 1)), a = cur + clamp(d, -rate * dt, rate * dt), goal = top * mag * (1 - clamp(Math.abs(d) - 0.7, 0, 1) * 0.45); sp = toward(sp, goal, (sp < goal ? (sp < 5.6 ? 44 : turbo ? 30 : 13) : sp > TOP * 1.45 ? 9 : 26) * dt); v.x = Math.sin(a) * sp; v.z = Math.cos(a) * sp; this.yaw = dampAng(this.yaw, want, sp < 3 ? 20 : 15, dt); if (old < 1 && sp > 1) g.fx.dust(this.pos.x, this.pos.y, this.pos.z, 3, this.dustC || '#fff', 0.7); }
       } else { sp = toward(sp, 0, (sp > 5 ? 32 : 40) * dt); const k = sp0 > 0.01 ? sp / sp0 : 0; v.x *= k; v.z *= k; }
       this.accel = damp(this.accel, (sp - old) / Math.max(dt, 1e-3), 10, dt);
     } else {
@@ -155,13 +161,13 @@ export class Player {
     const g = this.g, p = this.pos, v = this.vel, c = q.c; if (q.n.y > 0.2) { if (was) this.n.lerp(q.n, 1 - Math.exp(-18 * dt)).normalize(); else this.n.copy(q.n); }
     if (!was) { const f = -v.y, k = clamp(f / 16, 0.2, 1); this.squash = lerp(0.88, 0.58, k); this.landT = 0.2; this.landK = k; this.chainT = 0.2; if (f > 5) { g.sound.sfx('land'); g.fx.dust(p.x, p.y, p.z, Math.min(10, f * 0.6 | 0), this.dustC || '#fff'); g.cam.dip = Math.max(g.cam.dip || 0, k * 0.35); } if (this.slam > 0.16) this.slamLand(c); this.flip = 0; this.long = false; if (this.atk?.n === 4) this.atk = null; const into = v.y * q.n.y; if (q.n.y < 0.93 && f > 4) { v.x += -into * q.n.x * 0.55; v.z += -into * q.n.z * 0.55; } }
     this.grounded = true; this.ground = c; this.coyote = 0.12; this.refresh(); this.gliding = false; this.slam = 0; v.y = 0; c.onStand?.(this, dt);
-    this.sliding = q.n.y < STEEP && !!c.land && !this.rolling; const L = this.land; if (!c.dynamic && !c.unsafe && q.n.y > 0.9 && q.all && (!L || p.y > L.sea - 0.5)) { this.safeT += dt; if (this.safeT > 0.12) this.safe.copy(p); } else this.safeT = 0;
+    this.sliding = q.n.y < STEEP && !!c.land && !this.rolling && this.form !== 'turbo'; const L = this.land; if (!c.dynamic && !c.unsafe && q.n.y > 0.9 && q.all && (!L || p.y > L.sea - 0.5)) { this.safeT += dt; if (this.safeT > 0.12) this.safe.copy(p); } else this.safeT = 0;
   }
   probe(ph, y0, y1) {
     const p = this.pos, sk = this.held?.col; let b = null, n = 0; const c = ph.ground(p.x, p.z, y0, y1, sk); if (c && c.n.y > 0.4) { b = c; n++; }
     for (const [x, z] of [[0.3, 0], [-0.3, 0], [0, 0.3], [0, -0.3]]) { const q = ph.ground(p.x + x, p.z + z, y0, y1, sk); if (q && q.n.y > 0.45) { n++; if (q.c.land) continue; if (!b || q.y > b.y + 0.02) b = q; } } if (b) b.all = n === 5; return b;
   }
-  slamLand(c) { const g = this.g, p = this.pos; this.slamT = 0; g.sound.sfx('slam'); g.shake(0.5); g.fx.ring(p.x, p.y, p.z, 3.8, '#ffd257'); g.fx.burst(p, 18, ['#ffd257', '#fff'], 8, { g: 12 }); g.fx.dust(p.x, p.y, p.z, 12, this.dustC || '#fff', 1.6); this.squash = 0.45; g.world.slamAt(p, 3.4, c); }
+  slamLand(c) { const g = this.g, p = this.pos; this.slamT = 0; g.sound.sfx('slam'); g.shake(0.5); g.fx.ring(p.x, p.y, p.z, 3.8, '#ffd257'); g.fx.burst(p, 18, ['#ffd257', '#fff'], 8, { g: 12 }); g.fx.dust(p.x, p.y, p.z, 12, this.dustC || '#fff', 1.6); this.squash = 0.45; const big = this.form === 'iron'; g.world.slamAt(p, big ? 6.5 : 3.4, c); if (big) { g.fx.ring(p.x, p.y, p.z, 8, '#ff7a3c', 0.6); g.sound.sfx('boom'); g.shake(0.8); } if (c?.land) g.world.dig?.scoop(p.x, p.z, big ? 4.2 : 2.4, big ? 2.3 : 1.4); }
   climb(dt) { const h = this.hang, p = this.pos; h.t += dt; this.vel.set(0, 0, 0); const u = clamp((h.t - 0.12) / 0.3, 0, 1), y = clamp(u / 0.62, 0, 1), f = clamp((u - 0.45) / 0.55, 0, 1); p.y = lerp(damp(p.y, h.y - 1.42, 24, dt), h.y + 0.05, y * y * (3 - 2 * y)); if (u <= 0) return; p.x = lerp(h.x, h.tx, f); p.z = lerp(h.z, h.tz, f); if (u >= 1) { p.y = h.y; this.hang = null; this.hangCd = 0.15; this.grounded = true; this.ground = h.c; this.refresh(); this.squash = 0.86; } }
 
   // ------------------------------------------------- swings, rails, cannons
@@ -193,7 +199,7 @@ export class Player {
   }
   fight(dt) {
     const g = this.g, w = g.world, I = g.input, a = this.atk;
-    if (a) { const T = ATK[a.n]; a.t += dt; if (a.t >= T[1] && a.t <= T[2]) { if (a.n === 3) { if (!a.done) { a.done = true; const x = this.pos.x + Math.sin(this.yaw) * 1.5, z = this.pos.z + Math.cos(this.yaw) * 1.5, y = this.pos.y; g.sound.sfx('slam'); g.shake(0.3); g.fx.ring(x, y, z, 3, '#ffd257', 0.35); g.fx.burst(t1.set(x, y + 0.2, z), 14, ['#ffd257', '#fff'], 7); g.fx.dust(x, y, z, 7, this.dustC || '#fff', 1.2); w.strikeAt(t1.set(x, y, z), this.spinR + 0.5, 2, 'smash', a.seen, this.pos); } } else w.strikeAt(this.pos, this.spinR + (a.n === 4 ? 0 : 0.35), 1, a.n === 4 ? 'air' : 'spin', a.seen, this.pos, a.n === 4 ? null : this.yaw); }
+    if (a) { const T = ATK[a.n], iron = this.form === 'iron'; a.t += dt; if (a.t >= T[1] && a.t <= T[2]) { if (a.n === 3) { if (!a.done) { a.done = true; const x = this.pos.x + Math.sin(this.yaw) * 1.5, z = this.pos.z + Math.cos(this.yaw) * 1.5, y = this.pos.y; g.sound.sfx('slam'); g.shake(0.3); g.fx.ring(x, y, z, 3, '#ffd257', 0.35); g.fx.burst(t1.set(x, y + 0.2, z), 14, ['#ffd257', '#fff'], 7); g.fx.dust(x, y, z, 7, this.dustC || '#fff', 1.2); if (w.dig && !w.dig.punch(this, iron ? 3 : 2) && this.ground?.land) w.dig.scoop(x, z, 1.7, 0.5); w.strikeAt(t1.set(x, y, z), this.spinR + 0.5, iron ? 4 : 2, 'smash', a.seen, this.pos); } } else { if (!a.dug && a.t > 0.08) { a.dug = true; w.dig?.punch(this, iron ? 3 : 1); if (this.form === 'steam' && a.n === 4) { g.sound.sfx('fizz'); for (let i = 0; i < 26; i++) { const q = i / 26 * TAU; g.fx.spawn(this.pos.x, this.pos.y + 0.8, this.pos.z, Math.sin(q) * 11, rand(-1, 2), Math.cos(q) * 11, 0.6, 0.35, '#ffffff', { end: 1.2, a: 0.6, drag: 3 }); } } } w.strikeAt(this.pos, this.spinR + (a.n === 4 ? (this.form === 'steam' ? 2.6 : 0) : 0.35), iron ? 3 : 1, iron ? 'smash' : a.n === 4 ? 'air' : 'spin', a.seen, this.pos, a.n === 4 ? null : this.yaw); } }
       if (this.atkQ > 0 && a.t >= T[3] && a.n < 4) { this.atkQ = 0; this.comboT = 1; this.strike(); return; } if (a.t >= T[0]) { this.atk = null; this.comboT = a.n === 3 ? 0 : 0.42; } }
     // Hold the button to wind up, let go to whirl
     if (I.down.act && !a && !(this.whirl > 0) && this.whirlCd <= 0 && this.whole >= 0 && !this.swing && !this.held && this.slam === 0) { const o = this.whole; this.whole += dt; if (this.whole > 0.24 && (o * 6 | 0) !== (this.whole * 6 | 0)) g.sound.sfx('charge', Math.min(1, this.whole)); if (this.whole > 0.24) { const q = Math.min(1, this.whole / 0.5); if (Math.random() < 0.6) { const an = rand(TAU); g.fx.spawn(this.pos.x + Math.sin(an) * 1.6, this.pos.y + rand(0.2, 1.4), this.pos.z + Math.cos(an) * 1.6, -Math.sin(an) * 4, 0, -Math.cos(an) * 4, 0.3, 0.2 + q * 0.12, q >= 1 ? '#7ff5ff' : '#ffe08a'); } if (o < 0.5 && this.whole >= 0.5) { g.fx.ring(this.pos.x, this.pos.y + 0.7, this.pos.z, 2.2, '#7ff5ff'); g.sound.sfx('go'); } } }
@@ -202,8 +208,11 @@ export class Player {
   }
   actions(dt, ix, iz) {
     const g = this.g, I = g.input, w = g.world, free = !this.rail && !this.zip; const use = this.swing ? null : g.nearUse(), near = use && this.foe && dist2(this.foe.pos, this.pos) < Math.min(5, dist2(use.pos, this.pos) + 1.2) ? null : use; g.ui.prompt(near); this.target = w.findSocket(this, this.cord); this.fight(dt);
-    if (I.take('act') && free) {
-      if (this.swing) this.endSwing(true); else if (near && this.grounded) { this.whole = -9; near.use(this); return; } else if (this.target && !this.grounded) this.plugIn(this.target); else if (this.target && this.target.pos.y - this.pos.y > 2.5 && !w.enemyNear(this.pos, 4)) { this.vel.y = 8; this.grounded = false; this.plugIn(this.target); }
+    let toss = false;
+    if (this.ripT > 0) { const o = this.ripT; this.ripT -= dt; this.vel.x *= 0.8; this.vel.z *= 0.8; if (o > 0.24 && this.ripT <= 0.24) { const r = w.dig?.rip(this); if (r) { this.held = r; this.squash = 1.2; g.met('rip'); } } }
+    if (I.take('act') && free && this.ripT <= 0) {
+      if (this.held && !(near && this.grounded)) toss = true; else if (this.charge > 0 && this.grounded && !this.form && w.dig && this.ground?.land && !this.held) { this.ripT = 0.4; this.charge = 0; this.whole = -9; }
+      else if (this.swing) this.endSwing(true); else if (near && this.grounded) { this.whole = -9; near.use(this); return; } else if (this.target && !this.grounded) this.plugIn(this.target); else if (this.target && this.target.pos.y - this.pos.y > 2.5 && !w.enemyNear(this.pos, 4)) { this.vel.y = 8; this.grounded = false; this.plugIn(this.target); }
       else if (this.slam === 0 && !this.swim && !this.held) { const f = !this.grounded && this.foe && dist2(this.foe.pos, this.pos) < 8.5 && this.foe.pos.y < this.pos.y + 2.4 && this.foe.pos.y > this.pos.y - 6 ? this.foe : null; if (this.atk && this.atk.n < 4) this.atkQ = 0.32; else if (f && dist2(f.pos, this.pos) > 1.2) this.zipTo(f); else if (!this.atk && !(this.whirl > 0)) { this.rolling = false; this.strike(); } }
     }
     if (I.take('dash') && free && !this.swing && this.dashCd <= 0 && (this.grounded || this.airDash || this.swim) && this.slam === 0) {
@@ -214,10 +223,10 @@ export class Player {
     if (I.take('slam') && free && !this.swing && !this.swim) { if (this.held) { this.held.drop(this); this.held = null; } else if (!this.grounded && this.slam === 0) { this.slam = 0.001; this.flip = 0; this.gliding = false; this.atk = null; this.rolling = false; this.dash = 0; } else if (this.grounded) { this.charge = 0.001; this.atk = null; this.rolling = false; } }
     if (this.charge > 0) { const coil = g.save.tools.coil; if (I.down.slam && this.grounded) { const o = this.charge; this.charge = Math.min(1, this.charge + dt / 0.75); if (coil && (o * 5 | 0) !== (this.charge * 5 | 0)) g.sound.sfx('charge', this.charge); } else { if (this.grounded && coil && this.charge > 0.12) { const k = this.charge; this.launch(lerp(12.5, 19.4, k)); g.fx.ring(this.pos.x, this.pos.y, this.pos.z, 1.5 + k * 2, '#7ff5ff'); } this.charge = 0; } }
     const list = g.tools(); if (I.take('cycle') && list.length > 1) { g.save.tool = list[(list.indexOf(g.save.tool) + 1) % list.length]; g.sound.sfx('click'); g.ui.tool(); }
-    const T = g.save.tool; this.aimAt = list.length && !this.swing ? (T === 'magnet' ? (this.held ? w.findTarget(this, 'ball', 24) : w.findMag(this, 10)) : w.findTarget(this, T, 22)) : null;
+    const T = g.save.tool; this.aimAt = this.held?.rock ? w.dig?.aim(this) : list.length && !this.swing ? (T === 'magnet' ? (this.held ? w.findTarget(this, 'ball', 24) : w.findMag(this, 10)) : w.findTarget(this, T, 22)) : null;
     if (this.aimAt) { const q = this.aimAt.at(t1); this.aim.visible = true; this.aim.position.copy(q); this.aim.quaternion.copy(g.camera.quaternion); this.aim.scale.setScalar(1 + Math.sin(g.time * 8) * 0.08); this.aim.material.color.set(T === 'magnet' ? '#ffe08a' : T === 'acid' ? '#ff8f7a' : '#a99bff'); } else this.aim.visible = false;
-    if (I.take('tool') && list.length && free && !this.swing) {
-      if (T === 'magnet') { if (this.held) { this.held.throwAt(this, this.aimAt); this.held = null; this.throwT = 0.38; g.sound.sfx('throw'); } else if (this.aimAt) { this.held = this.aimAt; this.rolling = false; this.atk = null; this.held.grab(this); g.sound.sfx('magnet'); } else { g.sound.sfx('nope'); g.fx.ring(this.pos.x, this.pos.y + 0.8, this.pos.z, 4, '#ffe08a'); } }
+    if ((I.take('tool') || toss) && (list.length || this.held) && free && !this.swing) {
+      if (T === 'magnet' || this.held) { if (this.held) { this.held.throwAt(this, this.aimAt); this.held = null; this.throwT = 0.38; g.sound.sfx('throw'); } else if (this.aimAt) { this.held = this.aimAt; this.rolling = false; this.atk = null; this.held.grab(this); g.sound.sfx('magnet'); } else { g.sound.sfx('nope'); g.fx.ring(this.pos.x, this.pos.y + 0.8, this.pos.z, 4, '#ffe08a'); } }
       else if (this.throwT <= 0) { this.throwT = 0.38; g.sound.sfx('throw'); w.throwFlask(this, T, this.aimAt); if (this.aimAt) { const q = this.aimAt.at(t1); this.yaw = Math.atan2(q.x - this.pos.x, q.z - this.pos.z); } }
     }
   }
@@ -240,7 +249,7 @@ export class Player {
       T[0].p.copy(root); const L = this.land, floor = this.grounded && !this.ground?.land ? pos.y + 0.06 : -1e9; for (let i = 1; i <= n; i++) { const q = T[i], vx = (q.p.x - q.o.x) * 0.9, vy = (q.p.y - q.o.y) * 0.9, vz = (q.p.z - q.o.z) * 0.9; q.o.copy(q.p); q.p.x += vx; q.p.y += vy - 20 * dt * dt; q.p.z += vz; } const fl = T.map((q) => Math.max(floor, L ? L.h(q.p.x, q.p.z) + 0.05 : -1e9));
       for (let k = 0; k < 5; k++) for (let i = 1; i <= n; i++) { const c = T[i - 1].p, b = T[i].p, dx = b.x - c.x, dy = b.y - c.y, dz = b.z - c.z, d = Math.hypot(dx, dy, dz) || 1e-4, e = (d - seg) / d; if (i === 1) { b.x -= dx * e; b.y -= dy * e; b.z -= dz * e; } else { c.x += dx * e * 0.5; c.y += dy * e * 0.5; c.z += dz * e * 0.5; b.x -= dx * e * 0.5; b.y -= dy * e * 0.5; b.z -= dz * e * 0.5; } if (b.y < fl[i]) b.y = fl[i]; } if (T[n].p.distanceToSquared(root) > 16) T.forEach((q, i) => { q.p.copy(root); q.p.y -= i * 0.05; q.o.copy(q.p); });
     }
-    this.rope.set(T.map((q) => q.p)); this.plug.position.copy(T[n].p); t2.subVectors(T[n].p, T[n - 1].p); if (t2.lengthSq() > 1e-6) { t2.add(T[n].p); this.plug.lookAt(t2); } this.rope.mesh.visible = this.plug.visible = !this.cannon; this.plug.scale.setScalar(whip ? 1.45 : 1); const fast = this.rolling && Math.hypot(this.vel.x, this.vel.z) > 11; if (fast) { t3.set(pos.x, pos.y + 1.05, pos.z); t2.set(pos.x, pos.y + 0.15, pos.z); this.trail.update(dt, t3, t2, true, '#ffb04a'); } else this.trail.update(dt, T[n].p, T[n * 0.45 | 0].p, whip && !(a && a.t < 0.04), g.fever > 0 || this.whirl > 0 ? '#7ff5ff' : a?.n === 3 ? '#ff9a3c' : '#ffd257');
+    this.rope.set(T.map((q) => q.p)); this.plug.position.copy(T[n].p); t2.subVectors(T[n].p, T[n - 1].p); if (t2.lengthSq() > 1e-6) { t2.add(T[n].p); this.plug.lookAt(t2); } this.rope.mesh.visible = this.plug.visible = !this.cannon; this.plug.scale.setScalar(whip ? 1.45 : 1); const fast = (this.rolling || this.form === 'turbo') && Math.hypot(this.vel.x, this.vel.z) > 11; if (fast) { t3.set(pos.x, pos.y + 1.05, pos.z); t2.set(pos.x, pos.y + 0.15, pos.z); this.trail.update(dt, t3, t2, true, this.form === 'turbo' ? '#7ff5ff' : '#ffb04a'); } else this.trail.update(dt, T[n].p, T[n * 0.45 | 0].p, whip && !(a && a.t < 0.04), g.fever > 0 || this.whirl > 0 ? '#7ff5ff' : a?.n === 3 ? '#ff9a3c' : '#ffd257');
     const gr = this.cannon ? null : this.grounded ? { y: pos.y, n: this.n } : g.world.phys.ground(pos.x, pos.z, pos.y + 0.3, pos.y - 26); this.blob.visible = !!gr && !this.swim; if (gr) { const d = pos.y - gr.y; this.blob.position.set(pos.x, gr.y, pos.z).addScaledVector(gr.n, 0.05); this.blob.quaternion.setFromUnitVectors(t3.set(0, 0, 1), gr.n); this.blob.scale.setScalar(clamp(1.1 - d * 0.03, 0.5, 1.1)); this.blob.material.opacity = this.grounded ? 0.3 : 0.6; } if (this.held) this.held.carry(this, dt);
   }
 }

@@ -11,6 +11,7 @@ const AIR = {
   litmus: { kind: 1, n: 260, a: '#e8fcff', b: '#ffc9ea', vel: [0.12, 0.6, 0.08], sw: 0.35, size: 0.2, glow: 1.3, op: 0.1, al: 0.8 },
   gear: { kind: 2, n: 170, a: '#fff8e6', b: '#ffdf8f', vel: [0.95, -0.4, 0.35], sw: 0.6, size: 0.17, glow: 1, op: 1, al: 0.95 },
   tower: { kind: 4, n: 640, a: '#9fe8ff', b: '#cdb0ff', vel: [0.12, 0.34, 0.06], sw: 0.5, size: 0.085, glow: 3.2, op: 0.1, al: 1 },
+  cave: { kind: 0, n: 420, a: '#ffffff', b: '#bcd0ff', vel: [0.05, -0.04, 0.03], sw: 0.5, size: 0.05, glow: 1.1, op: 0.3, al: 0.4 },
   rain: { kind: 3, n: 900, a: '#b9cdf2', b: '#8fa8d8', vel: [-3.4, -27, 1.6], sw: 0, size: 1.5, glow: 1, op: 0.3, al: 0.5 },
 };
 // Far ranges: how tall, and what the rock is like
@@ -63,8 +64,8 @@ export class Air {
     let g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); if (o.flat) g = g.toNonIndexed(); g.computeVertexNormals(); const nr = g.attributes.normal; let dn = 0; for (let i = 0; i < nr.count; i++) dn += nr.getY(i); if (dn < 0) for (let i = 0; i < nr.count * 3; i++) nr.array[i] *= -1; const m = new THREE.Mesh(g, this.rm); this.rm.side = THREE.DoubleSide; m.frustumCulled = false; m.matrixAutoUpdate = false; m.renderOrder = -5; return (this.made[id] = m);
   }
   set(id, force, q) {
-    const A = force?.rain ? AIR.rain : AIR[id], u = this.u; u.kind.value = A.kind; u.ca.value.set(A.a); u.cb.value.set(A.b); u.vel.value.set(...A.vel); u.sw.value = A.sw; u.size.value = A.size; u.glow.value = A.glow; u.op.value = A.op; u.al.value = A.al; if (A.kind === 3) u.box.value.set(34, 24, 34); else u.box.value.set(44, 20, 44); this.geo.setDrawRange(0, Math.round(A.n * (q === 'low' ? 0.35 : q === 'mid' ? 0.65 : 1)));
-    const o = RANGE[id], r = this.ru; this.far.clear(); this.far.add(this.range(id)); r.ca.value.set(o.c[0]); r.cb.value.set(o.c[1]); r.cc.value.set(o.c[2]); r.snow.value = o.snow ?? (o.round ? 0.62 : 9); r.glow.value = o.spike ? 0.8 : 0;
+    const A = force?.rain ? AIR.rain : AIR[id] || AIR.cave, u = this.u; u.kind.value = A.kind; u.ca.value.set(A.a); u.cb.value.set(A.b); u.vel.value.set(...A.vel); u.sw.value = A.sw; u.size.value = A.size; u.glow.value = A.glow; u.op.value = A.op; u.al.value = A.al; if (A.kind === 3) u.box.value.set(34, 24, 34); else u.box.value.set(44, 20, 44); this.geo.setDrawRange(0, Math.round(A.n * (q === 'low' ? 0.35 : q === 'mid' ? 0.65 : 1)));
+    const o = RANGE[id], r = this.ru; this.far.clear(); if (!o) return; this.far.add(this.range(id)); r.ca.value.set(o.c[0]); r.cb.value.set(o.c[1]); r.cc.value.set(o.c[2]); r.snow.value = o.snow ?? (o.round ? 0.62 : 9); r.glow.value = o.spike ? 0.8 : 0;
   }
   /** Takes the light of the moment, so the mountains turn with the sky. */
   light(haze, sun, si, sky, hi, sd, y0) { const r = this.ru; r.haze.value.copy(haze); r.sun.value.copy(sun).multiplyScalar(Math.min(si, 4) * 0.34); r.sky.value.copy(sky).multiplyScalar(0.55 + hi * 0.7); r.sd.value.copy(sd); r.y0.value = y0; }

@@ -8,7 +8,7 @@ const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler()
 const CH = 56;
 
 export class Kit {
-  constructor(phys, mats, seed = 1) { this.phys = phys; this.mats = mats; this.buckets = new Map(); this.R = seeded(seed); this.group = new THREE.Group(); }
+  constructor(phys, mats, seed = 1) { this.phys = phys; this.mats = mats; this.buckets = new Map(); this.R = seeded(seed); this.group = new THREE.Group(); this.foot = []; }
 
   /** Queues a shape for the merged static mesh. */
   geo(mat, g, x, y, z, color, rx = 0, ry = 0, rz = 0, sx = 1, sy = 1, sz = 1) {
@@ -29,6 +29,7 @@ export class Kit {
         }
       }
     }
+    if (this.land) { g.computeBoundingBox(); const a = g.boundingBox.min, b = g.boundingBox.max; this.foot.push(a.x, b.x, a.y, b.y, a.z, b.z); }
     const key = mat + '|' + Math.floor(x / CH) + '|' + Math.floor(z / CH);
     if (!this.buckets.has(key)) this.buckets.set(key, []);
     this.buckets.get(key).push(g);

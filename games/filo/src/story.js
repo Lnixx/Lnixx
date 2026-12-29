@@ -119,3 +119,26 @@ export const LAMPS = {
   tower: ['A lamp from the observatory. It is used to being looked past, at the stars.', 'The lamp from the tower stairs. It has been here since the storm, all alone.', 'A lamp that followed Surge up here to keep it company.', 'The lamp from the storm bell. Its light was the last thing anyone saw that night.', 'The lamp from the window next to yours. It says it always knew you were there.'],
 };
 export const CORE = { ferro: ['The Core of Force', 'Let go, and your hands are free.'], litmus: ['The Core of Balance', 'Stay calm, and you can choose.'], gear: ['The Core of Craft', 'Accept correction, and you grow.'] };
+
+/** Letters buried before the storm: [letter, wisdom]. Two for each land. */
+export const CAPSULES = {
+  hub: [['"To whoever digs here: today we laid the very first cable. It was crooked. We were so proud." Tally', 'Every great thing was once a small, crooked beginning.'], ['"Beep and I are burying our quarrel in this box. It is already hard to remember what it was about." Click', 'Bury your quarrels, not your friends.']],
+  ferro: [['"We lifted the great arch stone together. Alone, not one of us could move it a finger." Grabbus', 'Many small pulls can move what one big pull cannot.'], ['"I dropped a beam today. Nobody saw. I went back and told them anyway." Grabbus', 'You are honest when you tell the truth nobody would have caught.']],
+  litmus: [['"I boiled over at Fizz this morning. In the evening I brought it cool tea and said sorry first." Boilover', 'The strong one is the one who can hold back its anger.'], ['"Clear water once looked at muddy water and laughed. Then the wind blew." A bottle', 'Never laugh at a trouble that could be yours tomorrow.']],
+  gear: [['"Measured twice. Cut once. Measured again anyway, because I was wrong." Overwind', 'Checking your work is not weakness. It is care.'], ['"The smallest gear asked if it mattered. I took it out. The whole clock stopped." Overwind', 'No honest work is small.']],
+  tower: [['"From up here I can see every window. I do not know their names yet. I will learn them." Surge', 'To care for someone, begin by learning their name.'], ['"The stars look close together. They are not. They only shine in the same direction." Surge', 'Friends do not need to be near to light the same sky.']],
+};
+/** What amber can buy. cost is per level. */
+export const SKILLS = {
+  dig: { name: 'Heavy plug', text: 'Every blow digs wider and deeper.', cost: [2, 4] }, pull: { name: 'Bolt magnet', text: 'Bolts fly to you from further away.', cost: [2, 3] }, form: { name: 'Bright filament', text: 'Bulb forms last longer.', cost: [3, 5] },
+  rock: { name: 'Strong arms', text: 'Thrown rocks hit harder and burst wider.', cost: [2, 4] }, calm: { name: 'Steady hands', text: 'Time slows for longer after a perfect dodge.', cost: [3] }, glide: { name: 'Wide shade', text: 'Glide further and fall more slowly.', cost: [3] }, cell: { name: 'Spare cell', text: 'One more battery cell.', cost: [4, 6] },
+};
+
+/** What each cave teaches: [fact, wisdom]. */
+export const CAVE = {
+  xhub: ['Light leaves a mirror at <b>the same angle</b> it arrived. Periscopes, telescopes and the lamps of lighthouses all use this.', 'You cannot always walk straight to the light. Sometimes you must turn a little, and then a little more.'],
+  xferro: ['A pendulum keeps its own time. In 1656 Christiaan Huygens used one to build the first clock you could really trust.', 'Do not rush and do not freeze. Learn the rhythm of a hard thing, then step.'],
+  xlitmus: ['An object floats when the water it pushes aside weighs as much as it does. Archimedes worked that out more than 2,200 years ago.', 'You do not have to climb alone. Let good things lift you.'],
+  xgear: ['Belts, gears and levers trade speed for strength. No machine ever gives you both for free.', 'When the ground moves backwards, standing still is losing. Keep taking small steps.'],
+  xtower: ['On the Moon you weigh about one sixth of what you weigh on Earth, but you are still exactly as much you.', 'The world may pull on you lightly or heavily. What you are made of stays the same.'],
+};

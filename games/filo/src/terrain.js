@@ -7,10 +7,11 @@ import { noiseMaps, TRI, RIM, skin } from './surface.js';
 
 const step01 = (a, b, x) => smooth((x - a) / (b - a));
 const C1 = new THREE.Color(), C2 = new THREE.Color();
+const RB = 24, FB = 46; // sides of the drawn blocks: cliffs, gentle ground
 
 export class Land {
   constructor(seed, size, sea) {
-    this.S = size; this.N = size * 2; this.sea = sea; this.ops = []; this.tints = []; this.keep = [];
+    this.S = size; this.N = size * 2; this.sea = sea; this.ops = []; this.tints = []; this.keep = []; this.hards = [];
     this.col = { land: true, dynamic: false, noMantle: false }; // stands in for a collider
     const R = seeded(seed), T = this.T = new Float32Array(4096); for (let i = 0; i < 4096; i++) T[i] = R();
   }
@@ -25,6 +26,8 @@ export class Land {
   /** The island outline: `y` inland, sloping to the sea bed with a wobbly shore. */
   island(rx, rz, y, bed = this.sea - 5, cx = 0, cz = 0) { this.ops.push({ f: (x, z) => { const a = Math.atan2(x - cx, z - cz), d = Math.hypot((x - cx) / rx, (z - cz) / rz) + (this.fbm(Math.sin(a) * 2.4 + 20, Math.cos(a) * 2.4 + 20) - 0.5) * 0.34; return lerp(bed, y, step01(1.04, 0.8, d)); } }); return this; }
   /** Smooth hill or, with a negative height, a dip. */
+  /** Rock everywhere except inside these round rooms [x, z, r] and tunnels [x1, z1, x2, z2, width]. */
+  cavern(shapes, top = 26, y = 0) { this.ops.push({ f: (x, z) => { let d = 1e9; for (const s of shapes) { if (s.length === 3) d = Math.min(d, Math.hypot(x - s[0], z - s[1]) - s[2]); else { const ax = s[2] - s[0], az = s[3] - s[1], u = clamp(((x - s[0]) * ax + (z - s[1]) * az) / (ax * ax + az * az || 1), 0, 1); d = Math.min(d, Math.hypot(x - s[0] - ax * u, z - s[1] - az * u) - s[4] / 2); } } d += (this.fbm(x * 0.16 + 60, z * 0.16) - 0.5) * 2.6; return y + step01(0.1, 5.2, d) * top * (0.86 + 0.28 * this.noise(x * 0.11, z * 0.11)); } }); return this; }
   hill(x, z, r, h, rz = r) { this.ops.push({ x, z, r: Math.max(r, rz), f: (px, pz, y) => { const d = Math.hypot((px - x) / r, (pz - z) / rz); return d >= 1 ? y : y + h * (1 - d * d) ** 2; } }); return this; }
   /** Flat-topped rock with cliffs. Never lowers the ground. `m` is how wide the cliff is. */
   mesa(x, z, r, h, m = 2.4, wob = 0.16) { this.ops.push({ x, z, r: r * 1.3 + m, f: (px, pz, y) => { const a = Math.atan2(px - x, pz - z), rr = r * (1 + (this.fbm(Math.sin(a) * 1.8 + x, Math.cos(a) * 1.8 + z) - 0.5) * 2 * wob), d = Math.hypot(px - x, pz - z); if (d > rr + m || y >= h) return y; return Math.max(y, lerp(y, h, step01(rr + m, rr, d))); } }); return this; }
@@ -49,7 +52,7 @@ export class Land {
   /** Long ridge or wall along points [x, z, top]. */
   ridge(pts, w, m = 4) { const S = sample(pts, 1.2), hw = w / 2; this.ops.push({ ...bounds(S, hw + m), f: (px, pz, h) => { let b = 1e9, k = 0; for (let i = 0; i < S.length; i++) { const d = (S[i][0] - px) ** 2 + (S[i][1] - pz) ** 2; if (d < b) { b = d; k = i; } } const d = Math.sqrt(b) + (this.fbm(px * 0.16, pz * 0.16) - 0.5) * 2; return d >= hw + m ? h : Math.max(h, lerp(h, S[k][2], step01(hw + m, hw, d))); } }); return this; }
   /** Ring-shaped rim with a gap, used around boss arenas and craters. */
-  rim(x, z, r, w, top, m = 3, gap = 0, gapA = 0) { this.ops.push({ x, z, r: r + w + m * 2, f: (px, pz, h) => { const dx = px - x, dz = pz - z, d = Math.hypot(dx, dz), a = Math.atan2(dx, dz); let g = 1; if (gap) { const q = Math.abs(Math.atan2(Math.sin(a - gapA), Math.cos(a - gapA))) * d; g = step01(gap, gap + 1.6, q); } const k = step01(r - m, r, d) * step01(r + w + m, r + w, d) * g, t = top * (0.82 + 0.36 * this.fbm(px * 0.13, pz * 0.13)); return k <= 0 ? h : Math.max(h, lerp(h, t, k)); } }); return this; }
+  rim(x, z, r, w, top, m = 3, gap = 0, gapA = 0) { this.hards.push({ x, z, r0: 0, r1: r + w + m + 1 }); this.ops.push({ x, z, r: r + w + m * 2, f: (px, pz, h) => { const dx = px - x, dz = pz - z, d = Math.hypot(dx, dz), a = Math.atan2(dx, dz); let g = 1; if (gap) { const q = Math.abs(Math.atan2(Math.sin(a - gapA), Math.cos(a - gapA))) * d; g = step01(gap, gap + 1.6, q); } const k = step01(r - m, r, d) * step01(r + w + m, r + w, d) * g, t = top * (0.82 + 0.36 * this.fbm(px * 0.13, pz * 0.13)); return k <= 0 ? h : Math.max(h, lerp(h, t, k)); } }); return this; }
   crater(x, z, r, depth, lip = 0.35) { this.ops.push({ x, z, r: r * 1.6, f: (px, pz, h) => { const d = Math.hypot(px - x, pz - z) / r; if (d >= 1.6) return h; const bowl = d < 1 ? -depth * (1 - d * d) : 0, rim = lip * depth * Math.exp(-(((d - 1.06) / 0.22) ** 2)); return h + bowl + rim; } }); return this; }
   rough(amp, f = 0.09, from = -1e9) { this.ops.push({ f: (x, z, h) => h + (this.fbm(x * f + 31, z * f + 7) - 0.5) * 2 * amp * step01(from, from + 3, h) }); return this; }
   /** Wind-made waves of sand. */
@@ -61,9 +64,9 @@ export class Land {
 
   // ------------------------------------------------------------- build
   build(G) {
-    const { N, S } = this, W = N + 1, H = this.H = new Float32Array(W * W), P = this.road = new Float32Array(W * W), out = { road: 0 };
+    const { N, S } = this, W = N + 1, H = this.H = new Float32Array(W * W), P = this.road = new Float32Array(W * W), cut = this.cut = new Float32Array(W * W), out = { road: 0 };
     for (let j = 0; j < W; j++) for (let i = 0; i < W; i++) { const x = i - S, z = j - S; let h = 0; out.road = 0; for (const o of this.ops) { if (o.r !== undefined && (Math.abs(x - o.x) > o.r || Math.abs(z - o.z) > (o.rz ?? o.r))) continue; const was = h; h = o.f(x, z, h, out); if (!o.road && out.road > 0 && Math.abs(h - was) > 0.4) out.road *= 0.2; } H[j * W + i] = h; P[j * W + i] = out.road; }
-    this.colours(G); return this;
+    void cut; this.colours(G); return this;
   }
   colours(G) {
     const { N, S, H, sea } = this, W = N + 1, K = this.K = new Float32Array(W * W * 3), at = (i, j) => H[clamp(j, 0, N) * W + clamp(i, 0, N)]; const top = new THREE.Color(G.top), alt = new THREE.Color(G.alt), road = new THREE.Color(G.road), beach = new THREE.Color(G.beach), high = new THREE.Color(G.high || G.top), bed = new THREE.Color(G.bed || G.beach);
@@ -81,42 +84,64 @@ export class Land {
     return u + v <= 1 ? a + (b - a) * u + (c - a) * v : d + (c - d) * (1 - u) + (b - d) * (1 - v);
   }
   n(x, z, o = V()) { const e = 0.45; return o.set(this.h(x - e, z) - this.h(x + e, z), 2 * e, this.h(x, z - e) - this.h(x, z + e)).normalize(); }
-  onRoad(x, z) { const i = clamp(Math.round(x + this.S), 0, this.N), j = clamp(Math.round(z + this.S), 0, this.N); return this.road[j * (this.N + 1) + i]; }
+  onRoad(x, z) { const i = clamp(Math.round(x + this.S), 0, this.N), j = clamp(Math.round(z + this.S), 0, this.N); const k = j * (this.N + 1) + i; return Math.max(this.road[k], this.cut[k]); }
   /** Distance along a ray to the ground, for the camera. */
   ray(o, d, max) { let p = 0; for (let t = 0.6; t <= max; t += 0.45) { const y = o.y + d.y * t; if (this.h(o.x + d.x * t, o.z + d.z * t) > y - 0.25) { let a = p, b = t; for (let i = 0; i < 4; i++) { const m = (a + b) / 2; if (this.h(o.x + d.x * m, o.z + d.z * m) > o.y + d.y * m - 0.25) b = m; else a = m; } return a; } p = t; } return max; }
 
   // ------------------------------------------------------------ drawing
-  /** Breaks smooth cliffs into ledges and lumps. Drawing only: the walkable ground stays the same. */
-  crag(q) {
-    const { N, S, H, K, road, sea } = this, W = N + 1, st = new Float32Array(N * N), wt = this.wt = new Float32Array(W * W), D = q, D3 = D + 3, L = (i) => this.T[(i * 131 + 77) & 4095];
-    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const a = j * W + i, b = [H[a], H[a + 1], H[a + W], H[a + W + 1]], m = Math.max(...b); st[j * N + i] = m < sea - 1 ? 0 : step01(0.85, 1.7, m - Math.min(...b)); }
-    for (let j = 1; j < N; j++) for (let i = 1; i < N; i++) wt[j * W + i] = Math.min(st[j * N + i], st[j * N + i - 1], st[(j - 1) * N + i], st[(j - 1) * N + i - 1]);
-    let pos, nor, col, rd, idx; const out = [], CH = 24, B = new Float32Array(D3 * D3 * 3), Wg = new Float32Array(D3 * D3), hv = (i, j) => H[clamp(j, 0, N) * W + clamp(i, 0, N)]; this.fine = new Uint8Array(N * N);
-    const P = (gx, gz, k) => { const i = clamp(Math.floor(gx), 0, N - 1), j = clamp(Math.floor(gz), 0, N - 1), u = gx - i, v = gz - j, c = j * W + i, a = H[c], b = H[c + 1], e = H[c + W], d = H[c + W + 1], y = u + v <= 1 ? a + (b - a) * u + (e - a) * v : d + (e - d) * (1 - u) + (b - d) * (1 - v), w = lerp(lerp(wt[c], wt[c + 1], u), lerp(wt[c + W], wt[c + W + 1], u), v), x = gx - S, z = gz - S; let o = 0, nx = 0, nz = 0; if (w > 0.001) { nx = hv(i - 1, j) + hv(i, j) - hv(i + 1, j) - hv(i + 2, j) + hv(i - 1, j + 1) + hv(i, j + 1) - hv(i + 1, j + 1) - hv(i + 2, j + 1); nz = hv(i, j - 1) + hv(i, j) - hv(i, j + 1) - hv(i, j + 2) + hv(i + 1, j - 1) + hv(i + 1, j) - hv(i + 1, j + 1) - hv(i + 1, j + 2); const l = Math.hypot(nx, nz) || 1; nx /= l; nz /= l; const sy = y + (this.noise(x * 0.12 + 3, z * 0.12) - 0.5) * 3, f = sy / 2.1, n = Math.floor(f), t = f - n, led = (t < 0.78 ? t / 0.78 : (1 - t) / 0.22) - 0.45; o = w * (led * (0.22 + 0.42 * L(n)) + (this.noise((x + z) * 0.55 + 7, y * 0.5 + (x - z) * 0.2) - 0.5) * 0.62 + (this.noise(x * 1.7 + y, z * 1.7 - y) - 0.5) * 0.2); } B[k * 3] = x + nx * o; B[k * 3 + 1] = y; B[k * 3 + 2] = z + nz * o; Wg[k] = w; };
-    for (let cj = 0; cj < N; cj += CH) for (let ci = 0; ci < N; ci += CH) { pos = []; nor = []; col = []; rd = []; idx = [];
-    for (let j = Math.max(1, cj); j < Math.min(N - 1, cj + CH); j++) for (let i = Math.max(1, ci); i < Math.min(N - 1, ci + CH); i++) {
-      const c = j * W + i; if (wt[c] + wt[c + 1] + wt[c + W] + wt[c + W + 1] <= 0.01) continue; this.fine[j * N + i] = 1; for (let b = 0; b < D3; b++) for (let a = 0; a < D3; a++) P(i + (a - 1) / D, j + (b - 1) / D, b * D3 + a);
-      const base = pos.length / 3; for (let b = 1; b <= D + 1; b++) for (let a = 1; a <= D + 1; a++) {
-        const k = b * D3 + a, l = (k - 1) * 3, r = (k + 1) * 3, u = (k - D3) * 3, d = (k + D3) * 3, ax = B[r] - B[l], ay = B[r + 1] - B[l + 1], az = B[r + 2] - B[l + 2], bx = B[d] - B[u], by = B[d + 1] - B[u + 1], bz = B[d + 2] - B[u + 2]; let nx = by * az - bz * ay, ny = bz * ax - bx * az, nz = bx * ay - by * ax; let m = Math.hypot(nx, ny, nz) || 1; const u1 = (a - 1) / D, v1 = (b - 1) / D, bl = (A, o, n = 1) => lerp(lerp(A[c * n + o], A[(c + 1) * n + o], u1), lerp(A[(c + W) * n + o], A[(c + W + 1) * n + o], u1), v1), cn = (p, q) => { const X = hv(p - 1, q) - hv(p + 1, q), Z = hv(p, q - 1) - hv(p, q + 1), e = Math.hypot(X, 2, Z); return [X / e, 2 / e, Z / e]; };
-        const s = step01(0, 0.4, Wg[k]); let ox = 0, oy = 0, oz = 0; if (s < 1) { const A = cn(i, j), C = cn(i + 1, j), E = cn(i, j + 1), F = cn(i + 1, j + 1), f = (o) => lerp(lerp(A[o], C[o], u1), lerp(E[o], F[o], u1), v1); ox = f(0); oy = f(1); oz = f(2); }
-        nx = lerp(ox, nx / m, s); ny = lerp(oy, ny / m, s); nz = lerp(oz, nz / m, s); m = Math.hypot(nx, ny, nz) || 1; pos.push(B[k * 3], B[k * 3 + 1], B[k * 3 + 2]); nor.push(nx / m, ny / m, nz / m); col.push(bl(K, 0, 3), bl(K, 1, 3), bl(K, 2, 3)); rd.push(bl(road, 0)); if (a <= D && b <= D) { const q0 = base + (b - 1) * (D + 1) + a - 1; idx.push(q0, q0 + D + 1, q0 + 1, q0 + 1, q0 + D + 1, q0 + D + 2); }
-      }
+  /** How steep each square is, for the rocky cliffs drawn on top. */
+  steep(i0, i1, j0, j1) {
+    const { N, H, sea, st, wt } = this, W = N + 1; i0 = Math.max(0, i0); j0 = Math.max(0, j0); i1 = Math.min(N, i1); j1 = Math.min(N, j1);
+    for (let j = j0; j < j1; j++) for (let i = i0; i < i1; i++) { const a = j * W + i, p = H[a], q = H[a + 1], r = H[a + W], s = H[a + W + 1], m = Math.max(p, q, r, s); st[j * N + i] = m < sea - 1 ? 0 : step01(0.85, 1.7, m - Math.min(p, q, r, s)); }
+    for (let j = Math.max(1, j0); j < j1; j++) for (let i = Math.max(1, i0); i < i1; i++) wt[j * W + i] = Math.min(st[j * N + i], st[j * N + i - 1], st[(j - 1) * N + i], st[(j - 1) * N + i - 1]);
+  }
+  hv(i, j) { const N = this.N; return this.H[(j < 0 ? 0 : j > N ? N : j) * (N + 1) + (i < 0 ? 0 : i > N ? N : i)]; }
+  isRock(i, j) { const { N, wt } = this, W = N + 1, c = j * W + i; return i > 0 && j > 0 && i < N - 1 && j < N - 1 && wt[c] + wt[c + 1] + wt[c + W] + wt[c + W + 1] > 0.01; }
+  /** One square of cliff, broken into ledges and lumps. Drawing only: the walkable ground stays the same. */
+  rockCell(i, j, o, at) {
+    const { N, S, H, K, wt } = this, W = N + 1, D = this.D, D3 = D + 3, B = this.B, Wg = this.Wg, hv = (a, b) => this.hv(a, b), L = (q) => this.T[(q * 131 + 77) & 4095], rd = (q) => Math.max(this.road[q], this.cut[q]);
+    for (let b = 0; b < D3; b++) for (let a = 0; a < D3; a++) {
+      const gx = i + (a - 1) / D, gz = j + (b - 1) / D, k = b * D3 + a, i2 = clamp(Math.floor(gx), 0, N - 1), j2 = clamp(Math.floor(gz), 0, N - 1), u = gx - i2, v = gz - j2, c = j2 * W + i2, h0 = H[c], h1 = H[c + 1], h2 = H[c + W], h3 = H[c + W + 1], y = u + v <= 1 ? h0 + (h1 - h0) * u + (h2 - h0) * v : h3 + (h2 - h3) * (1 - u) + (h1 - h3) * (1 - v), w = lerp(lerp(wt[c], wt[c + 1], u), lerp(wt[c + W], wt[c + W + 1], u), v), x = gx - S, z = gz - S; let q = 0, nx = 0, nz = 0;
+      if (w > 0.001) { nx = hv(i2 - 1, j2) + hv(i2, j2) - hv(i2 + 1, j2) - hv(i2 + 2, j2) + hv(i2 - 1, j2 + 1) + hv(i2, j2 + 1) - hv(i2 + 1, j2 + 1) - hv(i2 + 2, j2 + 1); nz = hv(i2, j2 - 1) + hv(i2, j2) - hv(i2, j2 + 1) - hv(i2, j2 + 2) + hv(i2 + 1, j2 - 1) + hv(i2 + 1, j2) - hv(i2 + 1, j2 + 1) - hv(i2 + 1, j2 + 2); const l = Math.hypot(nx, nz) || 1; nx /= l; nz /= l; const sy = y + (this.noise(x * 0.12 + 3, z * 0.12) - 0.5) * 3, f = sy / 2.1, n = Math.floor(f), t = f - n, led = (t < 0.78 ? t / 0.78 : (1 - t) / 0.22) - 0.45; q = w * (led * (0.22 + 0.42 * L(n)) + (this.noise((x + z) * 0.55 + 7, y * 0.5 + (x - z) * 0.2) - 0.5) * 0.62 + (this.noise(x * 1.7 + y, z * 1.7 - y) - 0.5) * 0.2); }
+      B[k * 3] = x + nx * q; B[k * 3 + 1] = y; B[k * 3 + 2] = z + nz * q; Wg[k] = w;
     }
-    if (!idx.length) continue; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setAttribute('road', new THREE.Float32BufferAttribute(rd, 1)); g.setIndex(idx); out.push(g); }
-    return out;
+    const c = j * W + i, cn = (p, q, r) => { const X = hv(p - 1, q) - hv(p + 1, q), Z = hv(p, q - 1) - hv(p, q + 1), e = Math.hypot(X, 2, Z); r[0] = X / e; r[1] = 2 / e; r[2] = Z / e; return r; }; let flat = null, n = at;
+    for (let b = 1; b <= D + 1; b++) for (let a = 1; a <= D + 1; a++, n++) {
+      const k = b * D3 + a, l = (k - 1) * 3, r = (k + 1) * 3, u = (k - D3) * 3, d = (k + D3) * 3, ax = B[r] - B[l], ay = B[r + 1] - B[l + 1], az = B[r + 2] - B[l + 2], bx = B[d] - B[u], by = B[d + 1] - B[u + 1], bz = B[d + 2] - B[u + 2], u1 = (a - 1) / D, v1 = (b - 1) / D, s = step01(0, 0.4, Wg[k]); let nx = by * az - bz * ay, ny = bz * ax - bx * az, nz = bx * ay - by * ax, m = Math.hypot(nx, ny, nz) || 1; nx /= m; ny /= m; nz /= m;
+      if (s < 1) { flat ||= [cn(i, j, []), cn(i + 1, j, []), cn(i, j + 1, []), cn(i + 1, j + 1, [])]; const [A, C, E, F] = flat, f = (q) => lerp(lerp(A[q], C[q], u1), lerp(E[q], F[q], u1), v1); nx = lerp(f(0), nx, s); ny = lerp(f(1), ny, s); nz = lerp(f(2), nz, s); m = Math.hypot(nx, ny, nz) || 1; nx /= m; ny /= m; nz /= m; }
+      o.p[n * 3] = B[k * 3]; o.p[n * 3 + 1] = B[k * 3 + 1]; o.p[n * 3 + 2] = B[k * 3 + 2]; o.n[n * 3] = nx; o.n[n * 3 + 1] = ny; o.n[n * 3 + 2] = nz;
+      for (let q = 0; q < 3; q++) o.c[n * 3 + q] = lerp(lerp(K[c * 3 + q], K[(c + 1) * 3 + q], u1), lerp(K[(c + W) * 3 + q], K[(c + W + 1) * 3 + q], u1), v1); o.r[n] = lerp(lerp(rd(c), rd(c + 1), u1), lerp(rd(c + W), rd(c + W + 1), u1), v1);
+    }
+  }
+  /** Rebuilds one block of cliffs. Squares outside `box` are copied from the old picture. */
+  rockBlock(bi, bj, box) {
+    const { N, D } = this, V1 = (D + 1) * (D + 1), key = bj * 64 + bi, old = this.rocks.get(key), cells = [], o0 = old && new Map(old.cells.map((c, k) => [c, k]));
+    for (let j = bj * RB; j < Math.min(N, (bj + 1) * RB); j++) for (let i = bi * RB; i < Math.min(N, (bi + 1) * RB); i++) if (this.isRock(i, j)) cells.push(j * N + i);
+    const n = cells.length * V1, o = { p: new Float32Array(n * 3), n: new Float32Array(n * 3), c: new Float32Array(n * 3), r: new Float32Array(n) };
+    cells.forEach((c, k) => { const i = c % N, j = (c / N) | 0, q = o0?.get(c); if (q !== undefined && box && (i < box[0] || i > box[1] || j < box[2] || j > box[3])) { const a = q * V1, b = a + V1; o.p.set(old.o.p.subarray(a * 3, b * 3), k * V1 * 3); o.n.set(old.o.n.subarray(a * 3, b * 3), k * V1 * 3); o.c.set(old.o.c.subarray(a * 3, b * 3), k * V1 * 3); o.r.set(old.o.r.subarray(a, b), k * V1); } else this.rockCell(i, j, o, k * V1); });
+    if (!old && !n) return; const e = old || { m: null }; e.cells = cells; e.o = o; this.rocks.set(key, e); const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(o.p, 3)); g.setAttribute('normal', new THREE.BufferAttribute(o.n, 3)); g.setAttribute('color', new THREE.BufferAttribute(o.c, 3)); g.setAttribute('road', new THREE.BufferAttribute(o.r, 1));
+    const ix = new Uint16Array(cells.length * D * D * 6); let w = 0; for (let k = 0; k < cells.length; k++) for (let b = 0; b < D; b++) for (let a = 0; a < D; a++) { const q = k * V1 + b * (D + 1) + a; ix[w++] = q; ix[w++] = q + D + 1; ix[w++] = q + 1; ix[w++] = q + 1; ix[w++] = q + D + 1; ix[w++] = q + D + 2; } g.setIndex(new THREE.BufferAttribute(ix, 1));
+    if (e.m) { e.m.geometry.dispose(); e.m.geometry = g; } else { e.m = new THREE.Mesh(g, this.mat); e.m.castShadow = e.m.receiveShadow = true; e.m.matrixAutoUpdate = false; this.group.add(e.m); } e.m.visible = n > 0;
+  }
+  /** Redraws the gentle ground of one block, leaving holes where cliffs are drawn. */
+  flatBlock(bi, bj) {
+    const { N, S, H, K, sea, D } = this, W = N + 1, ci = bi * FB, cj = bj * FB, w = Math.min(FB, N - ci) + 1, d = Math.min(FB, N - cj) + 1, key = bj * 64 + bi; let e = this.flats.get(key);
+    if (!e) { const n = w * d, g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(n * 3), 3)); g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(n * 3), 3)); g.setAttribute('road', new THREE.BufferAttribute(new Float32Array(n), 1)); g.setIndex(new THREE.BufferAttribute(new Uint16Array((w - 1) * (d - 1) * 6), 1)); e = { g, m: null }; this.flats.set(key, e); }
+    const A = e.g.attributes, P = A.position.array, Q = A.normal.array, C = A.color.array, R = A.road.array, X = e.g.index.array; let n = 0;
+    for (let j = 0; j < d; j++) for (let i = 0; i < w; i++) {
+      const k = j * w + i, gi = ci + i, gj = cj + j, q = gj * W + gi, nx = this.hv(gi - 1, gj) - this.hv(gi + 1, gj), nz = this.hv(gi, gj - 1) - this.hv(gi, gj + 1), l = Math.hypot(nx, 2, nz); P[k * 3] = gi - S; P[k * 3 + 1] = H[q]; P[k * 3 + 2] = gj - S; Q[k * 3] = nx / l; Q[k * 3 + 1] = 2 / l; Q[k * 3 + 2] = nz / l; C[k * 3] = K[q * 3]; C[k * 3 + 1] = K[q * 3 + 1]; C[k * 3 + 2] = K[q * 3 + 2]; R[k] = Math.max(this.road[q], this.cut[q]);
+      if (i < w - 1 && j < d - 1 && !(D && this.isRock(gi, gj)) && Math.max(H[q], H[q + 1], H[q + W], H[q + W + 1]) > sea - 4.4) { X[n++] = k; X[n++] = k + w; X[n++] = k + 1; X[n++] = k + 1; X[n++] = k + w; X[n++] = k + w + 1; }
+    }
+    e.g.setDrawRange(0, n); for (const q of ['position', 'normal', 'color', 'road']) A[q].needsUpdate = true; e.g.index.needsUpdate = true; e.g.boundingSphere = null; if (!e.m) { e.m = new THREE.Mesh(e.g, this.mat); e.m.castShadow = e.m.receiveShadow = true; e.m.matrixAutoUpdate = false; this.group.add(e.m); } e.m.visible = n > 0;
   }
   mesh(mat, detail = 0) {
-    const { N, S, H, K, road, sea } = this, rock = detail ? this.crag(detail) : null, W = N + 1, g = new THREE.Group(), CH = 46, at = (i, j) => H[clamp(j, 0, N) * W + clamp(i, 0, N)];
-    for (let cj = 0; cj < N; cj += CH) for (let ci = 0; ci < N; ci += CH) {
-      const w = Math.min(CH, N - ci) + 1, d = Math.min(CH, N - cj) + 1, pos = new Float32Array(w * d * 3), nor = new Float32Array(w * d * 3), col = new Float32Array(w * d * 3), rd = new Float32Array(w * d), idx = [];
-      for (let j = 0; j < d; j++) for (let i = 0; i < w; i++) {
-        const k = j * w + i, gi = ci + i, gj = cj + j, q = gj * W + gi; pos.set([gi - S, H[q], gj - S], k * 3); const nx = at(gi - 1, gj) - at(gi + 1, gj), nz = at(gi, gj - 1) - at(gi, gj + 1), l = Math.hypot(nx, 2, nz); nor.set([nx / l, 2 / l, nz / l], k * 3); col.set([K[q * 3], K[q * 3 + 1], K[q * 3 + 2]], k * 3); rd[k] = road[q];
-        if (i < w - 1 && j < d - 1 && !(rock && this.fine[gj * N + gi]) && Math.max(H[q], H[q + 1], H[q + W], H[q + W + 1]) > sea - 4.4) idx.push(k, k + w, k + 1, k + 1, k + w, k + w + 1);
-      }
-      if (!idx.length) continue; const b = new THREE.BufferGeometry(); b.setAttribute('position', new THREE.BufferAttribute(pos, 3)); b.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); b.setAttribute('color', new THREE.BufferAttribute(col, 3)); b.setAttribute('road', new THREE.BufferAttribute(rd, 1)); b.setIndex(idx); const m = new THREE.Mesh(b, mat); m.castShadow = m.receiveShadow = true; m.matrixAutoUpdate = false; g.add(m);
-    }
-    for (const r of rock || []) { const m = new THREE.Mesh(r, mat); m.castShadow = m.receiveShadow = true; m.matrixAutoUpdate = false; g.add(m); }
-    return g;
+    const { N } = this, D = this.D = detail, W = N + 1; this.mat = mat; this.group = new THREE.Group(); this.rocks = new Map(); this.flats = new Map(); this.st = new Float32Array(N * N); this.wt = new Float32Array(W * W); this.B = new Float32Array((D + 3) ** 2 * 3); this.Wg = new Float32Array((D + 3) ** 2);
+    if (D) { this.steep(0, N, 0, N); for (let j = 0; j * RB < N; j++) for (let i = 0; i * RB < N; i++) this.rockBlock(i, j); } for (let j = 0; j * FB < N; j++) for (let i = 0; i * FB < N; i++) this.flatBlock(i, j); return this.group;
+  }
+  /** Redraws everything touched by a change to the heights in this square area. */
+  redraw(i0, i1, j0, j1) {
+    const { D } = this, box = [i0 - 4, i1 + 4, j0 - 4, j1 + 4], n = this.N; if (D) { this.steep(i0 - 2, i1 + 3, j0 - 2, j1 + 3); for (let j = Math.max(0, Math.floor(box[2] / RB)); j <= Math.floor(Math.min(n - 1, box[3]) / RB); j++) for (let i = Math.max(0, Math.floor(box[0] / RB)); i <= Math.floor(Math.min(n - 1, box[1]) / RB); i++) this.rockBlock(i, j, box); }
+    for (let j = Math.max(0, Math.floor((box[2] + 2) / FB)); j <= Math.floor(Math.min(n - 1, box[3] - 2) / FB); j++) for (let i = Math.max(0, Math.floor((box[0] + 2) / FB)); i <= Math.floor(Math.min(n - 1, box[1] - 2) / FB); i++) this.flatBlock(i, j);
   }
   /** Heights as a texture, so the sea can draw foam along the shore. */
   texture() { const W = this.N + 1, D = new Float32Array(this.H); const t = new THREE.DataTexture(D, W, W, THREE.RedFormat, THREE.FloatType); t.minFilter = t.magFilter = THREE.NearestFilter; t.needsUpdate = true; return t; }
