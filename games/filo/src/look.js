@@ -137,22 +137,31 @@ export function makeSky() {
   const s = new THREE.Mesh(new THREE.SphereGeometry(400, 32, 20), m); s.frustumCulled = false; s.renderOrder = -10;
   return s;
 }
-/** The mist or liquid far below the islands. */
+/** The sea around each island. Reads the ground heights to draw foam and shallows. */
 export function makeSea() {
   const m = new THREE.ShaderMaterial({
-    fog: false, uniforms: { a: { value: new THREE.Color() }, b: { value: new THREE.Color() }, far: { value: new THREE.Color() }, liquid: { value: 0 }, uTime: U.time },
+    fog: false, transparent: true, uniforms: { a: { value: new THREE.Color() }, b: { value: new THREE.Color() }, far: { value: new THREE.Color() }, sun: { value: new THREE.Color('#fff') }, sd: { value: new THREE.Vector3(0.4, 0.4, -0.7).normalize() }, liquid: { value: 0 }, uTime: U.time, hm: { value: null }, S: { value: 90 }, lev: { value: 0 } },
     vertexShader: 'varying vec3 w;void main(){vec4 q=modelMatrix*vec4(position,1.);w=q.xyz;gl_Position=projectionMatrix*viewMatrix*q;}',
-    fragmentShader: `varying vec3 w;uniform vec3 a,b,far;uniform float uTime,liquid;
+    fragmentShader: `varying vec3 w;uniform vec3 a,b,far,sun,sd;uniform float uTime,liquid,S,lev;uniform sampler2D hm;
       float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
       float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
-      void main(){vec2 p=w.xz*.045;float t=uTime*.12;
-        float k=n(p+t)*.55+n(p*2.3-t*1.3)*.3+n(p*5.+t)*.15;
-        float line=smoothstep(.035,.0,abs(k-.5))+smoothstep(.02,.0,abs(k-.62));
-        vec3 c=mix(a,b,smoothstep(.25,.8,k));c=mix(c,c+b*.55,line*liquid);
-        float d=length(w.xz-cameraPosition.xz);c=mix(c,far,smoothstep(50.,190.,d));gl_FragColor=vec4(c,1.);
+      float gh(vec2 p){vec2 q=clamp(p+S,vec2(0.),vec2(S*2.-1.001)),i=floor(q),f=q-i;float W=S*2.+1.;
+        #define T(o) texture2D(hm,(i+o+.5)/W).r
+        return mix(mix(T(vec2(0,0)),T(vec2(1,0)),f.x),mix(T(vec2(0,1)),T(vec2(1,1)),f.x),f.y);}
+      void main(){float t=uTime;vec2 p=w.xz;float edge=max(abs(p.x),abs(p.y));
+        float dep=edge<S-1.?lev-gh(p):6.;dep=mix(dep,6.,smoothstep(S-16.,S-2.,edge));
+        float k=n(p*.09+t*.1)*.55+n(p*.22-t*.13)*.3+n(p*.6+t*.2)*.15;
+        vec3 deep=mix(a,b,smoothstep(.3,.8,k)*.55);vec3 c=mix(b,deep,smoothstep(.3,4.,dep));
+        float ca=n(p*.55+vec2(t*.35,0.))-n(p*.55+vec2(3.7,-t*.3));c+=b*smoothstep(.07,.0,abs(ca))*(.12+.3*liquid)*smoothstep(5.,.6,dep);
+        float wv=sin(dep*5.5-t*1.7+n(p*.5)*3.)*.5+.5,foam=smoothstep(.5,.0,dep+(k-.5)*.35)+smoothstep(1.7,.4,dep)*smoothstep(.8,.96,wv)*.75;
+        c=mix(c,vec3(1.),clamp(foam,0.,1.)*.88);
+        vec3 V=normalize(cameraPosition-w);vec2 g=vec2(n(p*.8+t*.5)-n(p*.8+vec2(.7,0.)+t*.5),n(p*.8-t*.4)-n(p*.8+vec2(0.,.7)-t*.4));vec3 N=normalize(vec3(g.x*1.3,1.,g.y*1.3));
+        float sp=pow(max(dot(reflect(-V,N),normalize(sd)),0.),70.);c+=sun*sp*.9;float fr=pow(1.-max(V.y,0.),4.);c=mix(c,far,fr*.35);
+        float d=length(p-cameraPosition.xz);c=mix(c,far,smoothstep(70.,240.,d));
+        gl_FragColor=vec4(c,clamp(smoothstep(-.05,.9,dep)*.5+.42+foam*.4,0.,1.));
         #include <colorspace_fragment>
       }`,
   });
-  const s = new THREE.Mesh(new THREE.PlaneGeometry(900, 900), m); s.rotation.x = -Math.PI / 2; s.renderOrder = -9;
+  const s = new THREE.Mesh(new THREE.PlaneGeometry(900, 900), m); s.rotation.x = -Math.PI / 2; s.renderOrder = 1; s.frustumCulled = false;
   return s;
 }

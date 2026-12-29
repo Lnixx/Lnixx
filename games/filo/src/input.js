@@ -61,7 +61,7 @@ export class Input {
   take(a) { const h = this.hit[a]; this.hit[a] = false; return !!h; }
   endFrame() { this.hit = {}; this.lookX = this.lookY = 0; this.zoom = 0; }
   key(a) { // label to show in hints
-    const K = { jump: 'Space', act: 'J', tool: 'E', cycle: 'Q', dash: 'Shift', slam: 'C', journal: 'Tab', pause: 'Esc' }, P = { jump: 'A', act: 'X', tool: 'Y', cycle: 'LB', dash: 'B', slam: 'LT', journal: 'View', pause: 'Menu' }, N = { jump: 'Jump', act: 'Plug', tool: 'Tool', cycle: 'Swap', dash: 'Dash', slam: 'Slam', journal: 'Journal', pause: 'Pause' };
+    const K = { jump: 'Space', act: 'J', tool: 'E', cycle: 'Q', dash: 'Shift', slam: 'C', journal: 'Tab', pause: 'Esc' }, P = { jump: 'A', act: 'X', tool: 'Y', cycle: 'LB', dash: 'B', slam: 'LT', journal: 'View', pause: 'Menu' }, N = { jump: 'Jump', act: 'Hit', tool: 'Tool', cycle: 'Swap', dash: 'Roll', slam: 'Slam', journal: 'Journal', pause: 'Pause' };
     return this.isTouch ? N[a] : this.device === 'pad' ? P[a] : K[a];
   }
 }

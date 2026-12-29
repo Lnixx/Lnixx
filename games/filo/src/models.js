@@ -31,34 +31,6 @@ export function eyes(parent, x, y, z, s = 1, o = {}) {
   e.mood(o.mood || 'ok'); return e;
 }
 
-// ------------------------------------------------------------------ hero
-export function makeFilo() {
-  const root = grp(null), pivot = grp(root, 0, 0.8, 0), rig = grp(pivot, 0, -0.8, 0);
-  const cream = mat('#fff1d6', 0.4), orange = mat('#ff7a2b', 0.45), teal = mat('#12a99b', 0.4, 0, { side: THREE.DoubleSide }), brass = steel('#e8b04a');
-  const legs = [-1, 1].map((s) => {
-    const hip = grp(rig, s * 0.16, 0.52, 0);
-    mk(hip, cy(0.05, 0.05, 0.34, 8), steel(), 0, -0.17, 0);
-    const boot = grp(hip, 0, -0.38, 0); mk(boot, rb(0.25, 0.2, 0.42, 0.09), orange, 0, -0.03, 0.05); mk(boot, rb(0.27, 0.07, 0.45, 0.03), mat('#2b2f3a'), 0, -0.11, 0.05);
-    return { hip, boot };
-  });
-  const torso = grp(rig, 0, 0.5, 0);
-  mk(torso, cy(0.25, 0.32, 0.42, 24), cream, 0, 0.2, 0); mk(torso, cy(0.335, 0.335, 0.08, 24), brass, 0, 0.02, 0); mk(torso, sp(0.3, 20, 10), mat('#2b2f3a'), 0, 0.02, 0).scale.y = 0.45;
-  mk(torso, rb(0.13, 0.17, 0.06, 0.03), mat('#2b2f3a'), 0, 0.23, 0.275); const sw = mk(torso, rb(0.08, 0.08, 0.06, 0.03), glow('#ff5038'), 0, 0.26, 0.305);
-  const head = grp(torso, 0, 0.42, 0);
-  for (let i = 0; i < 3; i++) mk(head, tor(0.17, 0.035), brass, 0, 0.03 + i * 0.055, 0, Math.PI / 2);
-  mk(head, cy(0.16, 0.16, 0.18, 16), brass, 0, 0.08, 0);
-  const bulbM = new THREE.MeshStandardMaterial({ color: '#ffd25e', emissive: '#ff8a10', emissiveIntensity: 0.85, roughness: 0.12, metalness: 0, transparent: true, opacity: 0.9, envMapIntensity: 1.3 });
-  const bulb = mk(head, sp(0.36, 28, 20), bulbM, 0, 0.44, 0); bulb.scale.set(1, 1.04, 0.98);
-  const face = grp(head, 0, 0.42, 0.31), dark = mat('#2a1c10', 0.25);
-  const eye = [-1, 1].map((s) => { const e = mk(face, sp(0.075, 14, 10), dark, s * 0.13, 0.02, 0.005); e.scale.set(0.8, 1.35, 0.5); e.rotation.y = s * 0.35; mk(e, sp(0.024, 8, 6), glow('#ffffff'), 0.02, 0.022, 0.06, 0, 0, 0, false); return e; });
-  const shade = grp(head, 0, 0.72, -0.04); shade.rotation.x = -0.2;
-  mk(shade, cy(0.2, 0.47, 0.3, 28, true), teal, 0, 0, 0); mk(shade, cy(0.2, 0.2, 0.03, 20), teal, 0, 0.15, 0); mk(shade, sp(0.06, 10, 8), brass, 0, 0.2, 0);
-  mk(shade, tor(0.47, 0.022), mat('#ffd27a'), 0, -0.15, 0, Math.PI / 2);
-  const arms = [-1, 1].map((s) => { const a = grp(torso, s * 0.27, 0.33, 0); mk(a, cy(0.038, 0.038, 0.34, 8), mat('#2b2f3a'), 0, -0.17, 0); mk(a, sp(0.1, 14, 10), orange, 0, -0.38, 0); return a; });
-  const light = new THREE.PointLight('#ffc46b', 9, 11, 1.7); light.position.set(0, 1.5, 0.2); root.add(light);
-  return { root, pivot, rig, legs, torso, head, bulbM, eye, shade, arms, light, sw };
-}
-
 // ---------------------------------------------------------------- friends
 const NPC = {
   dial(r) { // Dial, the old rotary telephone
@@ -132,6 +104,17 @@ const ENEMY = {
   },
   leako(r) { // leaking battery
     const b = grp(r, 0, 0.12, 0); mk(b, cy(0.42, 0.42, 0.85, 22), mat('#23262d'), 0, 0.45, 0); mk(b, cy(0.43, 0.43, 0.3, 22), mat('#e0483b'), 0, 0.95, 0); mk(b, cy(0.15, 0.15, 0.14, 14), steel(), 0, 1.16, 0); for (const s of [-1, 1]) mk(r, rb(0.22, 0.14, 0.34, 0.05), mat('#e0483b'), s * 0.22, 0.07, 0.05); mk(b, sp(0.13, 10, 8), mat('#ff7f6b', 0.1), 0.3, 1.02, 0.25); return { eyes: eyes(b, 0, 0.55, 0.4, 0.75, { mood: 'bad' }), body: b, r: 0.6, h: 1.3 };
+  },
+  nutty(r) { // a loose hex nut: they always come in a crowd
+    const b = grp(r, 0, 0.44, 0), w = grp(b); mk(w, G('nut', () => { const s = new THREE.Shape(); for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; i ? s.lineTo(Math.cos(a) * 0.46, Math.sin(a) * 0.46) : s.moveTo(0.46, 0); } const h = new THREE.Path(); h.absarc(0, 0, 0.2, 0, TAU, true); s.holes.push(h); const g = new THREE.ExtrudeGeometry(s, { depth: 0.34, bevelEnabled: true, bevelSize: 0.04, bevelThickness: 0.04, bevelSegments: 2 }); g.translate(0, 0, -0.17); g.rotateY(Math.PI / 2); return g; }), steel('#d98a3a')); mk(b, cy(0.17, 0.17, 0.5, 16), mat('#23262d'), 0, 0, 0, 0, 0, Math.PI / 2);
+    const e = eyes(b, 0, 0.14, 0.44, 0.52, { mood: 'bad' }); return { eyes: e, body: b, roll: w, r: 0.48, h: 0.9 };
+  },
+  stomper(r) { // a stapler that jumps on things
+    const b = grp(r, 0, 0, 0), red = mat('#7b3fd0', 0.32); mk(b, rb(0.95, 0.2, 2.0, 0.09), mat('#23262d'), 0, 0.12, 0); mk(b, rb(0.7, 0.06, 0.4, 0.02), steel(), 0, 0.24, 0.7); const j = grp(b, 0, 0.3, -0.85); mk(j, rb(0.9, 0.5, 1.95, 0.2, 3), red, 0, 0.3, 0.92); mk(j, rb(0.6, 0.2, 1.8, 0.05), steel(), 0, 0.02, 0.9); mk(j, cy(0.17, 0.17, 1.02, 14), steel('#e8b04a'), 0, 0.12, 0, 0, 0, Math.PI / 2); const e = eyes(j, 0, 0.36, 1.92, 0.85, { mood: 'bad' }); return { eyes: e, body: b, jaw: j, r: 0.85, h: 1.15 };
+  },
+  brute(r) { // an overloaded washing machine
+    const b = grp(r, 0, 0.3, 0), w = mat('#dfe4ee', 0.35); mk(b, rb(2.5, 2.4, 2.1, 0.26, 3), w, 0, 1.25, 0); mk(b, rb(2.56, 0.55, 2.16, 0.16), mat('#c8402f', 0.35), 0, 2.3, 0); mk(b, tor(0.78, 0.13), steel(), 0, 1.05, 1.08); mk(b, cy(0.74, 0.74, 0.1, 30), mat('#171d30', 0.15), 0, 1.05, 1.04, Math.PI / 2); const d = grp(b, 0, 1.05, 1.12); for (let i = 0; i < 7; i++) mk(d, sp(0.13 + (i % 3) * 0.04, 10, 8), mat(['#ff7a59', '#ffd257', '#7fe3e0'][i % 3]), Math.cos(i) * 0.4, Math.sin(i) * 0.4, 0, 0, 0, 0, false).scale.z = 0.4;
+    const e = eyes(b, 0, 2.32, 1.14, 1.5, { mood: 'bad' }); for (const s of [-1, 1]) { mk(b, cy(0.26, 0.32, 0.4, 14), mat('#23262d'), s * 0.85, -0.12, 0.6); mk(b, cy(0.26, 0.32, 0.4, 14), mat('#23262d'), s * 0.85, -0.12, -0.6); mk(b, tor(0.42, 0.13, Math.PI * 1.1), mat('#5a6272', 0.6), s * 1.35, 1.25, 0.1, 0, Math.PI / 2, s * 0.3); mk(b, sp(0.32, 14, 10), mat('#c8402f'), s * 1.45, 0.85, 0.45); } mk(b, cy(0.2, 0.2, 0.18, 14), glow('#ff5038'), 0, 2.66, 0, 0, 0, 0, false); return { eyes: e, body: b, drum: d, r: 1.35, h: 2.9 };
   },
 };
 export function makeEnemy(kind) { const root = grp(null); return { root, ...ENEMY[kind](root) }; }

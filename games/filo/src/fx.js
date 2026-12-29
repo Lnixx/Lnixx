@@ -13,6 +13,7 @@ export class FX {
       fragmentShader: 'varying vec4 c;void main(){float d=length(gl_PointCoord-.5)*2.;if(d>1.)discard;float a=c.a*smoothstep(1.,.55,d);gl_FragColor=vec4(c.rgb*(1.+.35*smoothstep(.6,0.,d)),a);\n#include <colorspace_fragment>\n}' });
     this.pts = new THREE.Points(g, this.mat); this.pts.frustumCulled = false; this.pts.renderOrder = 5; scene.add(this.pts);
     this.rings = []; for (let i = 0; i < 10; i++) { const m = new THREE.Mesh(new THREE.RingGeometry(0.82, 1, 40), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false })); m.rotation.x = -Math.PI / 2; m.visible = false; m.userData = { t: 1, d: 1, r: 1 }; scene.add(m); this.rings.push(m); }
+    /* comic stars where a hit lands */ this.stars = []; const sh = new THREE.Shape(); for (let i = 0; i < 16; i++) { const a = i / 16 * TAU, q = i % 2 ? 0.42 : i % 4 ? 0.8 : 1; sh[i ? 'lineTo' : 'moveTo'](Math.sin(a) * q, Math.cos(a) * q); } const sg = new THREE.ShapeGeometry(sh); for (let i = 0; i < 8; i++) { const m = new THREE.Group(), a = new THREE.Mesh(sg, new THREE.MeshBasicMaterial({ color: '#ff9a2b', transparent: true, depthTest: false, toneMapped: false })), b = new THREE.Mesh(sg, new THREE.MeshBasicMaterial({ color: '#fff6d8', transparent: true, depthTest: false, toneMapped: false })); b.scale.setScalar(0.62); b.position.z = 0.02; a.renderOrder = 6; b.renderOrder = 7; m.add(a, b); m.visible = false; m.userData = { t: 1, s: 1, r: 0 }; scene.add(m); this.stars.push(m); } this.si = 0;
     this.ri = 0; this.tmp = new THREE.Color();
   }
   spawn(x, y, z, vx, vy, vz, life, size, color, o = {}) {
@@ -23,8 +24,11 @@ export class FX {
   dust(x, y, z, n = 5, c = '#ffffff', s = 1) { for (let i = 0; i < n; i++) { const a = rand(TAU); this.spawn(x + Math.cos(a) * 0.2, y + 0.1, z + Math.sin(a) * 0.2, Math.cos(a) * 2.2 * s, rand(0.3, 1.4), Math.sin(a) * 2.2 * s, rand(0.3, 0.55), 0.22 * s, c, { end: 0.5 * s, drag: 4, a: 0.42 }); } }
   steam(x, y, z, n = 1, c = '#ffffff', up = 3, r = 0.3) { for (let i = 0; i < n; i++) this.spawn(x + rand(-r, r), y, z + rand(-r, r), rand(-0.4, 0.4), up * rand(0.7, 1.2), rand(-0.4, 0.4), rand(0.7, 1.4), 0.35, c, { end: 1.3, drag: 0.6, a: 0.35 }); }
   ring(x, y, z, r, c = '#ffffff', d = 0.4) { const m = this.rings[this.ri = (this.ri + 1) % this.rings.length]; m.position.set(x, y + 0.08, z); m.material.color.set(c); m.userData = { t: 0, d, r }; m.visible = true; }
+  /** A quick cartoon star at a point of impact. */
+  flash(p, s = 1) { const m = this.stars[this.si = (this.si + 1) % this.stars.length]; m.position.copy(p); m.userData = { t: 0, s, r: rand(TAU) }; m.visible = true; }
   confetti(pos, n = 26) { this.burst(pos, n, ['#ffd257', '#7ff5ff', '#ff7a59', '#9dff8a', '#ffffff'], 7, { up: 4, life: 1.6, g: 12, drag: 1.5 }); }
-  update(dt) {
+  update(dt, cam) {
+    for (const m of this.stars) if (m.visible) { const u = m.userData; u.t += dt / 0.16; if (u.t >= 1) { m.visible = false; continue; } if (cam) m.quaternion.copy(cam.quaternion); m.rotateZ(u.r); m.scale.setScalar(u.s * (0.45 + 0.75 * Math.sqrt(u.t))); m.children[0].material.opacity = m.children[1].material.opacity = u.t < 0.55 ? 1 : (1 - u.t) / 0.45; }
     const P = this.geo.attributes.position.array, C = this.geo.attributes.col.array, S = this.geo.attributes.siz.array;
     for (let i = 0; i < N; i++) { const p = this.p[i]; if (p.l <= 0) { S[i] = 0; C[i * 4 + 3] = 0; continue; } p.l -= dt; const k = Math.exp(-p.d * dt); p.vx *= k; p.vz *= k; p.vy = p.vy * k - p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; const t = clamp(p.l / p.m, 0, 1); P[i * 3] = p.x; P[i * 3 + 1] = p.y; P[i * 3 + 2] = p.z; C[i * 4] = p.r; C[i * 4 + 1] = p.gg; C[i * 4 + 2] = p.b; C[i * 4 + 3] = p.a * Math.min(1, t * 2); S[i] = p.s2 + (p.s - p.s2) * t; }
     this.geo.attributes.position.needsUpdate = this.geo.attributes.col.needsUpdate = this.geo.attributes.siz.needsUpdate = true;

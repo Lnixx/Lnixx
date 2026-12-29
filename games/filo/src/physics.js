@@ -46,7 +46,7 @@ export class Collider {
 }
 
 export class Physics {
-  constructor() { this.cell = 8; this.grid = new Map(); this.dyn = []; this.stamp = 1; this.count = 0; }
+  constructor() { this.land = null; this.cell = 8; this.grid = new Map(); this.dyn = []; this.stamp = 1; this.count = 0; }
   add(c) {
     this.count++;
     if (c.dynamic) { this.dyn.push(c); return c; }
@@ -93,6 +93,7 @@ export class Physics {
         if (hit && hit.t >= 0) { by = y0 - hit.t; best = { y: by, n: hit.n.clone(), c }; }
       }
     }
+    if (this.land) { const y = this.land.h(x, z); if (y <= y0 && y >= by) best = { y, n: this.land.n(x, z), c: this.land.col }; }
     return best;
   }
   /** Lowest underside above (x,z) between y0 and y1, or null. */
@@ -153,11 +154,23 @@ export class Physics {
       }
       if (!any) break;
     }
-    return touch;
+    const l = this.land && this.landWall(p, r, y0); return touch?.grip ? touch : l || touch;
+  }
+  /** Ground too steep to walk on acts as a wall. */
+  landWall(p, r, y0) {
+    const L = this.land; let t = null;
+    for (let it = 0; it < 3; it++) {
+      let q = 0, gx = 0, gz = 0;
+      for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, dx = Math.sin(a), dz = Math.cos(a), over = L.h(p.x + dx * r, p.z + dz * r) - y0; if (over > 0) { q++; gx -= dx * over; gz -= dz * over; } }
+      if (!q) break; let l = Math.hypot(gx, gz); if (l < 1e-4) { const n = L.n(p.x, p.z); gx = n.x; gz = n.z; l = Math.hypot(gx, gz) || 1; } gx /= l; gz /= l;
+      let k = 0.05; while (k < 1.4 && L.h(p.x + gx * (k - r), p.z + gz * (k - r)) > y0) k += 0.05;
+      p.x += gx * k; p.z += gz * k; t = { x: gx, z: gz, c: L.col, grip: null };
+    }
+    return t;
   }
   /** Nearest hit distance along a ray, used by the camera. */
   ray(o, d, max) {
-    let t = max;
+    let t = this.land ? this.land.ray(o, d, max) : max;
     const mx = o.x + d.x * max / 2, mz = o.z + d.z * max / 2;
     for (const c of this.near(mx, mz, max / 2 + 1, this._r || (this._r = []))) {
       if (c.noCam) continue;
