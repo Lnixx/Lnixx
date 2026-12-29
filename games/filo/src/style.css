@@ -154,3 +154,5 @@ body.fin #toast{display:none}
 @media (max-width:640px){.tabs{gap:6px}.tabs button{padding:8px 11px;font-size:15px}}
 @media (max-width:640px) and (orientation:portrait){.touch #form{left:auto!important;right:calc(12px + var(--sr,0px))!important;top:calc(134px + var(--st))!important;bottom:auto!important}}
 @media (max-height:460px){.card{padding:14px 20px}.card h2{font-size:26px;margin-bottom:6px}#sky{width:min(100%,calc((100vh - 222px)*1.36));min-width:0}#sit{padding:12px}}
+.touch #form{pointer-events:auto;touch-action:none}
+@media (max-width:640px) and (orientation:portrait){.touch #hint{top:calc(200px + var(--st))!important}}
