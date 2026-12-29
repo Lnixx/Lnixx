@@ -142,6 +142,22 @@ body.fin #toast{display:none}
 #ride .en .h u{background:#7ff5ff}#ride .en .s u{background:#ff8a2b}
 .touch #ride .en{bottom:auto;top:calc(104px + var(--st))}
 @media (max-width:640px){#ride .way{top:calc(74px + var(--st));width:88vw}#ride .ore{top:calc(100px + var(--st));font-size:22px}.touch #ride .en{top:calc(140px + var(--st))}#ride .en div{grid-template-columns:54px 96px}}
+
+/* Journal */
+.card.jr{width:min(820px,100%)}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}.tabs button{font:900 17px Nunito,sans-serif;color:var(--ink);background:#f3dcae;border:0;border-radius:999px;padding:9px 18px;cursor:pointer;position:relative;min-height:44px}.tabs .on{background:var(--teal-d);color:#fff1d6}.tabs i{position:absolute;right:2px;top:0;width:13px;height:13px;border-radius:50%;background:#ff7a2b;border:2px solid var(--cream)}.tabs button:focus-visible,.sk button:focus-visible,.shd:focus-visible,#sky button:focus-visible{outline:4px solid #ff7a2b;outline-offset:2px}
+.jb{margin-bottom:18px}.pc{display:flex;align-items:baseline;gap:12px;margin:0 0 12px}.pc b{font:400 58px/1 "Lilita One",sans-serif}.pc span{font-size:19px;font-weight:900}
+.tl{display:grid;gap:9px;margin-bottom:10px}.tl div{display:grid;grid-template-columns:180px 1fr 62px;gap:12px;align-items:center}.tl span{font-weight:900}.tl b{text-align:right;color:var(--ink)}.tl u{height:14px;border-radius:9px;background:#e8d3a4;overflow:hidden;display:block}.tl i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#ff9d3c,#ffc53d)}
+.amb{display:inline-block;width:15px;height:19px;margin:0 7px -3px 0;border-radius:52% 48% 45% 55%/60% 58% 42% 40%;background:radial-gradient(circle at 35% 30%,#ffe9a8,#ffb01f 45%,#c96a06)}.wal{font-size:20px}.wal b{font:400 30px/1 "Lilita One",sans-serif}
+.sk{display:grid;grid-template-columns:repeat(auto-fill,minmax(228px,1fr));gap:12px}.sk>div{border:3px solid #e0caa0;border-radius:16px;padding:12px 14px;display:flex;flex-direction:column}.sk h4{margin:0 0 3px;font:400 19px/1.2 "Lilita One",sans-serif;color:var(--teal-d)}.sk p{margin:0 0 8px;font-size:16px;line-height:1.35}.sk .btn{margin:auto 0 0;align-self:flex-start}.pip i{display:inline-block;width:16px;height:16px;border-radius:50%;border:3px solid #c9a86a;margin-right:5px}.pip .on{background:#ffb01f;border-color:#c96a06}
+.alb{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}.alb figure{margin:0;background:#fffdf6;padding:10px 10px 12px;border-radius:6px;box-shadow:0 3px 0 #dcc79c}.alb img,.alb .no div{width:100%;aspect-ratio:8/5;display:block;border-radius:3px;background:#e9d8b2}.alb figcaption{font-size:16px;margin-top:8px;line-height:1.35}.photo{width:100%;border-radius:8px;border:10px solid #fffdf6;box-shadow:0 4px 0 #dcc79c;margin-bottom:10px}
+.shds{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:9px;margin:0 0 18px}.shd{display:grid;justify-items:center;gap:3px;font:900 16px Nunito,sans-serif;color:var(--ink);background:#f9e6bd;border:3px solid #e0caa0;border-radius:14px;padding:10px 6px;cursor:pointer}.shd i{width:46px;height:26px;border-radius:23px 23px 6px 6px;border:3px solid var(--ink)}.shd span{font-size:14px;color:#6a5645}.shd.on{border-color:var(--teal-d);background:#fff6df}.shd:disabled{opacity:.55;cursor:default}
+/* Favours */
+#flash{position:absolute;inset:0;background:#fff;animation:flash .5s ease-out forwards;pointer-events:none}@keyframes flash{to{opacity:0}}
+#race{position:absolute;left:50%;top:calc(20px + var(--st));transform:translateX(-50%);text-align:center;pointer-events:none;width:min(320px,52vw)}#race b{color:var(--cream);font:400 25px/1.1 "Lilita One",sans-serif;text-shadow:0 3px 0 var(--ink);white-space:pre}#race u{display:block;height:13px;margin-top:6px;border-radius:8px;border:3px solid var(--ink);background:var(--ink);overflow:hidden}#race i{display:block;height:100%;background:#ffc53d;border-radius:5px}#race.low i{background:#ff5a4d}
+#sbar{height:16px;border-radius:9px;background:#e8d3a4;overflow:hidden;margin:10px 0}#sbar u{display:block;height:100%;width:0;background:var(--orange)}#sit{font:400 clamp(30px,6vw,46px)/1.1 "Lilita One",sans-serif;text-align:center;padding:30px 12px;border-radius:18px;background:#f3dcae;margin-bottom:14px;transition:background .2s}#sit.acid{background:#e2463c;color:#fff}#sit.base{background:#5b45d6;color:#fff}.two{display:grid!important;grid-template-columns:1fr 1fr;gap:12px}.card .btn.acid{background:#c9302f!important;color:#fff!important}.card .btn.base{background:#4a36c0!important;color:#fff!important}.racing #obj,.racing .mk{display:none!important}#sf{min-height:52px;font-size:18px}
+#sky{position:relative;background:radial-gradient(circle at 50% 20%,#2b2f6b,#12132e);border-radius:18px;margin:8px 0 14px;aspect-ratio:300/220}#sky svg{position:absolute;inset:0;width:100%;height:100%}#sky line{stroke:#7d86c9;stroke-width:3;stroke-dasharray:3 6;stroke-linecap:round}#sky line.on{stroke:#ffd257;stroke-width:5;stroke-dasharray:none}#sky button{position:absolute;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;border:0;cursor:pointer;background:radial-gradient(circle,#fff 0 20%,#ffe9a8 24%,rgba(255,210,87,.28) 45%,transparent 66%)}#sky .cur{background:radial-gradient(circle,#fff 0 24%,#ff8a2b 30%,rgba(255,138,43,.45) 52%,transparent 70%)}
+.mk.am{filter:hue-rotate(-18deg) saturate(1.5)}.mk.am span{color:#ffd257}
+@media (max-width:640px){.tl div{grid-template-columns:130px 1fr 52px;gap:8px}.tabs button{padding:9px 13px;font-size:16px}#race{top:calc(70px + var(--st))}}
 </style>
 </head>
 <body>
@@ -36623,7 +36639,7 @@ body.fin #toast{display:none}
         opaque.unshift(renderItem);
       }
     }
-    function sort(customOpaqueSort, customTransparentSort) {
+    function sort2(customOpaqueSort, customTransparentSort) {
       if (opaque.length > 1) opaque.sort(customOpaqueSort || painterSortStable);
       if (transmissive.length > 1) transmissive.sort(customTransparentSort || reversePainterSortStable);
       if (transparent.length > 1) transparent.sort(customTransparentSort || reversePainterSortStable);
@@ -36647,7 +36663,7 @@ body.fin #toast{display:none}
       push,
       unshift,
       finish,
-      sort
+      sort: sort2
     };
   }
   function WebGLRenderLists() {
@@ -43036,6 +43052,10 @@ varying vec3 vOp,vOn;uniform vec4 uK,uJ;uniform vec3 uRim;uniform mat3 normalMat
           m([[[430, 980, 1700], 5, 0.16 * p, 0], [[380, 900], 5, 0.12 * p, 0.045]]);
           s.thud(170, 0.07, 0.22 * p);
         },
+        snap: () => {
+          m([[[2600, 4100, 6200], 9, 0.3 * p, 0], [[1900, 3300], 9, 0.24 * p, 0.07]]);
+          s.puff(0.12, 0.2, 5200, 2400, 0.2, 0, 1.5);
+        },
         jump: () => {
           s.syl(210, 400, 0.13, "u", "a", 0.22);
           s.puff(0.6, 0.12, 700, 1500, 0.2);
@@ -44699,6 +44719,23 @@ varying vec3 vOp,vOn;uniform vec4 uK,uJ;uniform vec3 uRim;uniform mat3 normalMat
       mk(h, rb(0.9, 0.12, 0.7, 0.05), mat("#f2fbff"), 0, 0, 0);
       return { eyes: e, bob: h, top: 2.8 };
     },
+    squint(r) {
+      for (let i = 0; i < 3; i++) {
+        const a = i / 3 * TAU + 0.5;
+        mk(r, cy(0.05, 0.07, 1.5, 8), mat("#6b4226", 0.6), Math.sin(a) * 0.4, 0.68, Math.cos(a) * 0.4, Math.cos(a) * 0.5, 0, -Math.sin(a) * 0.5);
+      }
+      mk(r, sp(0.2, 18, 12), steel("#e8b04a"), 0, 1.36, 0);
+      const b = grp(r, 0, 1.75, 0), t = grp(b);
+      t.rotation.x = -0.42;
+      mk(t, cy(0.42, 0.36, 1.5, 28), mat("#4b3f8f", 0.35), 0, 0, 0, Math.PI / 2);
+      mk(t, cy(0.5, 0.46, 0.34, 28), steel("#e8b04a"), 0, 0, 0.78, Math.PI / 2);
+      mk(t, tor(0.4, 0.05), steel("#e8b04a"), 0, 0, 0.05);
+      mk(t, cy(0.2, 0.28, 0.5, 22), steel("#e8b04a"), 0, 0, -0.95, Math.PI / 2);
+      mk(t, cy(0.4, 0.4, 0.05, 28), mat("#171a2b", 0.15), 0, 0, 0.94, Math.PI / 2);
+      for (let i = 0; i < 7; i++) mk(t, sp(0.03 + i % 3 * 0.012, 8, 6), glow("#fff6cf"), Math.sin(i * 2.1) * 0.42, Math.cos(i * 2.1) * 0.4, -0.5 + i * 0.15, 0, 0, 0, false);
+      const e = eyes(t, 0, 0, 0.99, 0.62, { visor: false });
+      return { eyes: e, bob: b, top: 2.6 };
+    },
     whirl(r) {
       mk(r, rb(1.5, 1.75, 1.3, 0.16, 3), mat("#f4f6fb", 0.35), 0, 0.95, 0);
       mk(r, rb(1.52, 0.4, 1.32, 0.1), mat("#5b7cfa"), 0, 1.66, 0);
@@ -45297,6 +45334,20 @@ varying vec3 vOp,vOn;uniform vec4 uK,uJ;uniform vec3 uRim;uniform mat3 normalMat
         arm(0, 0.3, 0, -0.35, 0.2);
         arm(1, 0.3, 0, 0.35, 0.2);
         kk = 5;
+      } else if (p.pose > 0) {
+        st = "pose";
+        const w = Math.sin(g.time * 9);
+        T3.hy = 0.02;
+        T3.sp[2] = 0.1;
+        T3.nk[2] = -0.2;
+        T3.nk[0] = -0.05;
+        L(0, 0, 0, 0.05, 0);
+        L(1, 0.05, 0, -0.25, 0.1);
+        arm(0, 0.1, 0.2, -0.75, 1.5);
+        arm(1, -2.7, 0, 0.55 + w * 0.28, 0.35);
+        mouth = 1;
+        wide = 1;
+        kk = 16;
       } else if (p.cart) {
         st = "cart";
         const q2 = p.cart, d = q2.duck, w = Math.sin(g.time * 17) * 0.02, f = clamp2(q2.v / 24, 0, 1);
@@ -46133,7 +46184,7 @@ varying vec3 vOp,vOn;uniform vec4 uK,uJ;uniform vec3 uRim;uniform mat3 normalMat
       const s = this.g.save;
       if (this.id || !this.list().length) return;
       const o = s.power || 0;
-      s.power = Math.min(1, o + n);
+      s.power = Math.min(1, o + n * (1 + (s.skill?.fill || 0) * 0.35));
       if (o < 1 && s.power >= 1) {
         this.g.sound.sfx("full");
         this.g.fx.ring(this.p.pos.x, this.p.pos.y, this.p.pos.z, 3, "#ffd257", 0.6);
@@ -46373,7 +46424,7 @@ varying vec3 vOp,vOn;uniform vec4 uK,uJ;uniform vec3 uRim;uniform mat3 normalMat
       this.vel.set(0, 0, 0);
       this.n.set(0, 1, 0);
       this.yaw = yaw;
-      Object.assign(this, { grounded: false, ground: null, coyote: 0, buffer: 0, airJumps: 1, airDash: true, flip: 0, flipK: 0, flipD: 0.46, atk: null, atkQ: 0, comboN: 0, comboT: 0, whole: 0, whirl: 0, whirlCd: 0, zip: null, dash: 0, dashCd: 0, rolling: false, rollT: 0, slam: 0, slamT: 9, slamNext: 0, charge: 0, inv: 0, hurtT: 0, swing: null, rail: null, railCd: 0, hang: null, hangCd: 0, cannon: null, shotT: null, gliding: false, wall: null, held: null, squash: 1, lock: 0, safeT: 0, napping: false, ripT: 0, blip: 0, landT: 0, landK: 0, throwT: 0, lift: 0, idle: 0, skid: 0, sliding: false, swim: false, long: false, chainN: 0, chainT: 0, accel: 0, foe: null, short: false, wasGl: false });
+      Object.assign(this, { pose: 0, grounded: false, ground: null, coyote: 0, buffer: 0, airJumps: 1, airDash: true, flip: 0, flipK: 0, flipD: 0.46, atk: null, atkQ: 0, comboN: 0, comboT: 0, whole: 0, whirl: 0, whirlCd: 0, zip: null, dash: 0, dashCd: 0, rolling: false, rollT: 0, slam: 0, slamT: 9, slamNext: 0, charge: 0, inv: 0, hurtT: 0, swing: null, rail: null, railCd: 0, hang: null, hangCd: 0, cannon: null, shotT: null, gliding: false, wall: null, held: null, squash: 1, lock: 0, safeT: 0, napping: false, ripT: 0, blip: 0, landT: 0, landK: 0, throwT: 0, lift: 0, idle: 0, skid: 0, sliding: false, swim: false, long: false, chainN: 0, chainT: 0, accel: 0, foe: null, short: false, wasGl: false });
       this.safe = p.clone();
       this.tail.forEach((n, i) => {
         n.p.set(p.x, p.y + 0.6 - i * 0.02, p.z - 0.3 - i * 0.1);
@@ -46486,6 +46537,12 @@ varying vec3 vOp,vOn;uniform vec4 uK,uJ;uniform vec3 uRim;uniform mat3 normalMat
       this.idle = this.moving || !this.grounded ? 0 : this.idle + dt;
       if (ctl && I2.take("jump")) this.buffer = 0.16;
       const held = ctl && (I2.down.jump || I2.bot?.glide);
+      if (this.pose > 0) {
+        this.pose -= dt;
+        this.vel.set(0, 0, 0);
+        this.animate(dt, 0);
+        return;
+      }
       if (w.ride) {
         w.ride.drive(this, dt);
         if (w === g.world) this.animate(dt, 0);
@@ -47622,7 +47679,9 @@ varying vec3 vOp,vOn;uniform vec4 uK,uJ;uniform vec3 uRim;uniform mat3 normalMat
     Grabbus: "#b87500",
     Boilover: "#b34d1c",
     Overwind: "#2453c9",
-    Surge: "#2c6f8f"
+    Surge: "#2c6f8f",
+    Trundle: "#a8362b",
+    Squint: "#5a4b9c"
   };
   var PROLOGUE = [
     ["town", "On the island of Socket, nobody was ever afraid of the dark."],
@@ -47755,7 +47814,9 @@ varying vec3 vOp,vOn;uniform vec4 uK,uJ;uniform vec3 uRim;uniform mat3 normalMat
     rock: { name: "Strong arms", text: "Thrown rocks hit harder and burst wider.", cost: [2, 4] },
     calm: { name: "Steady hands", text: "Time slows for longer after a perfect dodge.", cost: [3] },
     glide: { name: "Wide shade", text: "Glide further and fall more slowly.", cost: [3] },
-    cell: { name: "Spare cell", text: "One more battery cell.", cost: [4, 6] }
+    cell: { name: "Spare cell", text: "One more battery cell.", cost: [4, 6] },
+    fill: { name: "Quick filament", text: "Your filament fills up faster, so you change form more often.", cost: [2, 3] },
+    sense: { name: "Treasure sense", text: "A marker shows the nearest buried amber. Level two sees across the whole land.", cost: [2, 4] }
   };
   var CAVE = {
     xhub: ["Light leaves a mirror at <b>the same angle</b> it arrived. Periscopes, telescopes and the lamps of lighthouses all use this.", "You cannot always walk straight to the light. Sometimes you must turn a little, and then a little more."],
@@ -47764,6 +47825,80 @@ varying vec3 vOp,vOn;uniform vec4 uK,uJ;uniform vec3 uRim;uniform mat3 normalMat
     xgear: ["Belts, gears and levers trade speed for strength. No machine ever gives you both for free.", "When the ground moves backwards, standing still is losing. Keep taking small steps."],
     xtower: ["On the Moon you weigh about one sixth of what you weigh on Earth, but you are still exactly as much you.", "The world may pull on you lightly or heavily. What you are made of stays the same."]
   };
+  var QUESTS = {
+    hub: {
+      who: "Click",
+      name: "Five pictures",
+      todo: "Take a photo in the golden circle of every land, then show Click.",
+      wise: "Photography means drawing with light. Keep pictures of the good days. You will want them on the dark ones.",
+      first: [["Click", "Hold still. Click! I keep pictures, so that we do not forget."], ["Click", "This one is my favourite. It is Surge on the hill at bedtime, counting windows. Look at its face. It is not proud. It is happy."], ["Click", "The corner is torn off. That was the last window in the row. I wish I could remember whose it was."]],
+      ask: [["Click", "My legs are too short to travel, and my album has five empty pages. One for every land."], ["Click", "Would you take the pictures for me? Look for the golden circles with a camera sign."]],
+      end: [["Click", "Oh! Oh, look at them. The canyon. The lagoon. And you, in every single one."], ["Click", "I have taken ten thousand pictures and I was never in any of them. Thank you for showing me the island."]]
+    },
+    ferro: {
+      who: "Needle",
+      name: "The missing points",
+      todo: "Find N, E and W for Needle. Each one lies exactly where its name says.",
+      wise: "The whole Earth is one enormous magnet, and every compass on it agrees. If you know your direction, you are never completely lost.",
+      first: [["Needle", "I am a compass. I point north whether anybody likes it or not."], ["Needle", "Magnets have two poles. Different poles pull together. Same poles push apart."]],
+      ask: [["Needle", "The storm blew the letters off my face! I still have my S. But N, E and W are gone."], ["Needle", "They will have landed where they belong. N in the far north, E in the far east, W in the far west. Will you look?"]],
+      end: [["Needle", "North! East! West! I can tell everybody where they are again."], ["Needle", "I was so ashamed of my empty face that I stopped helping. What a waste. Nobody minded but me."]]
+    },
+    litmus: {
+      who: "Fizz",
+      name: "Acid or base?",
+      todo: "Get 8 of 10 right in the sorting game with Fizz.",
+      wise: "Mix an acid and a base with care and they calm each other down. Two difficult things can make one gentle thing.",
+      first: [["Fizz", "Bubbles! Want to know why soda and vinegar fizz? They make carbon dioxide, the same gas as in fizzy drinks!"], ["Fizz", "Try this at home with a grown-up: a spoon of baking soda, a splash of vinegar. Whoosh!"]],
+      ask: [["Fizz", "All the labels fell off my bottles! Acid here, base there, what a muddle. Help me sort them, quick quick quick!"]]
+    },
+    gear: {
+      who: "Stub",
+      name: "One long line",
+      todo: "Run through all of the rings before the ink runs dry. Talk to Stub to start.",
+      wise: "Even the longest line is drawn one small step at a time.",
+      first: [["Stub", "Every bridge begins as a line drawn by something small like me."], ["Stub", "Look for triangles, friend. Push a square and it leans over. A triangle cannot change shape unless a side breaks."]],
+      ask: [["Stub", "I want to draw one line around the whole of Blueprint Heights. But I am down to my last centimetre."], ["Stub", "Could your feet be my pencil? Run through the rings. Quickly, before the ink dries!"]],
+      again: [["Stub", "Another line? Splendid! Ready, steady\u2026"]]
+    },
+    tower: {
+      who: "Squint",
+      name: "Stars in one line",
+      todo: "Help Squint draw three star pictures without lifting the pen.",
+      wise: "Start in the right place and an impossible thing becomes easy. Leonhard Euler found that rule about 300 years ago, by thinking about seven bridges.",
+      top: 3.4,
+      first: [["Squint", "Hush! I am looking at the past. That little star is so far away that its light set out before anybody built this tower."], ["Squint", "I am a telescope. I am very good at far away, and very bad at right here."]],
+      ask: [["Squint", "I want to draw star pictures in one single line, never lifting my pen, never going over a line twice. I always get stuck!"], ["Squint", "Perhaps you can see what I cannot. Will you try?"]]
+    }
+  };
+  var SORT = [
+    ["Lemon juice", "a", "Citric acid makes it sour."],
+    ["Soapy water", "b", "That is why it feels slippery."],
+    ["Vinegar", "a", "Sour, so it is an acid: acetic acid."],
+    ["Baking soda in water", "b", "A gentle base. It fizzes with acids."],
+    ["Cola", "a", "Sugar hides how sour it really is."],
+    ["Toothpaste", "b", "It calms the acid that harms teeth."],
+    ["Tomato juice", "a", "A mild one."],
+    ["Sea water", "b", "Only just, but it is."],
+    ["Orange juice", "a", "Citric acid again."],
+    ["Limewater", "b", "Blow bubbles in it and it turns cloudy."],
+    ["Black coffee", "a", "A mild acid."],
+    ["Yoghurt", "a", "Lactic acid gives it that tang."],
+    ["Stomach tablet", "b", "It calms the acid in a sore stomach."],
+    ["Rain water", "a", "Air dissolves in it and makes it slightly sour."],
+    ["Wood ash in water", "b", "Long ago, soap was made with it."],
+    ["Apple juice", "a", "Malic acid, named after the apple."],
+    ["Oven cleaner", "b", "A very strong base. Never touch it."]
+  ];
+  var ALBUM = { hub: "Socket Town from the high hill. Every light down there belongs to somebody.", ferro: "Ferro Canyon. It took water and wind a very long time to make something this beautiful.", litmus: "Litmus Lagoon. The colours tell you what the water is feeling.", gear: "Blueprint Heights. Somebody imagined every single wheel before it turned.", tower: "The Star Tower. The highest places begin on the ground." };
+  var SHADES = [["teal", "Harbour green", "#0f8f84", 0.05, 0], ["cherry", "Cherry", "#c4262c", 0.05, 40], ["sun", "Morning sun", "#f2a81d", 0.05, 40], ["night", "Midnight", "#26357f", 0.1, 60], ["mint", "Mint ice", "#9fe6cb", 0, 60], ["violet", "Evening violet", "#7a4fc4", 0.05, 80], ["copper", "Old copper", "#c97a45", 0.95, 120], ["silver", "Moon silver", "#dfe6ee", 1, 160], ["gold", "Pure gold", "#ffc53d", 1, 1]];
+  var MATCH = {
+    ferro: { name: "Grabbus", offer: "Shall we have a friendly match? I promise to let go afterwards!", intro: [["Grabbus", "A match! Just for fun! I have been practising my swing. Ready, little one?"]], end: [["Grabbus", "Ha! You beat me fairly, and my arm does not hurt at all. Winning is nice. Playing is nicer."]] },
+    litmus: { name: "Boilover", offer: "Do you fancy a match? I am perfectly calm. This is my actual calm voice.", intro: [["Boilover", "I shall steam a little. It is only sport! Tell me if it gets too hot."]], end: [["Boilover", "Hoo! I lost, and look: I am not even simmering. Come and have some tea."]] },
+    gear: { name: "Overwind", offer: "Would you care for a match? I have not planned it to the second. Not quite.", intro: [["Overwind", "I shall run a little fast today. On purpose, for once!"]], end: [["Overwind", "Beaten! How delightful. I shall write it down as the best mistake of the week."]] },
+    tower: { name: "Surge", offer: "Would you like a match under the stars? I will be back in time to count the windows.", intro: [["Surge", "All four hundred and twelve are watching. Let us give them a good show!"]], end: [["Surge", "Well played, little lamp. When you were lost I thought the dark had won. It never stood a chance."]], mid1: [["Grabbus", "I am cheering for both of you! Catch!"]], mid2: [["Boilover", "Acid or base, Filo! Take a breath, then throw!"]], mid3: [["Overwind", "The lightning rods, Filo! Take your time. Well. Not too much time."]] }
+  };
+  var MAD = { ferro: ["Grabbus swings!", "Stay out of the red ring while the magnet goes round"], litmus: ["Boilover is bubbling over!", "Step into the gaps between the steam rings"], gear: ["Overwind is overwound!", "Its hands change direction. Listen for the bell"], tower: ["Surge is overloading!", "Lightning strikes in a circle. Slip through the gap"] };
 
   // src/look.js
   var U = { time: { value: 0 }, power: { value: 0.35 }, me: { value: new three_module_exports.Vector3(0, -99, 0) }, cloud: { value: 0.35 } };
@@ -49492,6 +49627,13 @@ varying vec3 vWp,vWn;varying float vR;uniform sampler2D tA,tE;uniform vec3 cA,cB
       const T3 = this.T, L = new Land(T3.seed, size, sea);
       T3.sea0 = sea;
       fn(L);
+      if (T3.floor) {
+        const [fx, fz, fr, fy] = T3.floor;
+        L.ops.push({ x: fx, z: fz, r: fr, f: (px2, pz2, h) => {
+          const d = Math.hypot(px2 - fx, pz2 - fz);
+          return d >= fr - 0.3 ? h : Math.min(h, lerp2(fy - 0.35, h, clamp2((d - fr + 1.4) / 1.1, 0, 1)));
+        } });
+      }
       L.build(T3.ground);
       this.land = this.phys.land = L;
       this.killY = sea - 30;
@@ -51441,12 +51583,28 @@ varying vec3 vWp,vWn;varying float vR;uniform sampler2D tA,tE;uniform vec3 cA,cB
       this.g = w.g;
       this.c = c;
       this.ar = r;
-      this.info = BOSS[w.id];
+      this.match = this.g.rematch === w.id;
+      this.info = this.match ? { ...BOSS[w.id], ...MATCH[w.id] } : BOSS[w.id];
       this.t = 0;
       this.state = "sleep";
       this.inv = 0;
       this.tm = 0;
-      this.rate = this.g.save.easy ? 0.78 : 1;
+      this.clock = 0;
+      this.rate = (this.g.save.easy ? 0.78 : 1) * (this.match ? 1.2 : 1);
+    }
+    /** Half way through, each of them finds one more trick. */
+    rage() {
+      if (this.mad) return;
+      this.mad = true;
+      this.fresh = true;
+      const g = this.g;
+      g.after(0.7, () => {
+        if (this.state !== "fight") return;
+        g.sound.sfx("roar");
+        g.shake(0.7);
+        g.fx.ring(this.c.x, this.c.y, this.c.z, 9, "#ff8a4a", 0.8);
+        g.ui.tip(...MAD[this.w.id]);
+      });
     }
     begin() {
       this.state = "intro";
@@ -51474,6 +51632,7 @@ varying vec3 vWp,vWn;varying float vR;uniform sampler2D tA,tE;uniform vec3 cA,cB
       g.sound.sfx("roar", 1.3);
       g.fx.burst(pos, 30, ["#ffd257", "#fff", "#ff7a59", "#7ff5ff"], 10);
       g.ui.boss(this);
+      if (this.hp > 0 && (this.hp <= this.max / 2 || this.match)) this.rage();
       if (this.hp <= 0) this.win();
       else if (g.cells < g.player.maxCells && (g.save.easy || g.cells <= 2)) {
         const a = Math.atan2(g.player.pos.x - this.c.x, g.player.pos.z - this.c.z) + 0.5, r = Math.min(8, this.ar - 3);
@@ -51508,6 +51667,10 @@ varying vec3 vWp,vWn;varying float vR;uniform sampler2D tA,tE;uniform vec3 cA,cB
       });
     }
     reward() {
+      if (this.match) {
+        this.g.matchWon(this.w.id, this.clock);
+        return;
+      }
       const g = this.g, w = this.w, id = w.id, p = this.c.clone();
       const a = Math.atan2(g.player.pos.x - p.x, g.player.pos.z - p.z);
       p.x += Math.sin(a) * 7;
@@ -51565,6 +51728,19 @@ varying vec3 vWp,vWn;varying float vR;uniform sampler2D tA,tE;uniform vec3 cA,cB
       this.ph = "track";
       this.tm = 2.5;
     }
+    /** The magnet goes round in a ring. The ring on the floor shows where not to stand. */
+    swingUp() {
+      const { c, g } = this;
+      this.inner = !this.inner;
+      this.sr = this.inner ? 7.5 : 12;
+      this.sa = Math.atan2(this.mp.x - c.x, this.mp.z - c.z);
+      this.sd = Math.random() < 0.5 ? -1 : 1;
+      this.ph = "wind";
+      this.tm = 1.5;
+      g.sound.sfx("warn");
+      if (this.band) this.w.root.remove(this.band);
+      this.band = mk(this.w.root, new three_module_exports.RingGeometry(this.sr - 2.2, this.sr + 2.2, 64), new three_module_exports.MeshBasicMaterial({ color: "#ff5a4d", transparent: true, opacity: 0.2, depthWrite: false }), c.x, c.y + 0.09, c.z, -Math.PI / 2, 0, 0, false);
+    }
     setPole(k) {
       this.pole = k;
       this.m.magMat.color.set(k === "red" ? "#e3342f" : "#2f6fe3");
@@ -51586,6 +51762,7 @@ varying vec3 vWp,vWn;varying float vR;uniform sampler2D tA,tE;uniform vec3 cA,cB
         c.pos.copy(this.mp);
         c.pos.y += 0.1;
       };
+      if (this.band) this.band.visible = false;
       this.ph = "jam";
       this.tm = 1.5;
       this.jam = crate;
@@ -51593,6 +51770,7 @@ varying vec3 vWp,vWn;varying float vR;uniform sampler2D tA,tE;uniform vec3 cA,cB
       return true;
     }
     clear() {
+      if (this.band) this.band.visible = false;
       this.balls.forEach((b) => {
         if (b === this.g.player.held) {
           this.g.player.held = null;
@@ -51605,6 +51783,7 @@ varying vec3 vWp,vWn;varying float vR;uniform sampler2D tA,tE;uniform vec3 cA,cB
     update(dt) {
       this.t += dt;
       this.inv -= dt;
+      if (this.state === "fight" && !this.g.frozen) this.clock += dt;
       const { m, g, c } = this, p = g.player.pos;
       m.eyes.update(dt);
       m.junk.rotation.z = Math.sin(this.t * 3) * 0.03;
@@ -51642,8 +51821,36 @@ varying vec3 vWp,vWn;varying float vR;uniform sampler2D tA,tE;uniform vec3 cA,cB
           }
         } else if (this.ph === "rest") {
           if (this.tm < 0) {
+            if (this.mad && (this.sw = (this.sw || 0) + 1) % 2 === 1) this.swingUp();
+            else {
+              this.ph = "track";
+              this.tm = hot3 ? 1.8 : 2.5;
+            }
+          }
+        } else if (this.ph === "wind") {
+          const q = this.sa;
+          this.mp.x = damp2(this.mp.x, c.x + Math.sin(q) * this.sr, 5, dt);
+          this.mp.z = damp2(this.mp.z, c.z + Math.cos(q) * this.sr, 5, dt);
+          this.mp.y = damp2(this.mp.y, c.y + 1.4, 4, dt);
+          this.band.material.opacity = 0.2 + Math.sin(this.t * 14) * 0.12;
+          if (this.tm < 0) {
+            this.ph = "swing";
+            this.sv = 0;
+            this.so = 0;
+            g.sound.sfx("charge", 0.6);
+          }
+        } else if (this.ph === "swing") {
+          this.sv = damp2(this.sv, 2.1 * this.rate, 2.5, dt);
+          this.sa += this.sd * this.sv * dt;
+          this.so += this.sv * dt;
+          this.mp.set(c.x + Math.sin(this.sa) * this.sr, c.y + 0.25, c.z + Math.cos(this.sa) * this.sr);
+          this.band.material.opacity = 0.32;
+          if (Math.random() < 0.7) g.fx.dust(this.mp.x, c.y, this.mp.z, 2, "#e0b8a0", 1.6);
+          if (Math.hypot(p.x - this.mp.x, p.z - this.mp.z) < 2.3 && p.y < c.y + 3) g.player.hurt(1, this.mp, 9);
+          if (this.so > TAU * 1.15) {
+            this.band.visible = false;
             this.ph = "track";
-            this.tm = hot3 ? 1.8 : 2.5;
+            this.tm = 2;
           }
         } else if (this.ph === "jam") {
           this.mp.x += Math.sin(this.t * 60) * 0.06;
@@ -51739,6 +51946,16 @@ varying vec3 vWp,vWn;varying float vR;uniform sampler2D tA,tE;uniform vec3 cA,cB
       if (this.hp > 0) g.after(0.7, () => this.set(this.kind === "acid" ? "base" : "acid"));
       this.stag = 1.1;
     }
+    openLid() {
+      const { g, c } = this;
+      this.ph = "open";
+      this.tm = 4.6;
+      this.got = 0;
+      this.jet.visible = false;
+      g.sound.sfx("go");
+      g.fx.steam(c.x, c.y + 5, c.z, 40, "#ffffff", 7, 1.6);
+      g.ui.toast(this.kind === "acid" ? "It is open! Throw a base into the acid" : "It is open! Throw an acid into the base");
+    }
     lob() {
       const g = this.g, w = this.w, p = g.player;
       let [x, z] = this.randSpot(5, this.ar - 2);
@@ -51758,6 +51975,7 @@ varying vec3 vWp,vWn;varying float vR;uniform sampler2D tA,tE;uniform vec3 cA,cB
     update(dt) {
       this.t += dt;
       this.inv -= dt;
+      if (this.state === "fight" && !this.g.frozen) this.clock += dt;
       const { m, g, c } = this, p = g.player;
       m.eyes.update(dt);
       const heat = this.state === "fight" ? 1 : 0;
@@ -51822,14 +52040,32 @@ varying vec3 vWp,vWn;varying float vR;uniform sampler2D tA,tE;uniform vec3 cA,cB
           g.fx.steam(c.x + Math.sin(this.ja) * r, c.y + 0.9, c.z + Math.cos(this.ja) * r, 2, "#ffffff", 1.5, 0.4);
         }
         if (Math.abs(angDiff(this.ja, Math.atan2(dx, dz))) * d < 0.85 && p.pos.y < c.y + 1.1) p.hurt(1, c, 7);
-        if (this.tm < 0) {
-          this.ph = "open";
-          this.tm = 4.6;
-          this.got = 0;
+        if (this.tm < 0 && this.mad) {
+          this.ph = "rings";
           this.jet.visible = false;
-          g.sound.sfx("go");
-          g.fx.steam(c.x, c.y + 5, c.z, 40, "#ffffff", 7, 1.6);
-          g.ui.toast(this.kind === "acid" ? "It is open! Throw a base into the acid" : "It is open! Throw an acid into the base");
+          this.rn = 0;
+          this.tm = 0.5;
+        } else if (this.tm < 0) {
+          this.openLid();
+        }
+      } else if (this.ph === "rings") {
+        if (this.tm < 0) {
+          if (this.rn >= 4) {
+            this.rung = false;
+            this.openLid();
+          } else {
+            const r = [5.4, 9, 12.6, 7.2][this.rn], n = [6, 10, 14, 8][this.rn], o = rand(TAU);
+            g.sound.sfx("warn");
+            for (let i = 0; i < n; i++) {
+              const a = o + i / n * TAU, x = c.x + Math.sin(a) * r, z = c.z + Math.cos(a) * r;
+              if (this.floorHit(x, z)) this.w.strike(x, c.y, z, 1.35, 1.05 / this.rate, () => {
+                g.fx.steam(x, c.y + 0.2, z, 7, "#ffffff", 7, 0.8);
+                if (i % 3 === 0) g.sound.sfx("steam");
+              }, "#ffd9c4");
+            }
+            this.rn++;
+            this.tm = 0.95;
+          }
         }
       } else if (this.ph === "open") {
         if (Math.random() < 0.6) g.fx.steam(c.x, c.y + 4.9, c.z, 1, this.col, 3, 0.7);
@@ -51893,6 +52129,7 @@ varying vec3 vWp,vWn;varying float vR;uniform sampler2D tA,tE;uniform vec3 cA,cB
     update(dt) {
       this.t += dt;
       this.inv -= dt;
+      if (this.state === "fight" && !this.g.frozen) this.clock += dt;
       const { m, g, c } = this, p = g.player;
       m.eyes.update(dt);
       const F = this.state === "fight", wind = F && this.ph === "wind", lvl = this.max - this.hp;
@@ -51920,6 +52157,24 @@ varying vec3 vWp,vWn;varying float vR;uniform sampler2D tA,tE;uniform vec3 cA,cB
         h.h.rotation.y = h.a;
         const dx = p.pos.x - c.x, dz = p.pos.z - c.z, d = Math.hypot(dx, dz);
         if (Math.abs(this.vs) > 0.2 && d < h.l + 0.8 && p.pos.y < c.y + 0.75 && Math.abs(angDiff(h.a, Math.atan2(dx, dz))) * d < 0.55) p.hurt(1, V(p.pos.x - Math.sin(h.a + this.dir * 1.57), 0, p.pos.z - Math.cos(h.a + this.dir * 1.57)), 9);
+      }
+      if (this.mad && !wind) {
+        this.rv = (this.rv ?? 3) - dt * this.rate;
+        if (this.rv < 0.55 && !this.rung) {
+          this.rung = true;
+          g.sound.sfx("warn");
+          m.bells.forEach((b) => {
+            b.rotation.x = -0.35;
+          });
+        }
+        if (this.rv < 0) {
+          this.rv = rand(3, 4.4);
+          this.rung = false;
+          this.dir *= -1;
+          const a = Math.atan2(p.pos.x - c.x, p.pos.z - c.z);
+          for (const o of [-0.5, 0, 0.5]) this.w.shot(T15.set(c.x + Math.sin(a + o) * 2.4, c.y + 3.6, c.z + Math.cos(a + o) * 2.4), T24.set(Math.sin(a + o) * 9, 3, Math.cos(a + o) * 9), { g: 11, r: 0.32, color: "#ffd257", life: 2.6 });
+          g.sound.sfx("spring");
+        }
       }
       if (this.ph === "sweep") {
         this.bt -= dt * this.rate;
@@ -52076,6 +52331,7 @@ varying vec3 vWp,vWn;varying float vR;uniform sampler2D tA,tE;uniform vec3 cA,cB
     update(dt) {
       this.t += dt;
       this.inv -= dt;
+      if (this.state === "fight" && !this.g.frozen) this.clock += dt;
       const { m, g, c, w } = this, p = g.player;
       m.eyes.update(dt);
       if (this.state !== "done") this.idleFace(dt, m.root);
@@ -52121,6 +52377,16 @@ varying vec3 vWp,vWn;varying float vR;uniform sampler2D tA,tE;uniform vec3 cA,cB
           }
           if (this.k % 5 === 0) w.wave(c.x, c.y, c.z, { r0: 3, max: this.ar, speed: 10, color: "#9fe8ff" });
           this.tm = 1.3;
+        } else if (this.mad && this.k % 3 === 0) {
+          const gap = rand(TAU), px2 = clamp2(p.pos.x, c.x - this.ar + 5, c.x + this.ar - 5), pz2 = clamp2(p.pos.z, c.z - this.ar + 5, c.z + this.ar - 5);
+          for (let i = 0; i < 6; i++) {
+            const a = gap + (i + 1) / 7.6 * TAU, x = px2 + Math.sin(a) * 3.8, z = pz2 + Math.cos(a) * 3.8;
+            if (this.floorHit(x, z)) w.strike(x, c.y, z, 1.5, 1.15 / this.rate, () => {
+              w.bolt3(V(x, c.y + 16, z), V(x, c.y, z));
+            }, "#7fd8ff");
+          }
+          g.sound.sfx("warn");
+          this.tm = 2.6;
         } else {
           aimed(1.6, 1);
           this.tm = 2.2;
@@ -53852,6 +54118,403 @@ varying vec3 vWp,vWn;varying float vR;uniform sampler2D tA,tE;uniform vec3 cA,cB
     }
   };
 
+  // src/quests.js
+  var PHOTO = {
+    // where to stand, what to look at, how far back the lens goes
+    hub: [0, 70, 0, 6, 0, 5.4],
+    ferro: [10, 76, 0, 6, 0, 5.4],
+    litmus: [40, -38, 0, 2, 0, 5.4],
+    gear: [46, 42, 0, 6, -10, 5.4],
+    tower: [-32, 56, 0, 30, -28, 5.4]
+  };
+  var POINTS = [["N", 0, -76, "north", "#ff5a4d"], ["E", 72, 0, "east", "#ffd257"], ["W", -70, 0, "west", "#7ff5ff"]];
+  var LINE = [[2.4, 11.7], [9, 5.5], [18, 4.1], [27, 2.7], [35.8, 0.3], [44.8, -0.5], [53.9, -0.3], [63, 0.1], [67.3, 8], [62.8, 15.9], [53.8, 30], [48.2, 38.7], [41, 44.3], [33.4, 49.1], [25.7, 54], [18, 58.9], [9, 59.8], [5.4, 51.4], [1.5, 43.2], [2.8, 34.2]];
+  function quest(w, g) {
+    const id = w.id, q = () => g.save.quest ||= {};
+    if (PHOTO[id]) photo(w, g, id);
+    const Q4 = QUESTS[id];
+    if (!Q4) return;
+    const u = w.uses.find((e) => e.npc?.name === Q4.who), old = u.use, state = () => q()[id] || 0;
+    const M2 = { hub: album, ferro: compass, litmus: sort, gear: race, tower: stars }[id](w, g, Q4, u.npc);
+    const gem = makeAmber(0.55), top = u.npc.pos.y + (Q4.top || 3);
+    gem.position.set(u.npc.pos.x, top, u.npc.pos.z);
+    w.add({ root: gem, update: (dt) => {
+      gem.visible = state() < 2;
+      gem.rotation.y += dt * 1.6;
+      gem.position.y = top + Math.sin(g.time * 2.2) * 0.12;
+    } });
+    u.use = () => {
+      const s = state();
+      if (s === 2) {
+        old();
+        return;
+      }
+      if (s === 0) {
+        const go = () => {
+          q()[id] = 1;
+          g.store();
+          M2.start?.();
+        };
+        if (g.save.met["q" + id]) g.talk(Q4.ask, go);
+        else {
+          g.save.met["q" + id] = 1;
+          g.talk([...Q4.first || [], ...Q4.ask], go);
+        }
+        return;
+      }
+      M2.talk();
+    };
+    M2.finish = () => {
+      q()[id] = 2;
+      g.prize("q_" + id, Q4.name, `<p style="font-size:20px"><b>${Q4.wise}</b></p>`, u.npc.pos);
+    };
+    if (state() === 1) M2.resume?.();
+  }
+  function photo(w, g, id) {
+    const [x, z, tx, ty, tz, back] = PHOTO[id], y = w.h(x, z), r = grp(null, x, y, z), P2 = () => g.save.photos ||= {}, c = mat("#5a4632", 0.6);
+    w.lay?.(r, x, y, z);
+    mk(r, tor(1.25, 0.05), glow("#fff6cf"), 0, 0.08, 0, Math.PI / 2, 0, 0, false);
+    const s = grp(r);
+    for (const q of [-1, 1]) mk(s, rb(0.26, 0.03, 0.5, 0.02), glow("#fff6cf"), q * 0.24, 0.06, 0, 0, 0, 0, false);
+    const b = grp(r, 1.75, 0, 0.6);
+    mk(b, cy(0.06, 0.08, 1.5, 10), c, 0, 0.75, 0);
+    mk(b, rb(0.9, 0.6, 0.18, 0.08), c, 0, 1.6, 0);
+    mk(b, cy(0.17, 0.17, 0.12, 20), mat("#23262d", 0.25), 0, 1.58, 0.1, Math.PI / 2);
+    mk(b, tor(0.18, 0.03), steel(), 0, 1.58, 0.16);
+    const f = glow("#fff6cf");
+    mk(b, rb(0.2, 0.12, 0.06, 0.02), f, 0.3, 1.82, 0.09, 0, 0, 0, false);
+    const pos = V(x, y, z), yaw = Math.atan2(x - tx, z - tz);
+    s.rotation.y = yaw;
+    b.rotation.y = 0;
+    w.add({ root: r, pos });
+    w.use(pos, 2.2, "Take a photo", () => {
+      const p = g.player;
+      p.pos.set(x, y + 0.02, z);
+      p.vel.set(0, 0, 0);
+      p.yaw = yaw;
+      p.pose = 2.3;
+      let t = 0, done = false;
+      g.ui.hud(false);
+      r.visible = false;
+      g.sound.sfx("tick");
+      const dx = Math.sin(yaw), dz = Math.cos(yaw), from = g.camera.position.clone(), to = V(x + dx * back - dz * 1.5, y + 1.75, z + dz * back + dx * 1.5), look = V(), aim = V(x - dx * 6 - dz * 0.9, y + 1.6 + clamp2((ty - y) * 0.09, -0.8, 1.6), z - dz * 6 + dx * 0.9);
+      w.cam = (cam, dt) => {
+        t += dt;
+        const k = clamp2(t / 1.1, 0, 1), e = k * k * (3 - 2 * k);
+        cam.position.lerpVectors(from, to, e);
+        cam.position.y = Math.max(cam.position.y, w.h(cam.position.x, cam.position.z) + 0.7);
+        cam.lookAt(look.copy(aim));
+        if (t > 1.75 && !done) {
+          done = true;
+          g.snap = shoot;
+        }
+        if (t > 2.6) {
+          w.cam = null;
+          r.visible = true;
+          g.cam.snap = true;
+          g.ui.hud(true);
+          show();
+        }
+      };
+      const shoot = () => {
+        const c2 = document.createElement("canvas"), W = c2.width = 400, H2 = c2.height = 250, a = g.canvas, k = Math.min(a.width / W, a.height / H2);
+        c2.getContext("2d").drawImage(a, (a.width - W * k) / 2, (a.height - H2 * k) / 2, W * k, H2 * k, 0, 0, W, H2);
+        P2()[id] = c2.toDataURL("image/jpeg", 0.74);
+        g.store();
+        g.sound.sfx("snap");
+        g.ui.flash();
+      };
+      const show = () => {
+        const n = Object.keys(P2()).length;
+        g.ui.got("Click!", `<img class="photo" src="${P2()[id]}" alt="Your photo"><p style="font-size:18px">${ALBUM[id]}</p><p style="font-size:16px">${n < 5 ? `${n} of 5 pictures. Every land has one golden circle with a camera sign.` : g.save.quest?.hub === 2 ? "It is in your journal." : "All five! Show them to Click in Socket Town."}</p>`);
+      };
+    });
+  }
+  function album(w, g, Q4) {
+    const M2 = { talk() {
+      const n = Object.keys(g.save.photos || {}).length;
+      if (n < 5) g.talk([["Click", `${n ? `${n} of 5 so far. Lovely!` : "No pictures yet?"} Look for a golden circle with a camera sign. There is one in every land.`]]);
+      else g.talk(Q4.end, () => M2.finish());
+    } };
+    return M2;
+  }
+  function compass(w, g, Q4) {
+    const got = () => g.save.pins ||= {}, on = () => (g.save.quest.ferro || 0) === 1;
+    const M2 = { talk() {
+      const n = Object.keys(got()).length;
+      if (n === 3) g.talk(Q4.end, () => M2.finish());
+      else g.talk([["Needle", n ? `${n} of 3. ${left()}` : "Look for a tall beam of light. My red end always points north, and west is on your left when you face north."]]);
+    } };
+    const left = () => "Still missing: " + POINTS.filter((q) => !got()[q[0]]).map((q) => q[3]).join(" and ") + ".";
+    for (const [k, x, z, name, col] of POINTS) {
+      const y = w.h(x, z), r = grp(null, x, y, z), b = grp(r, 0, 1.3, 0);
+      mk(b, cy(0.62, 0.62, 0.16, 28), steel("#e8b04a"), 0, 0, 0, Math.PI / 2);
+      mk(b, tor(0.62, 0.07), glow(col), 0, 0, 0, 0, 0, 0, false);
+      letter(b, k);
+      const bm = new three_module_exports.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.2, depthWrite: false, blending: three_module_exports.AdditiveBlending, side: three_module_exports.DoubleSide, fog: false });
+      mk(r, new three_module_exports.CylinderGeometry(0.5, 0.9, 60, 16, 1, true), bm, 0, 30, 0, 0, 0, 0, false);
+      const e = w.add({ root: r, pos: V(x, y, z), update: (dt) => {
+        r.visible = on() && !got()[k];
+        if (!r.visible) return;
+        b.rotation.y += dt * 1.5;
+        b.position.y = 1.3 + Math.sin(g.time * 2) * 0.12;
+        bm.opacity = 0.16 + Math.sin(g.time * 3) * 0.05;
+        if (dist2(g.player.pos, e.pos) < 1.9 && Math.abs(g.player.pos.y - y) < 3) {
+          got()[k] = 1;
+          g.store();
+          g.sound.sfx("get");
+          g.fx.confetti(V(x, y + 1.5, z), 30);
+          const n = Object.keys(got()).length;
+          g.ui.tip(`${name[0].toUpperCase() + name.slice(1)}!`, n === 3 ? "All three points. Take them back to Needle." : left());
+        }
+      } });
+    }
+    return M2;
+  }
+  function letter(b, k) {
+    const m = mat("#2a1f33", 0.4), L = (x, y, w, h, r = 0) => {
+      for (const s of [-1, 1]) {
+        const q = mk(b, rb(w, h, 0.05, 0.02), m, x * s, y, s * 0.09);
+        q.rotation.z = r * s;
+      }
+    };
+    if (k === "N") {
+      L(-0.2, 0, 0.11, 0.62);
+      L(0.2, 0, 0.11, 0.62);
+      L(0, 0, 0.11, 0.68, 0.56);
+    }
+    if (k === "E") {
+      L(-0.17, 0, 0.11, 0.62);
+      for (const y of [-0.25, 0, 0.25]) L(0.05, y, 0.36, 0.1);
+    }
+    if (k === "W") {
+      L(-0.27, 0, 0.1, 0.62, 0.16);
+      L(-0.09, -0.06, 0.1, 0.46, -0.2);
+      L(0.09, -0.06, 0.1, 0.46, 0.2);
+      L(0.27, 0, 0.1, 0.62, -0.16);
+    }
+  }
+  function sort(w, g, Q4) {
+    const M2 = { start: () => play(), talk: () => play() };
+    const play = () => {
+      const T3 = g.save.easy ? 7 : 4.5, L = [...SORT].sort(() => Math.random() - 0.5).slice(0, 10);
+      let i = -1, ok = 0, left = 0, st = "ready", tm = 0, h = 0;
+      const p = g.ui.open(`<h2>Acid or base?</h2><p id="sq">Sour things are usually acids. Soapy, slippery things are usually bases. Get 8 of 10 right.</p><div id="sbar"><u></u></div><div id="sit">Ready?</div><div class="row two"><button class="btn acid" data-s="a">Acid</button><button class="btn base" data-s="b">Base</button></div><p id="sf">Press a button to begin.</p><button class="btn b s" data-x>Leave</button>`, () => {
+        clearInterval(h);
+        g.resume();
+        if (ok >= 8 && i >= L.length) M2.finish();
+      });
+      g.halt();
+      const $ = (q) => p.querySelector(q);
+      const next = () => {
+        i++;
+        if (i >= L.length) {
+          st = "end";
+          $("#sbar u").style.width = 0;
+          $("#sit").className = "";
+          $("#sit").textContent = `${ok} of 10`;
+          $("#sf").textContent = ok >= 8 ? "Fizz is bubbling with joy! Press Leave to collect your prize." : "So close. Press a button to try again.";
+          if (ok >= 8) {
+            g.sound.sfx("get");
+            p.querySelectorAll("[data-s]").forEach((b) => {
+              b.disabled = true;
+            });
+            $("[data-x]").textContent = "Collect the prize";
+          }
+          return;
+        }
+        st = "ask";
+        left = T3;
+        $("#sit").className = "";
+        $("#sit").textContent = L[i][0];
+        $("#sf").textContent = `${i + 1} of 10`;
+      };
+      const say = (a) => {
+        if (st === "ready" || st === "end" && ok < 8) {
+          i = -1;
+          ok = 0;
+          next();
+          return;
+        }
+        if (st !== "ask") return;
+        const good = a === L[i][1];
+        if (good) ok++;
+        st = "show";
+        tm = good ? 1.1 : 2.4;
+        g.sound.sfx(good ? "pop" : "nope");
+        $("#sit").className = L[i][1] === "a" ? "acid" : "base";
+        $("#sf").textContent = `${good ? "Right!" : a ? "Not quite." : "Too slow."} ${L[i][0]}: ${L[i][1] === "a" ? "acid" : "base"}. ${L[i][2]}`;
+      };
+      let t0 = performance.now();
+      h = setInterval(() => {
+        const t = performance.now(), dt = Math.min(0.2, (t - t0) / 1e3);
+        t0 = t;
+        if (st === "ask") {
+          left -= dt;
+          $("#sbar u").style.width = Math.max(0, left / T3 * 100) + "%";
+          if (left <= 0) say(null);
+        } else if (st === "show" && (tm -= dt) < 0) next();
+      }, 50);
+      p.addEventListener("click", (e) => {
+        if (e.target.closest("[data-x]")) return g.ui.close();
+        const b = e.target.closest("[data-s]");
+        if (b && !b.disabled) say(b.dataset.s);
+      });
+      p.addEventListener("keydown", (e) => {
+        if (e.repeat) return;
+        const k = { ArrowLeft: "a", KeyA: "a", ArrowRight: "b", KeyD: "b" }[e.code];
+        if (k) {
+          e.preventDefault();
+          say(k);
+        }
+      });
+    };
+    return M2;
+  }
+  function race(w, g, Q4) {
+    const T3 = g.save.easy ? 58 : 38, R2 = LINE.map(([x, z], i2) => {
+      const a = LINE[Math.min(i2 + 1, LINE.length - 1)], b = LINE[Math.max(0, i2 - 1)], r = grp(w.root, x, w.h(x, z) + 1.5, z);
+      r.rotation.y = Math.atan2(a[0] - b[0], a[1] - b[1]);
+      const m = new three_module_exports.MeshBasicMaterial({ color: "#ffd257", transparent: true, opacity: 0 });
+      mk(r, tor(1.75, 0.1), m, 0, 0, 0, 0, 0, 0, false);
+      mk(r, tor(1.45, 0.03), m, 0, 0, 0, 0, 0, 0, false);
+      r.visible = false;
+      return { r, m, x, z };
+    });
+    let i = -1, t = 0;
+    const stop = (won) => {
+      i = -1;
+      R2.forEach((q) => {
+        q.r.visible = false;
+      });
+      g.ui.race(null);
+      if (won) {
+        const b = T3 - t, B = g.save.best ||= {};
+        B.line = Math.min(B.line || 99, b);
+        g.store();
+        if ((g.save.quest.gear || 0) < 2) M2.finish();
+        else g.ui.tip("Line finished!", `${b.toFixed(1)} seconds. Your best is ${B.line.toFixed(1)}.`);
+      }
+    };
+    w.add({ racing: () => i, update: (dt) => {
+      if (i < 0 || g.frozen) return;
+      t -= dt;
+      const p = g.player.pos;
+      R2.forEach((q2, k) => {
+        const on = k >= i && k < i + 3;
+        q2.r.visible = on;
+        if (on) {
+          q2.m.opacity = damp2(q2.m.opacity, k === i ? 1 : 0.35, 8, dt);
+          q2.m.color.set(k === i ? "#ffd257" : "#8fd3ff");
+          q2.r.scale.setScalar(k === i ? 1 + Math.sin(g.time * 7) * 0.05 : 0.9);
+        }
+      });
+      g.ui.race(`Ring ${i + 1} of ${R2.length}`, t, T3);
+      const q = R2[i];
+      if (Math.hypot(p.x - q.x, p.z - q.z) < 2.5 && Math.abs(p.y + 0.9 - q.r.position.y) < 4) {
+        g.sound.sfx("pop");
+        g.fx.burst(q.r.position, 14, ["#ffd257", "#fff"], 6);
+        t += 0.3;
+        if (++i >= R2.length) {
+          g.sound.sfx("get");
+          g.sound.cheer(5, 1);
+          stop(true);
+          return;
+        }
+      }
+      if (t <= 0) {
+        g.sound.sfx("nope");
+        stop(false);
+        g.ui.tip("The ink ran dry", "Rolling is faster than running. Talk to Stub to try again.");
+      }
+    } });
+    const go = () => {
+      i = 0;
+      t = T3;
+      g.sound.sfx("go");
+      g.ui.tip("Go!", "Run through every ring before the ink runs dry");
+    };
+    const M2 = { start: go, talk: () => g.talk(Q4.again, go) };
+    w.race = go;
+    return M2;
+  }
+  var FIGURES = [
+    { name: "The Kite", n: [[150, 24], [66, 100], [234, 100], [150, 206]], e: [[0, 1], [0, 2], [1, 2], [1, 3], [2, 3]] },
+    { name: "The House", n: [[150, 18], [74, 84], [226, 84], [74, 200], [226, 200]], e: [[0, 1], [0, 2], [1, 2], [1, 3], [2, 4], [3, 4], [1, 4], [2, 3]] },
+    { name: "The Lantern", n: [[150, 14], [92, 66], [208, 66], [58, 142], [242, 142], [150, 206], [150, 104]], e: [[0, 1], [0, 2], [1, 2], [1, 3], [2, 4], [3, 5], [4, 5], [3, 6], [4, 6], [1, 6], [2, 6]] }
+  ];
+  function stars(w, g, Q4) {
+    const M2 = { start: () => play(), talk: () => play() };
+    const play = () => {
+      let f = 0, cur = null, used = /* @__PURE__ */ new Set(), win = false;
+      const p = g.ui.open('<h2>One line, no lifting</h2><p id="ph"></p><div id="sky"></div><div class="row"><button class="btn b s" data-r>Start again</button><button class="btn b s" data-x>Leave</button></div>', () => {
+        g.resume();
+        if (win) M2.finish();
+      });
+      g.halt();
+      p.querySelector(".card").style.width = "min(560px,100%)";
+      const sky = p.querySelector("#sky"), hint = p.querySelector("#ph");
+      const draw = () => {
+        const F = FIGURES[f];
+        sky.innerHTML = `<svg viewBox="0 0 300 220">${F.e.map(([a, b], i) => `<line x1="${F.n[a][0]}" y1="${F.n[a][1]}" x2="${F.n[b][0]}" y2="${F.n[b][1]}" class="${used.has(i) ? "on" : ""}"/>`).join("")}</svg>` + F.n.map(([x, y], i) => `<button data-n="${i}" class="${cur === i ? "cur" : ""}" style="left:${x / 3}%;top:${y / 2.2}%" aria-label="Star ${i + 1}"></button>`).join("");
+      };
+      const fresh2 = (m) => {
+        cur = null;
+        used = /* @__PURE__ */ new Set();
+        hint.textContent = m || `${f + 1} of 3: ${FIGURES[f].name}. Press the stars one after another. Go along every line once, and only once.`;
+        draw();
+      };
+      fresh2();
+      const hit = (n) => {
+        const F = FIGURES[f];
+        if (win) return;
+        if (cur === null) {
+          cur = n;
+          g.sound.sfx("pop");
+          draw();
+          return;
+        }
+        const k = F.e.findIndex(([a, b], i) => !used.has(i) && (a === cur && b === n || b === cur && a === n));
+        if (k < 0) {
+          if (n !== cur) {
+            g.sound.sfx("nope");
+            hint.textContent = "No unused line goes there. Try another star.";
+          }
+          return;
+        }
+        used.add(k);
+        cur = n;
+        g.sound.sfx("pop");
+        draw();
+        if (used.size === F.e.length) {
+          g.sound.sfx("get");
+          if (++f === FIGURES.length) {
+            f--;
+            win = true;
+            hint.innerHTML = "All three! <b>Press Leave to collect your prize.</b>";
+            p.querySelector("[data-x]").textContent = "Collect the prize";
+            return;
+          }
+          setTimeout(() => fresh2(), 700);
+        } else if (!F.e.some(([a, b], i) => !used.has(i) && (a === cur || b === cur))) {
+          g.sound.sfx("nope");
+          hint.innerHTML = "Stuck! Press <b>Start again</b>. Hint: begin at a star with an <b>odd</b> number of lines.";
+        }
+      };
+      p.addEventListener("click", (e) => {
+        if (e.target.closest("[data-x]")) return g.ui.close();
+        if (e.target.closest("[data-r]")) return win ? 0 : fresh2();
+        const b = e.target.closest("[data-n]");
+        if (b) {
+          const n = +b.dataset.n;
+          hit(n);
+          sky.querySelector(`[data-n="${n}"]`)?.focus({ preventScroll: true });
+        }
+      });
+    };
+    return M2;
+  }
+
   // src/levels.js
   var TH = {
     hub: {
@@ -53981,6 +54644,9 @@ varying vec3 vWp,vWn;varying float vR;uniform sampler2D tA,tE;uniform vec3 cA,cB
   var NAMES = { hub: ["Socket Town", "Where everybody shared one light"], ferro: ["Ferro Canyon", "Land of pushes, pulls and heavy things"], litmus: ["Litmus Lagoon", "Land of drops, bubbles and balance"], gear: ["Blueprint Heights", "Land of plans, gears and strong shapes"], tower: ["Star Tower", "Where the storm keeps the sky"] };
   caveThemes(TH);
   Object.assign(NAMES, CAVE_NAMES, { cart: CART_NAME });
+  TH.ferro.floor = [0, -52, 19, 0.8];
+  TH.litmus.floor = [0, -48, 19, 0.6];
+  TH.gear.floor = [0, -50, 19, 2];
   var PORTAL = { ferro: "#ff8a4a", litmus: "#5fd0ff", gear: "#ffd257", tower: "#b49bff", hub: "#7dffb0" };
   function stage(w, g, c, r) {
     const K = w.kit, T3 = w.T, all = () => g.save.fuses[w.id]?.every(Boolean);
@@ -53997,7 +54663,7 @@ varying vec3 vWp,vWn;varying float vR;uniform sampler2D tA,tE;uniform vec3 cA,cB
     }
     const B = new BOSSES[w.id](w, c, r);
     w.add(B);
-    if (g.save.cores[w.id]) {
+    if (g.save.cores[w.id] && !B.match) {
       B.state = "done";
       B.m.eyes.mood("ok");
     }
@@ -54151,7 +54817,7 @@ varying vec3 vWp,vWn;varying float vR;uniform sampler2D tA,tE;uniform vec3 cA,cB
       if (!(id === "tower" ? g.save.won : g.save.cores[id])) return;
       let i = 0;
       const L = HOME[id];
-      w.homes[id] = w.npc(id, name, x, w.h(x, z) - 0.05, z, Math.atan2(-x, -z), () => g.talk([L[i++ % L.length]]), { scale: sc, r, h });
+      w.homes[id] = w.npc(id, name, x, w.h(x, z) - 0.05, z, Math.atan2(-x, -z), () => g.talk([L[i++ % L.length]], () => g.ui.match(id)), { scale: sc, r, h });
     };
     home("ferro", "Grabbus", -26.5, 8.6, 0.5, 3.4, 6);
     home("litmus", "Boilover", 28.5, 9.4, 0.62, 2.4, 5);
@@ -54779,6 +55445,7 @@ varying vec3 vWp,vWn;varying float vR;uniform sampler2D tA,tE;uniform vec3 cA,cB
     on("antenna", -5.6, 45.6, 6, "#7fe8ff");
     on("antenna", 5.6, 45.6, 6, "#7fe8ff");
     say(4.6, 35.6, -0.6, "This is the last climb. Everything you learned is here once more: <b>force, balance, craft</b>.");
+    w.npc("squint", "Squint", 8, w.h(8, 30), 30, -0.73, () => g.talk([["Squint", "I can see Socket Town from here. All 412 windows. Yours is the smallest, and it is lit."]]));
     w.checkpoint(0, 0, 21);
     const d = w.door(0, 0, -1, 7, 5, 0);
     for (const s of [-1, 1]) K.wall(s * 4.8, 0, -1, 2.6, 6, 1.6, { color: T3.gate });
@@ -54856,7 +55523,7 @@ varying vec3 vWp,vWn;varying float vR;uniform sampler2D tA,tE;uniform vec3 cA,cB
     w.retry = V(-9, 34.4, -17.6);
     const B = new BOSSES.tower(w, c, 19), F = w.fence(c, 18.4);
     w.add(B);
-    if (g.save.won) {
+    if (g.save.won && !B.match) {
       B.state = "done";
       B.m.eyes.mood("ok");
     } else w.zone(-2, 34, -22, 6.5, () => B.begin());
@@ -54896,8 +55563,103 @@ varying vec3 vWp,vWn;varying float vR;uniform sampler2D tA,tE;uniform vec3 cA,cB
   function buildLevel(g, id) {
     const w = new World(g, id, TH[id]);
     MAKE[id](w, g);
+    quest(w, g);
     w.finish();
     return w;
+  }
+
+  // src/journal.js
+  var LANDS = ["hub", "ferro", "litmus", "gear", "tower"];
+  var AMB2 = '<i class="amb"></i>';
+  function tally(s) {
+    const n = (o) => Object.keys(o || {}).length, caps = LANDS.reduce((a, l) => a + (CAPSULES[l]?.length || 0), 0);
+    return [["Cores brought home", n(s.cores) + (s.won ? 1 : 0), 4], ["Wisdom chips", n(s.chips), 15], ["Lost lamps", n(s.glims), 25], ["Amber", n(s.amber), 52], ["Time capsules", n(s.caps), caps], ["Caves finished", n(s.caves), 5], ["Favours", Object.values(s.quest || {}).filter((q) => q === 2).length, 5], ["Friendly matches", n(s.match), 4]];
+  }
+  var percent = (s) => {
+    const t = tally(s);
+    return Math.floor(t.reduce((a, q) => a + Math.min(1, q[1] / q[2]), 0) / t.length * 100);
+  };
+  var TABS = {
+    journey: ["Journey", (g) => {
+      const s = g.save, m = s.met.cart || 0;
+      return `<div class="pc"><b>${percent(s)}%</b><span>of the island is glowing</span></div><div class="tl">${tally(s).map(([k, a, b]) => `<div><span>${k}</span><u><i style="width:${Math.min(100, a / b * 100)}%"></i></u><b>${a}/${b}</b></div>`).join("")}</div><h3>Favours</h3><div class="chips">${LANDS.map((l) => {
+        const Q4 = QUESTS[l], q = s.quest?.[l] || 0;
+        return `<div class="chip${q ? "" : " no"}"><h4>${Q4.name}</h4><p>${q === 2 ? "Done. " + Q4.wise : q === 1 ? Q4.todo : `Somebody in ${NAMES[l][0]} could use your help.`}</p></div>`;
+      }).join("")}</div>${m ? `<h3>Mine cart</h3><p>Your best ride: ${m} glow stones.</p>` : ""}${Object.keys(s.match || {}).length ? `<h3>Friendly matches</h3>${Object.entries(s.match).map(([k, t]) => `<p>${MATCH[k].name}: ${t.toFixed(0)} seconds</p>`).join("")}` : ""}`;
+    }],
+    skills: ["Skills", (g) => {
+      const s = g.save, left = g.amberLeft();
+      return `<p class="wal">${AMB2}<b>${left}</b> amber to spend</p><p>Amber hides under the ground, in caves and with friends who need a favour.</p><div class="sk">${Object.entries(SKILLS).map(([k, q]) => {
+        const v = s.skill[k] || 0, c = q.cost[v], need = k === "form" || k === "fill" ? !Object.values(FORMS).some((f) => s.cores[f.from]) : false;
+        return `<div><h4>${q.name}</h4><p>${q.text}</p><p class="pip">${q.cost.map((_, i) => `<i class="${i < v ? "on" : ""}"></i>`).join("")}</p><button class="btn s" data-sk="${k}" ${c === void 0 || c > left || need ? "disabled" : ""}>${c === void 0 ? "Learned" : need ? "Needs a bulb form" : `${AMB2}${c}`}</button></div>`;
+      }).join("")}</div>`;
+    }],
+    wisdom: ["Wisdom", (g) => LANDS.map((l) => {
+      const s = g.save, cave = "x" + l;
+      return `<h3>${NAMES[l][0]}</h3><p style="margin:0 0 8px;font-size:16px">Lost lamps: ${[0, 1, 2, 3, 4].filter((i) => s.glims[l + i]).length} of 5</p><div class="chips">${[0, 1, 2].map((i) => {
+        const c = CHIPS[l + i];
+        return s.chips[l + i] ? `<div class="chip"><h4>${c[0]}</h4><p>${c[1]}</p><p>${c[2]}</p></div>` : '<div class="chip no"><p>A chip is still hidden somewhere here</p></div>';
+      }).join("")}${s.caves[cave] ? `<div class="chip"><h4>${NAMES[cave][0]}</h4><p>${CAVE[cave][0]}</p><p>${CAVE[cave][1]}</p></div>` : ""}${(CAPSULES[l] || []).map((c, i) => s.caps[l + "c" + i] ? `<div class="chip"><h4>A buried letter</h4><p>${c[0]}</p><p>${c[1]}</p></div>` : "").join("")}</div>`;
+    }).join("")],
+    album: ["Album", (g) => `<p>Stand in the golden circle with the camera sign. There is one in every land.</p><div class="alb">${LANDS.map((l) => g.save.photos?.[l] ? `<figure><img src="${g.save.photos[l]}" alt="${NAMES[l][0]}"><figcaption>${ALBUM[l]}</figcaption></figure>` : `<figure class="no"><div></div><figcaption>${NAMES[l][0]}</figcaption></figure>`).join("")}</div>`]
+  };
+  function openJournal(ui, tab = "journey") {
+    const g = ui.g, p = ui.open('<h2>Journal</h2><div class="tabs"></div><div class="jb"></div><button class="btn" data-x>Close</button>', () => g.resume());
+    g.halt();
+    p.querySelector(".card").classList.add("jr");
+    const draw = () => {
+      p.querySelector(".tabs").innerHTML = Object.entries(TABS).map(([k, t]) => `<button data-t="${k}" class="${k === tab ? "on" : ""}">${t[0]}${k === "skills" && canBuy(g) ? "<i></i>" : ""}</button>`).join("");
+      p.querySelector(".jb").innerHTML = TABS[tab][1](g);
+    };
+    draw();
+    p.addEventListener("click", (e) => {
+      if (e.target.closest("[data-x]")) return ui.close();
+      const t = e.target.closest("[data-t]");
+      if (t) {
+        tab = t.dataset.t;
+        g.sound.sfx("click");
+        draw();
+        p.querySelector(".card").scrollTop = 0;
+        return;
+      }
+      const b = e.target.closest("[data-sk]");
+      if (b && !b.disabled) {
+        const k = b.dataset.sk;
+        g.save.skill[k] = (g.save.skill[k] || 0) + 1;
+        if (k === "cell") {
+          g.cells = g.player.maxCells;
+          ui.cells();
+        }
+        g.sound.sfx("get");
+        g.store();
+        draw();
+        p.querySelector(`[data-sk="${k}"]`)?.focus({ preventScroll: true });
+      }
+    });
+  }
+  var canBuy = (g) => {
+    const l = g.amberLeft();
+    return Object.entries(SKILLS).some(([k, q]) => {
+      const c = q.cost[g.save.skill[k] || 0];
+      return c !== void 0 && c <= l;
+    });
+  };
+  function shadeRow(g) {
+    const s = g.save, full = percent(s) >= 100;
+    return SHADES.map(([k, n, c, , cost]) => {
+      const own = !cost || s.shades?.[k], lock = k === "gold" && !full;
+      return `<button class="shd${(s.shade || "teal") === k ? " on" : ""}" data-h="${k}" ${!own && (lock || s.bolts < cost) ? "disabled" : ""}><i style="background:${c}"></i>${n}<span>${(s.shade || "teal") === k ? "Wearing" : own ? "Wear" : lock ? "At 100%" : cost + " bolts"}</span></button>`;
+    }).join("");
+  }
+  function wear(g, k) {
+    const q = SHADES.find((e) => e[0] === k) || SHADES[0], M2 = g.player.m.mats.teal, B = g.player.forms.base.teal;
+    B[0].set(q[2]);
+    B[1] = q[3];
+    if (!g.player.form) {
+      M2.color.copy(B[0]);
+      M2.metalness = B[1];
+    }
+    g.save.shade = q[0];
   }
 
   // src/ui.js
@@ -55238,6 +56000,7 @@ varying vec3 vWp,vWn;varying float vR;uniform sampler2D tA,tE;uniform vec3 cA,cB
         x = clamp2(x, 30, W - 30);
         y = clamp2(y, x < 150 || x > W - 150 ? 176 : 84, H2 - (x < 150 ? 160 : 120));
         if (this.g.input.isTouch && (x > W - 260 || x < 170)) y = Math.max(176, Math.min(y, H2 - 290));
+        d.classList.toggle("am", !!m.am);
         d.style.display = m.d < 5 ? "none" : "";
         d.style.transform = `translate(${x}px,${y}px)`;
         d.firstChild.textContent = m.d | 0 ? `${m.d | 0} m` : "";
@@ -55336,12 +56099,13 @@ varying vec3 vWp,vWn;varying float vR;uniform sampler2D tA,tE;uniform vec3 cA,cB
     }
     pauseMenu() {
       const g = this.g, K = (a) => `<kbd>${g.input.key(a)}</kbd>`;
-      const p = this.open(`<h2>Paused</h2><div class="row"><button class="btn" data-k="go">Keep playing</button><button class="btn b s" data-k="jr">Wisdom journal</button>${g.level !== "hub" ? '<button class="btn b s" data-k="town">Back to town</button>' : ""}<button class="btn b s" data-k="cp">Stuck? Back to the last charging pad</button></div><h3>Moves</h3><div class="keys">${[["Jump", K("jump"), "Again in the air to flip, then hold to glide"], ["Triple jump", K("jump"), "Three in a row while running"], ["Backflip", `${K("slam")} ${K("jump")}`, "Crouch, then jump"], ["Combo", K("act"), "Three quick hits. Also plugs in, talks and opens"], ["Whirl", `hold ${K("act")}`, "Let go to spin through a crowd"], ["Roll", K("dash"), "Hold to keep rolling. Bowls machines over"], ["Long jump", `${K("dash")} ${K("jump")}`, "Jump out of a roll"], ["Slam", K("slam"), "In the air. Digs a pit. Jump right after it to go higher"], ["Dig", K("act"), "Hit any cliff to tunnel into it"], ["Tear out a rock", `${K("slam")} ${K("act")}`, "Crouch, then hit. Hit again to throw it"], ...g.player.forms.list().length ? [["Change form", K("form"), "When your filament is full. Again to swap forms"]] : [], ...g.save.tools.coil ? [["Coil launch", `hold ${K("slam")}`, "Stand still, squash, let go"]] : [], ...g.tools().length ? [["Tool", K("tool"), g.tools().length > 1 ? `Swap with ${K("cycle")}` : "Lift and throw iron"]] : []].map((q) => `<div><p><b>${q[0]}</b> ${q[1]}</p><p>${q[2]}</p></div>`).join("")}</div><h3>Settings</h3>${this.settingsHtml()}`, () => g.resume());
+      const p = this.open(`<h2>Paused</h2><div class="row"><button class="btn" data-k="go">Keep playing</button><button class="btn b s" data-k="jr">Journal</button><button class="btn b s" data-k="sk">Skills</button>${g.level !== "hub" ? '<button class="btn b s" data-k="town">Back to town</button>' : ""}<button class="btn b s" data-k="cp">Stuck? Back to the last charging pad</button></div><h3>Moves</h3><div class="keys">${[["Jump", K("jump"), "Again in the air to flip, then hold to glide"], ["Triple jump", K("jump"), "Three in a row while running"], ["Backflip", `${K("slam")} ${K("jump")}`, "Crouch, then jump"], ["Combo", K("act"), "Three quick hits. Also plugs in, talks and opens"], ["Whirl", `hold ${K("act")}`, "Let go to spin through a crowd"], ["Roll", K("dash"), "Hold to keep rolling. Bowls machines over"], ["Long jump", `${K("dash")} ${K("jump")}`, "Jump out of a roll"], ["Slam", K("slam"), "In the air. Digs a pit. Jump right after it to go higher"], ["Dig", K("act"), "Hit any cliff to tunnel into it"], ["Tear out a rock", `${K("slam")} ${K("act")}`, "Crouch, then hit. Hit again to throw it"], ...g.player.forms.list().length ? [["Change form", K("form"), "When your filament is full. Again to swap forms"]] : [], ...g.save.tools.coil ? [["Coil launch", `hold ${K("slam")}`, "Stand still, squash, let go"]] : [], ...g.tools().length ? [["Tool", K("tool"), g.tools().length > 1 ? `Swap with ${K("cycle")}` : "Lift and throw iron"]] : []].map((q) => `<div><p><b>${q[0]}</b> ${q[1]}</p><p>${q[2]}</p></div>`).join("")}</div><h3>Settings</h3>${this.settingsHtml()}`, () => g.resume());
       this.wire(p);
       p.addEventListener("click", (e) => {
         const k = e.target.closest("[data-k]")?.dataset.k;
         if (k === "go") this.close();
         if (k === "jr") this.journal();
+        if (k === "sk") this.journal("skills");
         if (k === "town") {
           this.close();
           g.travel("hub");
@@ -55352,24 +56116,62 @@ varying vec3 vWp,vWn;varying float vR;uniform sampler2D tA,tE;uniform vec3 cA,cB
         }
       });
     }
-    journal() {
-      const g = this.g, L = { hub: "Socket Town", ferro: "Ferro Canyon", litmus: "Litmus Lagoon", gear: "Blueprint Heights", tower: "Star Tower" }, n = Object.keys(g.save.chips).length;
-      const p = this.open(`<h2>Wisdom journal</h2><p>${n} of 15 chips and ${Object.keys(g.save.glims).length} of 25 lost lamps found.</p>${Object.keys(L).map((l) => `<h3>${L[l]}</h3><p style="margin:0 0 8px;font-size:16px">Lost lamps: ${[0, 1, 2, 3, 4].filter((i) => g.save.glims[l + i]).length} of 5</p><div class="chips">${[0, 1, 2].map((i) => {
-        const c = CHIPS[l + i];
-        return g.save.chips[l + i] ? `<div class="chip"><h4>${c[0]}</h4><p>${c[1]}</p><p>${c[2]}</p></div>` : '<div class="chip no"><p>Still hidden somewhere here</p></div>';
-      }).join("")}</div>`).join("")}<div style="height:18px"></div><button class="btn" data-x>Close</button>`, () => g.resume());
-      p.addEventListener("click", (e) => {
-        if (e.target.closest("[data-x]")) this.close();
-      });
+    journal(tab) {
+      openJournal(this, tab);
+    }
+    flash() {
+      const e = el('<div id="flash"></div>');
+      this.root.append(e);
+      setTimeout(() => e.remove(), 500);
+    }
+    race(a, t, T3) {
+      let e = this.root.querySelector("#race");
+      document.body.classList.toggle("racing", a !== null);
+      if (a === null) {
+        e?.remove();
+        return;
+      }
+      if (!e) {
+        e = el('<div id="race"><b></b><u><i></i></u></div>');
+        this.root.append(e);
+      }
+      e.firstChild.textContent = `${a}   ${Math.max(0, t).toFixed(1)} s`;
+      e.querySelector("i").style.width = clamp2(t / T3 * 100, 0, 100) + "%";
+      e.classList.toggle("low", t < 8);
+    }
+    match(id) {
+      const g = this.g, M2 = MATCH[id], best = g.save.match?.[id], p = this.open(`<h2>A friendly match?</h2><p style="font-size:20px">"${M2.offer}"</p><p>${M2.name} is faster now and knows more tricks.${best ? ` Your best time is ${best.toFixed(0)} seconds.` : " Win and you get a piece of amber."}</p><div class="row"><button class="btn" data-k="y">Let us play</button><button class="btn b" data-k="n">Not now</button></div>`, () => g.resume());
       g.halt();
+      p.addEventListener("click", (e) => {
+        const k = e.target.closest("[data-k]")?.dataset.k;
+        if (!k) return;
+        this.close();
+        if (k === "y") g.match(id);
+      });
     }
     shop() {
       const g = this.g, D = [["cell", "Extra battery cell", "One more cell of light.", 40], ["cord", "Longer cord", "Plug into sockets from further away.", 60], ["spin", "Wider spin", "Your plug swings in a bigger circle.", 60]];
       const draw = () => D.map(([k, n, t, c]) => `<div><span><p class="d" style="font-size:20px">${n}</p><p>${t}</p></span><button class="btn s" data-b="${k}" ${g.save.up[k] || g.save.bolts < c ? "disabled" : ""}>${g.save.up[k] ? "Fitted" : c + " bolts"}</button></div>`).join("");
-      const p = this.open(`<h2>Tally's workshop</h2><p>You have <b id="sb">${g.save.bolts}</b> bolts.</p><div class="shop">${draw()}</div><button class="btn b" data-x>Leave</button>`, () => g.resume());
+      const p = this.open(`<h2>Tally's workshop</h2><p>You have <b id="sb">${g.save.bolts}</b> bolts.</p><div class="shop">${draw()}</div><h3>Lamp shades</h3><div class="shds">${shadeRow(g)}</div><button class="btn b" data-x>Leave</button>`, () => g.resume());
       g.halt();
       p.addEventListener("click", (e) => {
         if (e.target.closest("[data-x]")) return this.close();
+        const h = e.target.closest("[data-h]");
+        if (h && !h.disabled) {
+          const q = SHADES.find((z) => z[0] === h.dataset.h);
+          if (q[4] && !g.save.shades?.[q[0]]) {
+            g.save.bolts -= q[4];
+            (g.save.shades ||= {})[q[0]] = 1;
+          }
+          wear(g, q[0]);
+          g.sound.sfx("get");
+          g.store();
+          this.refresh();
+          p.querySelector(".shds").innerHTML = shadeRow(g);
+          p.querySelector(".shop").innerHTML = draw();
+          p.querySelector("#sb").textContent = g.save.bolts;
+          return;
+        }
         const b = e.target.closest("[data-b]");
         if (!b || b.disabled) return;
         const d = D.find((q) => q[0] === b.dataset.b);
@@ -55380,6 +56182,7 @@ varying vec3 vWp,vWn;varying float vR;uniform sampler2D tA,tE;uniform vec3 cA,cB
         g.store();
         this.refresh();
         p.querySelector(".shop").innerHTML = draw();
+        p.querySelector(".shds").innerHTML = shadeRow(g);
         p.querySelector("#sb").textContent = g.save.bolts;
       });
     }
@@ -55816,6 +56619,7 @@ varying vec3 vWp,vWn;varying float vR;uniform sampler2D tA,tE;uniform vec3 cA,cB
     // -------------------------------------------------------------- levels
     enter(id, spawn = "start") {
       this.world?.dispose();
+      this.ui.race(null);
       this.level = id;
       this.save.level = id;
       this.boss = null;
@@ -55827,6 +56631,7 @@ varying vec3 vWp,vWn;varying float vR;uniform sampler2D tA,tE;uniform vec3 cA,cB
       this.world = buildLevel(this, id);
       const s = this.world.spawns[spawn] || this.world.spawns.start;
       this.player.reset(s[0], s[1]);
+      wear(this, this.save.shade);
       this.check = this.world.spawns.town && spawn === "town" ? s[0].clone() : s[0].clone();
       this.cells = this.player.maxCells;
       this.cam.yaw = s[1] + Math.PI;
@@ -55922,6 +56727,7 @@ varying vec3 vWp,vWn;varying float vR;uniform sampler2D tA,tE;uniform vec3 cA,cB
       this.ui.cover(true);
       setTimeout(() => {
         const sp2 = PARENT[from] === id ? from : id === "hub" ? "town" : "start";
+        this.rematch = null;
         this.enter(id, sp2);
         this.ui.cover(false);
         this.busy = 0;
@@ -56024,6 +56830,54 @@ varying vec3 vWp,vWn;varying float vR;uniform sampler2D tA,tE;uniform vec3 cA,cB
       this.fx.confetti(V(pos.x, pos.y + 1, pos.z), 30);
       const c = CHIPS[k];
       this.ui.got(c[0], `<p style="font-size:18px">${c[1]}</p><p style="font-size:20px"><b>${c[2]}</b></p><p style="font-size:15px">Wisdom chip ${Object.keys(this.save.chips).length} of 15</p>`);
+    }
+    /** A friendly match against a machine that is already repaired. */
+    match(id) {
+      if (this.busy) return;
+      this.busy = 1;
+      this.rematch = id;
+      this.sound.sfx("get");
+      this.ui.cover(true);
+      setTimeout(() => {
+        this.enter(id, "start");
+        this.toRetry();
+        this.ui.refresh();
+        this.ui.cover(false);
+        this.busy = 0;
+        this.ui.card("Friendly match", MATCH[id].name);
+      }, 320);
+    }
+    toRetry() {
+      const s = this.world.retry.clone();
+      this.player.reset(s, Math.PI);
+      this.check = s.clone();
+      this.cam.yaw = 0;
+      this.cam.snap = true;
+    }
+    matchWon(id, t) {
+      const M2 = this.save.match ||= {}, old = M2[id], first = !old;
+      if (first || t < old) M2[id] = t;
+      const say = `<p style="font-size:20px">${t.toFixed(0)} seconds.${first ? "" : t < old ? " That is your new best!" : ` Your best is ${old.toFixed(0)}.`}</p>`;
+      this.sound.cheer(6, 1);
+      const home = () => this.travel("hub");
+      if (first) this.prize("re_" + id, "A fair win", say, this.player.pos, "Back to town", home);
+      else {
+        this.save.bolts += 25;
+        this.store();
+        this.ui.got("A fair win", say + "<p>25 bolts for a good show.</p>", "Back to town", home);
+      }
+    }
+    /** Amber given as a thank-you. */
+    prize(k, title, body, pos, btn, done) {
+      const n = percent(this.save);
+      this.save.amber[k] = 1;
+      this.player.forms.gain(0.35);
+      this.store();
+      this.sound.sfx("get");
+      this.fx.confetti(V(pos.x, pos.y + 1.6, pos.z), 44);
+      this.ui.refresh();
+      void n;
+      this.ui.got(title, `${body}<p class="wal"><i class="amb"></i>One piece of amber. You have ${this.amberLeft()} to spend in your journal.</p>`, btn, done);
     }
     gotCore(id) {
       if (id === "tower") {
@@ -56193,9 +57047,7 @@ varying vec3 vWp,vWn;varying float vR;uniform sampler2D tA,tE;uniform vec3 cA,cB
       setTimeout(() => {
         if (b) {
           this.enter(this.level, "start");
-          const s = this.world.retry.clone();
-          this.player.reset(s, Math.PI);
-          this.check = s.clone();
+          this.toRetry();
         } else {
           p.reset(this.check.clone().setY(this.check.y + 0.3), p.yaw);
         }
@@ -56267,6 +57119,7 @@ varying vec3 vWp,vWn;varying float vR;uniform sampler2D tA,tE;uniform vec3 cA,cB
       const s = this.save, w = this.world;
       if (!w) return { text: "", pts: [] };
       if (w.goal) return w.goal();
+      if (this.rematch && !this.boss) return { text: `${MATCH[this.level]?.name || "Your friend"} is waiting in the arena`, pts: [w.arena] };
       const port = (id) => w.ents.find((e) => e.to === id)?.pos, P2 = (...a) => a.filter(Boolean);
       if (this.boss) return { text: this.boss.info.hint, pts: [] };
       if (this.level === "hub") {
@@ -56443,7 +57296,10 @@ varying vec3 vWp,vWn;varying float vR;uniform sampler2D tA,tE;uniform vec3 cA,cB
         c.lx = damp2(c.lx || 0, p.vel.x * 0.11, 2.2, dt);
         c.lz = damp2(c.lz || 0, p.vel.z * 0.11, 2.2, dt);
         c.dip = damp2(c.dip || 0, 0, 9, dt);
-        const t = V(p.pos.x + c.lx, c.ty - c.dip, p.pos.z + c.lz), d = V(), way2 = (q) => d.set(Math.sin(c.yaw) * Math.cos(q), Math.sin(q), Math.cos(c.yaw) * Math.cos(q)), room = (q) => this.world.phys.ray(t, way2(q), far + 0.4) - 0.4;
+        const t = V(p.pos.x + c.lx, c.ty - c.dip, p.pos.z + c.lz), d = V(), way2 = (q) => d.set(Math.sin(c.yaw) * Math.cos(q), Math.sin(q), Math.cos(c.yaw) * Math.cos(q)), wall = this.boss && this.world.gatePt ? this.world.gatePt.z - 1.8 : 1e9, room = (q) => {
+          const r = this.world.phys.ray(t, way2(q), far + 0.4) - 0.4;
+          return d.z > 0.01 && t.z < wall ? Math.min(r, (wall - t.z) / d.z) : r;
+        };
         if ((c.lt = (c.lt || 0) - dt) < 0 || c.snap) {
           c.lt = 0.12;
           let up = 0, best = room(c.pitch);
@@ -56524,11 +57380,32 @@ varying vec3 vWp,vWn;varying float vR;uniform sampler2D tA,tE;uniform vec3 cA,cB
       this.air.near(this.camera.position, this.r.domElement.height * 0.9);
       U.me.value.copy(this.player.pos);
       this.post.render(this.scene, this.camera, this.time);
+      if (this.snap) {
+        const f = this.snap;
+        this.snap = null;
+        f();
+      }
       if (this.running) {
         const show = !this.frozen && !this.halted && !this.ui.queue && !this.boss;
         const p = this.player.pos;
-        this.ui.marker(show ? (this.gp || []).map((q) => ({ pos: q, d: q.distanceTo(p) })) : [], this.camera, this.W, this.H);
+        const am = show && this.sense(p);
+        this.ui.marker(show ? [...(this.gp || []).map((q) => ({ pos: q, d: q.distanceTo(p) })), ...am ? [{ pos: am, d: am.distanceTo(p), am: 1 }] : []] : [], this.camera, this.W, this.H);
       }
+    }
+    /** Treasure sense: where the nearest buried amber lies. */
+    sense(p) {
+      const l = this.save.skill?.sense, L = l && this.world?.dig?.items;
+      if (!L) return null;
+      let b = null, bd = l > 1 ? 999 : 45;
+      for (const q of L) {
+        if (q.kind !== "amber") continue;
+        const d = Math.hypot(q.x - p.x, q.z - p.z);
+        if (d < bd) {
+          bd = d;
+          b = q;
+        }
+      }
+      return b ? (this.sv ||= V()).set(b.x, b.y - 1.5, b.z) : null;
     }
     loop(t) {
       requestAnimationFrame((q) => this.loop(q));
@@ -56589,6 +57466,7 @@ varying vec3 vWp,vWn;varying float vR;uniform sampler2D tA,tE;uniform vec3 cA,cB
       g.save = state.save;
     }
     window.__game = g;
+    g.S = { SORT, LINE, PHOTO };
     const at = g.save.level;
     g.enter("hub", "start");
     g.save.level = at;

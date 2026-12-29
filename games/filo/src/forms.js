@@ -42,7 +42,7 @@ export class Forms {
   list() { const c = this.g.save.cores; return Object.keys(FORMS).filter((k) => c[FORMS[k].from]); }
   get long() { return 14 + 4 * (this.g.save.skill?.form || 0); }
   /** Light gathers in the filament from everything good Filo does. */
-  gain(n) { const s = this.g.save; if (this.id || !this.list().length) return; const o = s.power || 0; s.power = Math.min(1, o + n); if (o < 1 && s.power >= 1) { this.g.sound.sfx('full'); this.g.fx.ring(this.p.pos.x, this.p.pos.y, this.p.pos.z, 3, '#ffd257', 0.6); this.g.ui.tip('Your filament is full!', `Press ${this.g.input.key('form')} to change form`); } }
+  gain(n) { const s = this.g.save; if (this.id || !this.list().length) return; const o = s.power || 0; s.power = Math.min(1, o + n * (1 + (s.skill?.fill || 0) * 0.35)); if (o < 1 && s.power >= 1) { this.g.sound.sfx('full'); this.g.fx.ring(this.p.pos.x, this.p.pos.y, this.p.pos.z, 3, '#ffd257', 0.6); this.g.ui.tip('Your filament is full!', `Press ${this.g.input.key('form')} to change form`); } }
   press(pick) {
     const { g, p } = this, L = this.list(); if (!L.length || p.napping || g.frozen || this.mt > 0) return; if (pick && !L.includes(pick)) return; if (p.cannon || p.shotT || p.hang || p.rail || p.swing || p.zip) return;
     if (this.id) { const n = pick || L[(L.indexOf(this.id) + 1) % L.length]; if (n !== this.id) this.start(n, true); return; } if ((g.save.power || 0) < 1) { g.sound.sfx('nope'); g.ui.toast('Your filament is not full yet. Collect bolts, dig and repair machines'); return; } this.start(pick || (L.includes(g.save.form) ? g.save.form : L[L.length - 1]), false);

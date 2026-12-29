@@ -18,7 +18,7 @@ export class World {
   }
   /** Shapes the landscape. `fn` lists hills, cliffs, rivers and roads. */
   terrain(size, sea, fn) {
-    const T = this.T, L = new Land(T.seed, size, sea); T.sea0 = sea; fn(L); L.build(T.ground); this.land = this.phys.land = L; this.killY = sea - 30; this.kit.land = L;
+    const T = this.T, L = new Land(T.seed, size, sea); T.sea0 = sea; fn(L); if (T.floor) { const [fx, fz, fr, fy] = T.floor; /* keep the soil below a built floor */ L.ops.push({ x: fx, z: fz, r: fr, f: (px, pz, h) => { const d = Math.hypot(px - fx, pz - fz); return d >= fr - 0.3 ? h : Math.min(h, lerp(fy - 0.35, h, clamp((d - fr + 1.4) / 1.1, 0, 1))); } }); } L.build(T.ground); this.land = this.phys.land = L; this.killY = sea - 30; this.kit.land = L;
     this.landMat = landMaterial(T, this.tile); this.root.add(this.landMesh = L.mesh(this.landMat, this.g.q === 'high' ? 4 : this.g.q === 'mid' ? 2 : 0)); this.hm = L.texture(); return L;
   }
   h(x, z) { return this.land ? this.land.h(x, z) : 0; }

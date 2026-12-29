@@ -31,7 +31,7 @@ export class Player {
   reset(p, yaw = 0) {
     this.forms?.end(true);
     this.pos.copy(p); this.vel.set(0, 0, 0); this.n.set(0, 1, 0); this.yaw = yaw;
-    Object.assign(this, { grounded: false, ground: null, coyote: 0, buffer: 0, airJumps: 1, airDash: true, flip: 0, flipK: 0, flipD: 0.46, atk: null, atkQ: 0, comboN: 0, comboT: 0, whole: 0, whirl: 0, whirlCd: 0, zip: null, dash: 0, dashCd: 0, rolling: false, rollT: 0, slam: 0, slamT: 9, slamNext: 0, charge: 0, inv: 0, hurtT: 0, swing: null, rail: null, railCd: 0, hang: null, hangCd: 0, cannon: null, shotT: null, gliding: false, wall: null, held: null, squash: 1, lock: 0, safeT: 0, napping: false, ripT: 0, blip: 0, landT: 0, landK: 0, throwT: 0, lift: 0, idle: 0, skid: 0, sliding: false, swim: false, long: false, chainN: 0, chainT: 0, accel: 0, foe: null, short: false, wasGl: false });
+    Object.assign(this, { pose: 0, grounded: false, ground: null, coyote: 0, buffer: 0, airJumps: 1, airDash: true, flip: 0, flipK: 0, flipD: 0.46, atk: null, atkQ: 0, comboN: 0, comboT: 0, whole: 0, whirl: 0, whirlCd: 0, zip: null, dash: 0, dashCd: 0, rolling: false, rollT: 0, slam: 0, slamT: 9, slamNext: 0, charge: 0, inv: 0, hurtT: 0, swing: null, rail: null, railCd: 0, hang: null, hangCd: 0, cannon: null, shotT: null, gliding: false, wall: null, held: null, squash: 1, lock: 0, safeT: 0, napping: false, ripT: 0, blip: 0, landT: 0, landK: 0, throwT: 0, lift: 0, idle: 0, skid: 0, sliding: false, swim: false, long: false, chainN: 0, chainT: 0, accel: 0, foe: null, short: false, wasGl: false });
     this.safe = p.clone(); this.tail.forEach((n, i) => { n.p.set(p.x, p.y + 0.6 - i * 0.02, p.z - 0.3 - i * 0.1); n.o.copy(n.p); }); this.trail.clear(); this.m.root.visible = true;
   }
   hurt(n = 1, from = null, force = 7) {
@@ -53,6 +53,7 @@ export class Player {
     if (this.grounded && this.ground?.dynamic) { const c = this.ground, d = c.delta; if (d.yaw) { const s = Math.sin(d.yaw), k = Math.cos(d.yaw), x = p.x - c.c.x + d.x, z = p.z - c.c.z + d.z; p.x = c.c.x + x * k + z * s; p.z = c.c.z - x * s + z * k; this.yaw += d.yaw; } else { p.x += d.x; p.z += d.z; } p.y += d.y; }
     let ix = 0, iz = 0, mag = 0; if (ctl) { const s = Math.sin(g.cam.yaw), c = Math.cos(g.cam.yaw); ix = -s * I.my + c * I.mx; iz = -c * I.my - s * I.mx; mag = Math.min(1, Math.hypot(ix, iz)); }
     this.moving = mag > 0.1; this.idle = this.moving || !this.grounded ? 0 : this.idle + dt; if (ctl && I.take('jump')) this.buffer = 0.16; const held = ctl && (I.down.jump || I.bot?.glide);
+    if (this.pose > 0) { this.pose -= dt; this.vel.set(0, 0, 0); this.animate(dt, 0); return; }
     if (w.ride) { w.ride.drive(this, dt); if (w === g.world) this.animate(dt, 0); return; }
     if (ctl) { if (I.take('form')) this.forms.press(); for (const [k, f] of [['form1', 'iron'], ['form2', 'steam'], ['form3', 'turbo']]) if (I.take(k)) this.forms.press(f); } this.puffing = false; this.forms.update(dt); if (this.forms.mt > 0) { this.vel.set(0, 0, 0); this.atk = null; for (const k of ['act', 'dash', 'slam', 'tool']) I.take(k); this.whole = -9; this.animate(dt, 0); return; }
     this.foe = w.findFoe(this, 9, this.moving ? Math.atan2(ix, iz) : this.yaw, 1.9);

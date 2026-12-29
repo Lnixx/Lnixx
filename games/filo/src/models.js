@@ -55,6 +55,11 @@ const NPC = {
     const e = eyes(r, 0, 2.0, 0.55, 1); mk(r, rb(0.08, 0.5, 0.12, 0.03), steel(), -0.52, 1.1, 0.6); mk(r, rb(0.08, 0.35, 0.12, 0.03), steel(), -0.52, 1.72, 0.6);
     for (const [x, y, k] of [[0.2, 1.1, '#ff7a59'], [0.42, 0.85, '#ffd257'], [0.05, 0.75, '#5f7bff']]) mk(r, rb(0.16, 0.16, 0.05, 0.04), mat(k), x, y, 0.57); const h = grp(r, 0, 2.6, 0); mk(h, rb(0.9, 0.12, 0.7, 0.05), mat('#f2fbff'), 0, 0, 0); return { eyes: e, bob: h, top: 2.8 };
   },
+  squint(r) { // Squint, the telescope who is good at far away
+    for (let i = 0; i < 3; i++) { const a = i / 3 * TAU + 0.5; mk(r, cy(0.05, 0.07, 1.5, 8), mat('#6b4226', 0.6), Math.sin(a) * 0.4, 0.68, Math.cos(a) * 0.4, Math.cos(a) * 0.5, 0, -Math.sin(a) * 0.5); } mk(r, sp(0.2, 18, 12), steel('#e8b04a'), 0, 1.36, 0);
+    const b = grp(r, 0, 1.75, 0), t = grp(b); t.rotation.x = -0.42; mk(t, cy(0.42, 0.36, 1.5, 28), mat('#4b3f8f', 0.35), 0, 0, 0, Math.PI / 2); mk(t, cy(0.5, 0.46, 0.34, 28), steel('#e8b04a'), 0, 0, 0.78, Math.PI / 2); mk(t, tor(0.4, 0.05), steel('#e8b04a'), 0, 0, 0.05); mk(t, cy(0.2, 0.28, 0.5, 22), steel('#e8b04a'), 0, 0, -0.95, Math.PI / 2); mk(t, cy(0.4, 0.4, 0.05, 28), mat('#171a2b', 0.15), 0, 0, 0.94, Math.PI / 2);
+    for (let i = 0; i < 7; i++) mk(t, sp(0.03 + (i % 3) * 0.012, 8, 6), glow('#fff6cf'), Math.sin(i * 2.1) * 0.42, Math.cos(i * 2.1) * 0.4, -0.5 + i * 0.15, 0, 0, 0, false); const e = eyes(t, 0, 0, 0.99, 0.62, { visor: false }); return { eyes: e, bob: b, top: 2.6 };
+  },
   whirl(r) { // Whirl, the washing machine
     mk(r, rb(1.5, 1.75, 1.3, 0.16, 3), mat('#f4f6fb', 0.35), 0, 0.95, 0); mk(r, rb(1.52, 0.4, 1.32, 0.1), mat('#5b7cfa'), 0, 1.66, 0); const e = eyes(r, 0, 1.66, 0.67, 0.72);
     mk(r, tor(0.46, 0.08), steel(), 0, 0.8, 0.68); mk(r, cy(0.44, 0.44, 0.08, 26), mat('#1d3557', 0.2), 0, 0.8, 0.64, Math.PI / 2); const s = grp(r, 0, 0.8, 0.72);

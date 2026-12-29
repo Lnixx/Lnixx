@@ -2,7 +2,7 @@
 // One storm, five mistakes: each big machine did one thing wrong that night and
 // hid it, and Dial, who tells the story, hid one too.
 export const WHO = {
-  Filo: '#ff7a2b', Dial: '#b3262e', Toasty: '#e07a4a', Needle: '#a8721c', Brrr: '#2f8f7f', Fizz: '#d63f7e', Whirl: '#4465df', Stub: '#b98100', Tally: '#40476b', Beep: '#d8404f', Click: '#6b5136', Grabbus: '#b87500', Boilover: '#b34d1c', Overwind: '#2453c9', Surge: '#2c6f8f',
+  Filo: '#ff7a2b', Dial: '#b3262e', Toasty: '#e07a4a', Needle: '#a8721c', Brrr: '#2f8f7f', Fizz: '#d63f7e', Whirl: '#4465df', Stub: '#b98100', Tally: '#40476b', Beep: '#d8404f', Click: '#6b5136', Grabbus: '#b87500', Boilover: '#b34d1c', Overwind: '#2453c9', Surge: '#2c6f8f', Trundle: '#a8362b', Squint: '#5a4b9c',
 };
 // The story in one breath: every night a great machine said good night to every
 // window. One night it could not find the last one, and it was afraid.
@@ -132,6 +132,7 @@ export const CAPSULES = {
 export const SKILLS = {
   dig: { name: 'Heavy plug', text: 'Every blow digs wider and deeper.', cost: [2, 4] }, pull: { name: 'Bolt magnet', text: 'Bolts fly to you from further away.', cost: [2, 3] }, form: { name: 'Bright filament', text: 'Bulb forms last longer.', cost: [3, 5] },
   rock: { name: 'Strong arms', text: 'Thrown rocks hit harder and burst wider.', cost: [2, 4] }, calm: { name: 'Steady hands', text: 'Time slows for longer after a perfect dodge.', cost: [3] }, glide: { name: 'Wide shade', text: 'Glide further and fall more slowly.', cost: [3] }, cell: { name: 'Spare cell', text: 'One more battery cell.', cost: [4, 6] },
+  fill: { name: 'Quick filament', text: 'Your filament fills up faster, so you change form more often.', cost: [2, 3] }, sense: { name: 'Treasure sense', text: 'A marker shows the nearest buried amber. Level two sees across the whole land.', cost: [2, 4] },
 };
 
 /** What each cave teaches: [fact, wisdom]. */
@@ -142,3 +143,41 @@ export const CAVE = {
   xgear: ['Belts, gears and levers trade speed for strength. No machine ever gives you both for free.', 'When the ground moves backwards, standing still is losing. Keep taking small steps.'],
   xtower: ['On the Moon you weigh about one sixth of what you weigh on Earth, but you are still exactly as much you.', 'The world may pull on you lightly or heavily. What you are made of stays the same.'],
 };
+
+/** Favours: who asks, what they say, and what you learn. */
+export const QUESTS = {
+  hub: { who: 'Click', name: 'Five pictures', todo: 'Take a photo in the golden circle of every land, then show Click.', wise: 'Photography means drawing with light. Keep pictures of the good days. You will want them on the dark ones.',
+    first: [['Click', 'Hold still. Click! I keep pictures, so that we do not forget.'], ['Click', 'This one is my favourite. It is Surge on the hill at bedtime, counting windows. Look at its face. It is not proud. It is happy.'], ['Click', 'The corner is torn off. That was the last window in the row. I wish I could remember whose it was.']],
+    ask: [['Click', 'My legs are too short to travel, and my album has five empty pages. One for every land.'], ['Click', 'Would you take the pictures for me? Look for the golden circles with a camera sign.']],
+    end: [['Click', 'Oh! Oh, look at them. The canyon. The lagoon. And you, in every single one.'], ['Click', 'I have taken ten thousand pictures and I was never in any of them. Thank you for showing me the island.']] },
+  ferro: { who: 'Needle', name: 'The missing points', todo: 'Find N, E and W for Needle. Each one lies exactly where its name says.', wise: 'The whole Earth is one enormous magnet, and every compass on it agrees. If you know your direction, you are never completely lost.',
+    first: [['Needle', 'I am a compass. I point north whether anybody likes it or not.'], ['Needle', 'Magnets have two poles. Different poles pull together. Same poles push apart.']],
+    ask: [['Needle', 'The storm blew the letters off my face! I still have my S. But N, E and W are gone.'], ['Needle', 'They will have landed where they belong. N in the far north, E in the far east, W in the far west. Will you look?']],
+    end: [['Needle', 'North! East! West! I can tell everybody where they are again.'], ['Needle', 'I was so ashamed of my empty face that I stopped helping. What a waste. Nobody minded but me.']] },
+  litmus: { who: 'Fizz', name: 'Acid or base?', todo: 'Get 8 of 10 right in the sorting game with Fizz.', wise: 'Mix an acid and a base with care and they calm each other down. Two difficult things can make one gentle thing.',
+    first: [['Fizz', 'Bubbles! Want to know why soda and vinegar fizz? They make carbon dioxide, the same gas as in fizzy drinks!'], ['Fizz', 'Try this at home with a grown-up: a spoon of baking soda, a splash of vinegar. Whoosh!']],
+    ask: [['Fizz', 'All the labels fell off my bottles! Acid here, base there, what a muddle. Help me sort them, quick quick quick!']] },
+  gear: { who: 'Stub', name: 'One long line', todo: 'Run through all of the rings before the ink runs dry. Talk to Stub to start.', wise: 'Even the longest line is drawn one small step at a time.',
+    first: [['Stub', 'Every bridge begins as a line drawn by something small like me.'], ['Stub', 'Look for triangles, friend. Push a square and it leans over. A triangle cannot change shape unless a side breaks.']],
+    ask: [['Stub', 'I want to draw one line around the whole of Blueprint Heights. But I am down to my last centimetre.'], ['Stub', 'Could your feet be my pencil? Run through the rings. Quickly, before the ink dries!']],
+    again: [['Stub', 'Another line? Splendid! Ready, steady…']] },
+  tower: { who: 'Squint', name: 'Stars in one line', todo: 'Help Squint draw three star pictures without lifting the pen.', wise: 'Start in the right place and an impossible thing becomes easy. Leonhard Euler found that rule about 300 years ago, by thinking about seven bridges.', top: 3.4,
+    first: [['Squint', 'Hush! I am looking at the past. That little star is so far away that its light set out before anybody built this tower.'], ['Squint', 'I am a telescope. I am very good at far away, and very bad at right here.']],
+    ask: [['Squint', 'I want to draw star pictures in one single line, never lifting my pen, never going over a line twice. I always get stuck!'], ['Squint', 'Perhaps you can see what I cannot. Will you try?']] },
+};
+/** Fizz's bottles: name, a(cid) or b(ase), why. */
+export const SORT = [
+  ['Lemon juice', 'a', 'Citric acid makes it sour.'], ['Soapy water', 'b', 'That is why it feels slippery.'], ['Vinegar', 'a', 'Sour, so it is an acid: acetic acid.'], ['Baking soda in water', 'b', 'A gentle base. It fizzes with acids.'], ['Cola', 'a', 'Sugar hides how sour it really is.'], ['Toothpaste', 'b', 'It calms the acid that harms teeth.'],
+  ['Tomato juice', 'a', 'A mild one.'], ['Sea water', 'b', 'Only just, but it is.'], ['Orange juice', 'a', 'Citric acid again.'], ['Limewater', 'b', 'Blow bubbles in it and it turns cloudy.'], ['Black coffee', 'a', 'A mild acid.'], ['Yoghurt', 'a', 'Lactic acid gives it that tang.'], ['Stomach tablet', 'b', 'It calms the acid in a sore stomach.'], ['Rain water', 'a', 'Air dissolves in it and makes it slightly sour.'], ['Wood ash in water', 'b', 'Long ago, soap was made with it.'], ['Apple juice', 'a', 'Malic acid, named after the apple.'], ['Oven cleaner', 'b', 'A very strong base. Never touch it.'],
+];
+export const ALBUM = { hub: 'Socket Town from the high hill. Every light down there belongs to somebody.', ferro: 'Ferro Canyon. It took water and wind a very long time to make something this beautiful.', litmus: 'Litmus Lagoon. The colours tell you what the water is feeling.', gear: 'Blueprint Heights. Somebody imagined every single wheel before it turned.', tower: 'The Star Tower. The highest places begin on the ground.' };
+/** Lamp shades: key, name, colour, metal, price in bolts. */
+export const SHADES = [['teal', 'Harbour green', '#0f8f84', 0.05, 0], ['cherry', 'Cherry', '#c4262c', 0.05, 40], ['sun', 'Morning sun', '#f2a81d', 0.05, 40], ['night', 'Midnight', '#26357f', 0.1, 60], ['mint', 'Mint ice', '#9fe6cb', 0, 60], ['violet', 'Evening violet', '#7a4fc4', 0.05, 80], ['copper', 'Old copper', '#c97a45', 0.95, 120], ['silver', 'Moon silver', '#dfe6ee', 1, 160], ['gold', 'Pure gold', '#ffc53d', 1, 1]];
+/** Friendly matches: the great machines again, faster, for fun. */
+export const MATCH = {
+  ferro: { name: 'Grabbus', offer: 'Shall we have a friendly match? I promise to let go afterwards!', intro: [['Grabbus', 'A match! Just for fun! I have been practising my swing. Ready, little one?']], end: [['Grabbus', 'Ha! You beat me fairly, and my arm does not hurt at all. Winning is nice. Playing is nicer.']] },
+  litmus: { name: 'Boilover', offer: 'Do you fancy a match? I am perfectly calm. This is my actual calm voice.', intro: [['Boilover', 'I shall steam a little. It is only sport! Tell me if it gets too hot.']], end: [['Boilover', 'Hoo! I lost, and look: I am not even simmering. Come and have some tea.']] },
+  gear: { name: 'Overwind', offer: 'Would you care for a match? I have not planned it to the second. Not quite.', intro: [['Overwind', 'I shall run a little fast today. On purpose, for once!']], end: [['Overwind', 'Beaten! How delightful. I shall write it down as the best mistake of the week.']] },
+  tower: { name: 'Surge', offer: 'Would you like a match under the stars? I will be back in time to count the windows.', intro: [['Surge', 'All four hundred and twelve are watching. Let us give them a good show!']], end: [['Surge', 'Well played, little lamp. When you were lost I thought the dark had won. It never stood a chance.']], mid1: [['Grabbus', 'I am cheering for both of you! Catch!']], mid2: [['Boilover', 'Acid or base, Filo! Take a breath, then throw!']], mid3: [['Overwind', 'The lightning rods, Filo! Take your time. Well. Not too much time.']] },
+};
+export const MAD = { ferro: ['Grabbus swings!', 'Stay out of the red ring while the magnet goes round'], litmus: ['Boilover is bubbling over!', 'Step into the gaps between the steam rings'], gear: ['Overwind is overwound!', 'Its hands change direction. Listen for the bell'], tower: ['Surge is overloading!', 'Lightning strikes in a circle. Slip through the gap'] };
