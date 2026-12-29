@@ -122,7 +122,7 @@ function ferro(w, g) {
   w.socket(-25.5, 11.4, -10.4, { side: 0.7 }); w.socket(-31.5, 12, -17.4, { side: 0.7 }); w.socket(-37.5, 12.6, -24.4, { side: 0.7 }); w.fuse(2, -47.5, 5, -34.5, ...S.FUSE.ferro[2]); w.enemy('buzzer', -43.5, null, -34); say(-21.6, 1.8, 1, () => `Three sockets, one long gap. Swing forward, let go with ${KEY(g, 'jump')} at the top, then plug into the next with ${KEY(g, 'act')}. If you fall, a path leads back up.`); w.checkpoint(-17, 4, 1.4);
   w.rail([[-49, 9, -29], [-56, 11, -14], [-55, 10, 4], [-48, 8, 16]], { oneWay: true }); for (const [x, y, z] of [[-25.5, 5.8, -10.4], [-31.5, 6.4, -17.4], [-37.5, 7, -24.4]]) w.boltLine(x + 0.8, y, z + 1, x - 0.8, y, z - 1, 3, -0.3);
   w.brawl('a', -33, -17, 10, [['nutty', 5], ['popper', 2, 'nutty', 2], ['rammer', 1, 'stomper', 1]]); w.cannon(-24.4, -2, -24, [-19.5, 4, -1], {});
-  caveDoor(w, 42, 12, 0, 'xferro', '#ffb84a'); caveDoor(w, -2, 70, 2.75, 'cart', '#ff8a4a');
+  caveDoor(w, 32, 28, 3.14, 'xferro', '#ffb84a'); caveDoor(w, -2, 70, 2.75, 'cart', '#ff8a4a');
   // Copper chimney: wall jumps
   K.wall(12.4, 0.1, -6, 0.9, 13, 4, { grip: true }); K.wall(16, 0.1, -6, 0.9, 9.6, 4, { grip: true }); K.plat(17.7, 9.8, -6, 3.2, 4.4, { h: 0.8, bare: true, color: '#d98a55' }); w.chip(1, 24, 9.8, -6); w.boltLine(14.2, 2, -6, 14.2, 8, -6, 4); say(8.6, -1.6, 0.6, () => `Ribbed copper gives grip. Jump at it, then press ${KEY(g, 'jump')} to bounce from wall to wall.`);
   // Secrets
@@ -197,7 +197,7 @@ function gear(w, g) {
   const fa = w.fuse(0, -43, 5, 49.6, ...S.FUSE.gear[0], { locked: true }); circuit(w, g, -36, 5, 42.4, () => fa.unlock(), g.save.fuses.gear[0]); say(-28.4, 48.4, 1.4, () => `Stand on a tile and press ${KEY(g, 'act')} to turn it. Lead the current from the battery to the lamp.`); on('pencil', -45, 35.4, 6, '#2a6f97');
   // B: gears and pistons up the cliff
   say(28, 25.4, 0.9, 'Two gears that touch always turn opposite ways. Step on, let them carry you, and step off in time.'); w.gearPlat(38, 4, 11, 3.6, 0.55); w.gearPlat(45.6, 6, 8.4, 3.6, -0.55, { color: '#c98a4a', top: '#ffe0b0' }); w.mover([[47, 6.6, 0], [47, 13, 0]], 4.4, 4.4, { speed: 3.4, wait: 1.6 }); w.gearPlat(39, 13.4, -3, 4, 0.7); w.fuse(1, 27.4, 15, -7.4, ...S.FUSE.gear[1]); w.sweeper(39, 13.4, -3, 3.7, -1.1, { arms: 1 }); w.boltRing(38, 4, 11, 2.4, 5); w.boltRing(45.6, 6, 8.4, 2.4, 5); w.boltLine(47, 8, 0, 47, 13, 0, 4); w.rail([[25.6, 18.4, -3], [18, 16, 8], [8, 11, 16], [0, 5.6, 25]], { oneWay: true }); w.cell(38, 2, 25); w.enemy('buzzer', 32, null, 18); K.block(39.4, 2, 25.8, 1.8, '#e2574c', 0.4);
-  caveDoor(w, 38, 2, 0.785, 'xgear', '#ffd257');
+  caveDoor(w, -14, -14, 3.53, 'xgear', '#ffd257');
   // C: trusses over three gullies. The gullies are walks, not pits
   say(-11.6, 6.4, 0.6, 'Two bridges, one is safe. Push a <b>square</b> frame and it leans over. A <b>triangle</b> cannot lean.'); let x = -19; [1, 0, 1].forEach((a, i) => { truss(w, g, x - 0.2, 4, -1.7, 9.4, a === 1); truss(w, g, x - 0.2, 4, 3.7, 9.4, a !== 1); x -= 17; if (i < 2) w.boltLine(x + 4.5, 4, -1.5, x + 4.5, 4, 3.5, 3); }); w.fuse(2, -67, 4, 1, ...S.FUSE.gear[2]); w.checkpoint(-15.6, 4, 4.4); w.enemy('leako', -49, null, 1); w.enemy('nutty', -33, null, 0); w.enemy('nutty', -31, null, 2); w.rail([[-66, 7.6, 5.4], [-60, 12, 18], [-48, 12.4, 30], [-37, 8.6, 38]], { oneWay: true }); GX.forEach((q) => { w.boltPath([[q, 14], [q, 5]], 3); w.parcel(q, null, -8); });
   // Secrets

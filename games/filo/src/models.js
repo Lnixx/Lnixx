@@ -63,7 +63,7 @@ const NPC = {
   whirl(r) { // Whirl, the washing machine
     mk(r, rb(1.5, 1.75, 1.3, 0.16, 3), mat('#f4f6fb', 0.35), 0, 0.95, 0); mk(r, rb(1.52, 0.4, 1.32, 0.1), mat('#5b7cfa'), 0, 1.66, 0); const e = eyes(r, 0, 1.66, 0.67, 0.72);
     mk(r, tor(0.46, 0.08), steel(), 0, 0.8, 0.68); mk(r, cy(0.44, 0.44, 0.08, 26), mat('#1d3557', 0.2), 0, 0.8, 0.64, Math.PI / 2); const s = grp(r, 0, 0.8, 0.72);
-    for (let i = 0; i < 6; i++) mk(s, sp(0.1 + (i % 3) * 0.03, 10, 8), mat(['#ffffff', '#ff8fb0', '#8fd3ff'][i % 3]), Math.cos(i) * 0.24, Math.sin(i) * 0.24, 0, 0, 0, 0, false).scale.z = 0.4; for (const x of [-0.5, 0.5]) mk(r, cy(0.12, 0.12, 0.12, 10), mat('#23262d'), x, 0.05, 0); return { eyes: e, spin: s, top: 2 };
+    for (let i = 0; i < 6; i++) mk(s, sp(0.1 + (i % 3) * 0.03, 10, 8), mat(['#ffffff', '#ffc45a', '#8fd3ff'][i % 3]), Math.cos(i) * 0.24, Math.sin(i) * 0.24, 0, 0, 0, 0, false).scale.z = 0.4; for (const x of [-0.5, 0.5]) mk(r, cy(0.12, 0.12, 0.12, 10), mat('#23262d'), x, 0.05, 0); return { eyes: e, spin: s, top: 2 };
   },
   tally(r) { // Tally, the exact calculator
     const b = grp(r, 0, 0.1, 0); b.rotation.x = -0.1; mk(b, rb(1.3, 2, 0.4, 0.14, 3), mat('#40476b'), 0, 1, 0); const e = eyes(b, 0, 1.62, 0.21, 1); mk(b, rb(1.08, 0.12, 0.1, 0.03), mat('#6b2f2f', 0.2), 0, 1.3, 0.2);
@@ -83,11 +83,11 @@ const NPC = {
     const n = grp(b, 0, 0, 0.21); for (const s of [1, -1]) mk(n, G('nd', () => new THREE.ConeGeometry(0.09, 0.62, 4)), mat(s > 0 ? '#e3342f' : '#2f6fe3'), 0, s * 0.31, 0, 0, 0, s > 0 ? 0 : Math.PI); for (let i = 0; i < 8; i++) mk(b, rb(0.05, i % 2 ? 0.08 : 0.16, 0.03, 0.01), mat('#2b2f3a'), Math.sin(i * TAU / 8) * 0.64, Math.cos(i * TAU / 8) * 0.64, 0.18, 0, 0, -i * TAU / 8); return { eyes: eyes(b, 0, 0.3, 0.27, 0.62), spin: n, wobble: true, top: 2.3 };
   },
   fizz(r) { // Fizz, the bubbly flask
-    const b = grp(r, 0, 0, 0); mk(b, cy(0.3, 0.95, 1.4, 28), glassMat('#e6fbff', 0.4), 0, 0.72, 0); mk(b, cy(0.62, 0.88, 0.75, 28), mat('#ff6fa8', 0.15, 0, { emissive: '#ff3d8b', emissiveIntensity: 0.25 }), 0, 0.42, 0); mk(b, cy(0.26, 0.26, 0.5, 18), glassMat('#e6fbff', 0.4), 0, 1.62, 0); mk(b, tor(0.28, 0.05), glassMat('#ffffff', 0.7), 0, 1.86, 0, Math.PI / 2); const c = grp(b, 0, 2.0, 0); mk(c, cy(0.3, 0.24, 0.3, 14), mat('#b88952', 0.9), 0, 0, 0);
+    const b = grp(r, 0, 0, 0); mk(b, cy(0.3, 0.95, 1.4, 28), glassMat('#e6fbff', 0.4), 0, 0.72, 0); mk(b, cy(0.62, 0.88, 0.75, 28), mat('#35c26b', 0.15, 0, { emissive: '#14a34a', emissiveIntensity: 0.25 }), 0, 0.42, 0); mk(b, cy(0.26, 0.26, 0.5, 18), glassMat('#e6fbff', 0.4), 0, 1.62, 0); mk(b, tor(0.28, 0.05), glassMat('#ffffff', 0.7), 0, 1.86, 0, Math.PI / 2); const c = grp(b, 0, 2.0, 0); mk(c, cy(0.3, 0.24, 0.3, 14), mat('#b88952', 0.9), 0, 0, 0);
     for (let i = 0; i < 6; i++) mk(b, sp(0.05 + (i % 3) * 0.03, 10, 8), glow('#ffd6e7'), Math.sin(i * 2) * 0.4, 0.95 + (i % 3) * 0.13, Math.cos(i * 2) * 0.35, 0, 0, 0, false); return { eyes: eyes(b, 0, 0.62, 0.76, 0.85), bob: c, top: 2.4 };
   },
   stub(r) { // Stub, the pencil that shrinks when it helps
-    const b = grp(r, 0, 0.1, 0); mk(b, cy(0.36, 0.36, 0.2, 18), mat('#f28aa0', 0.8), 0, 0.1, 0); mk(b, cy(0.38, 0.38, 0.22, 18), steel(), 0, 0.3, 0); mk(b, cy(0.36, 0.36, 1.05, 6), mat('#f2b632'), 0, 0.93, 0); mk(b, cy(0.12, 0.36, 0.42, 6), mat('#e8c99a', 0.8), 0, 1.66, 0); mk(b, cy(0.01, 0.12, 0.2, 6), mat('#2b2f3a'), 0, 1.97, 0); for (const s of [-1, 1]) { mk(r, rb(0.24, 0.12, 0.36, 0.05), mat('#2b2f3a'), s * 0.2, 0.06, 0.08); } return { eyes: eyes(b, 0, 1.12, 0.33, 0.75), bob: b, top: 2.3 };
+    const b = grp(r, 0, 0.1, 0); mk(b, cy(0.36, 0.36, 0.2, 18), mat('#c23b2e', 0.8), 0, 0.1, 0); mk(b, cy(0.38, 0.38, 0.22, 18), steel(), 0, 0.3, 0); mk(b, cy(0.36, 0.36, 1.05, 6), mat('#f2b632'), 0, 0.93, 0); mk(b, cy(0.12, 0.36, 0.42, 6), mat('#e8c99a', 0.8), 0, 1.66, 0); mk(b, cy(0.01, 0.12, 0.2, 6), mat('#2b2f3a'), 0, 1.97, 0); for (const s of [-1, 1]) { mk(r, rb(0.24, 0.12, 0.36, 0.05), mat('#2b2f3a'), s * 0.2, 0.06, 0.08); } return { eyes: eyes(b, 0, 1.12, 0.33, 0.75), bob: b, top: 2.3 };
   },
   phone(r) { // roadside phone: Dial calling from town
     mk(r, cy(0.5, 0.6, 0.2, 20), mat('#2b2f3a'), 0, 0.1, 0); mk(r, cy(0.09, 0.09, 1.3, 10), steel('#e8b04a'), 0, 0.8, 0); const b = grp(r, 0, 1.45, 0); mk(b, rb(0.62, 0.8, 0.32, 0.1, 3), mat('#b3262e', 0.3), 0, 0.2, 0); const h = grp(b, 0, 0.62, 0.1); mk(h, rb(0.72, 0.13, 0.18, 0.06), mat('#b3262e', 0.3), 0, 0.07, 0); for (const s of [-1, 1]) mk(h, cy(0.12, 0.1, 0.16, 12), mat('#b3262e', 0.3), s * 0.3, 0, 0);
