@@ -3,6 +3,7 @@
 // into a height grid that is both drawn and walked on.
 import { THREE, V, clamp, lerp, smooth, seeded } from './util.js';
 import { U } from './look.js';
+import { noiseMaps, TRI, RIM, skin } from './surface.js';
 
 const step01 = (a, b, x) => smooth((x - a) / (b - a));
 const C1 = new THREE.Color(), C2 = new THREE.Color();
@@ -108,36 +109,57 @@ function bounds(S, m) { let a = 1e9, b = -1e9, c = 1e9, d = -1e9; for (const p o
 const NOISE = 'float vh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(vh(i),vh(i+vec2(1,0)),f.x),mix(vh(i+vec2(0,1)),vh(i+vec2(1,1)),f.x),f.y);}';
 /** Ground material: patterned tops, banded cliffs, worn roads and glowing traces. */
 export function landMaterial(T, tile) {
-  const G = T.ground, m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.86, metalness: 0, envMapIntensity: 0.5 });
+  const G = T.ground, m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, metalness: 0, envMapIntensity: 0.9 }), C = (c) => ({ value: new THREE.Color(c) }), F = (v) => v.toFixed(2);
   m.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, { uTime: U.time, uPower: U.power, tA: { value: tile[0] }, tE: { value: tile[1] }, cA: { value: new THREE.Color(G.cliff[0]) }, cB: { value: new THREE.Color(G.cliff[1]) }, cC: { value: new THREE.Color(G.cliff[2] || G.cliff[0]) }, cT: { value: new THREE.Color(T.trace) }, uSea: { value: T.sea0 } });
+    const nm = noiseMaps(); Object.assign(s.uniforms, { uTime: U.time, uPower: U.power, tA: { value: tile[0] }, tE: { value: tile[1] }, tNa: { value: nm[0] }, tNb: { value: nm[1] }, uRim: RIM, cA: C(G.cliff[0]), cB: C(G.cliff[1]), cC: C(G.cliff[2] || G.cliff[0]), cS: C(G.soil || G.road), cT: C(T.trace), uSea: { value: T.sea0 } });
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float road;varying vec3 vWp,vWn;varying float vR;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvWp=position;vWn=normal;vR=road;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vWp,vWn;varying float vR;uniform sampler2D tA,tE;uniform vec3 cA,cB,cC,cT;uniform float uTime,uPower,uSea;float gSteep;${NOISE}`)
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vWp,vWn;varying float vR;uniform sampler2D tA,tE;uniform vec3 cA,cB,cC,cT,cS,uRim;uniform float uTime,uPower,uSea;uniform mat3 normalMatrix;float gSteep,gWet,gBare,sY;vec3 wN,wW;vec4 n1,n2,n3,r1,r2;${TRI}
+        float st1(float y){return texture2D(tNa,vec2(y*.052,.31)).r;}float st2(float y){return texture2D(tNa,vec2(y*.17,.73)).r;}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
-        vec3 wn=normalize(vWn);vec2 uvT=vWp.xz*vec2(1.,-1.)/13.;float gr=vn(vWp.xz*1.7)*.5+vn(vWp.xz*5.3)*.5;
-        gSteep=smoothstep(.80,.64,wn.y+(gr-.5)*.16);
-        float ta=texture2D(tA,uvT).r,tb=texture2D(tA,uvT*.21+.37).r;
-        vec3 tp=diffuseColor.rgb*mix(mix(1.,ta*1.42,${(G.pattern ?? 0.7).toFixed(2)}),.9+gr*.2,vR)*(.9+.24*tb);
-        ${T.kind === 'blueprint' ? 'float cy=vWp.y/.8,cl=min(fract(cy),1.-fract(cy)),cw=fwidth(cy);tp=mix(tp,vec3(1.),(1.-smoothstep(cw*.7,cw*1.9,cl))*.5*smoothstep(.004,.03,1.-wn.y)*(1.-vR));' : ''}
-        float wob=vn(vWp.xz*.14)*2.6+vn(vWp.xz*.75)*.5,by=(vWp.y+wob)/1.55,bi=floor(by),bf=fract(by);
-        vec3 ck=mix(cA,cB,step(.5,vh(vec2(bi,3.))));ck=mix(ck,cC,step(.8,vh(vec2(bi,8.))));
-        ck*=.78+.34*smoothstep(0.,.16,bf)-.16*smoothstep(.86,1.,bf)+(vn(vec2((vWp.x+vWp.z)*1.3,vWp.y*4.))-.5)*.2;
-        float lip=smoothstep(.0,.5,gSteep)*(1.-smoothstep(.5,1.,gSteep));
-        diffuseColor.rgb=mix(tp,ck*(.75+.5*dot(diffuseColor.rgb,vec3(.33))),gSteep)*(1.+lip*.22);
-        diffuseColor.rgb*=mix(.62,1.,smoothstep(uSea-.5,uSea+.55,vWp.y));`)
+        wN=normalize(vWn);wW=triW(wN);vec2 q=vWp.xz;n1=texture2D(tNa,q*.021);n2=texture2D(tNa,q*.13+.4);n3=texture2D(tNa,q*.62);
+        gSteep=smoothstep(.80,.67,wN.y+(n2.r-.5)*.26+(n3.r-.5)*.12);
+        // living ground: turf or moss with bare soil showing through
+        vec3 base=diffuseColor.rgb;float lum=dot(base,vec3(.3,.6,.1));vec3 turf=base*mix(.66,1.34,n2.r*.6+n3.r*.4)*mix(.86,1.12,n3.b);turf=mix(turf,vec3(lum)*vec3(1.35,1.12,.55),smoothstep(.45,.8,n1.r)*${F(G.dry ?? 0.45)});
+        float bare=smoothstep(.60,.70,n1.r*.45+n2.r*.55+(n3.r-.5)*.25)*${F(G.bare ?? 0.8)};vec3 soil=cS*mix(.55,1.2,n3.r)*mix(.62,1.,smoothstep(.02,.2,n3.a));
+        vec3 rd=base*mix(.66,1.18,n2.r*.4+n3.r*.6)*mix(.8,1.04,smoothstep(.02,.13,texture2D(tNa,q*.8).a));gBare=max(bare,vR);
+        float rut=smoothstep(.35,.95,vR);vec3 tp=mix(mix(turf,soil,bare*(1.-vR)),rd,rut);
+        vec2 uvT=q*vec2(1.,-1.)/13.;float ta=texture2D(tA,uvT).r;tp*=mix(1.,ta*1.35,${F(G.pattern ?? 0.2)}*(1.-rut));
+        // layered rock: beds of uneven thickness, cracks, dust on the ledges
+        r1=triA(vWp*vec3(.055,.09,.055),wW);r2=triA(vWp*.34+.2,wW);sY=vWp.y+(r1.r-.5)*1.5+(r2.r-.5)*.22;float a1=st1(sY),a2=st2(sY);
+        vec3 ck=mix(cA,cB,smoothstep(.34,.66,a1));ck=mix(ck,cC,smoothstep(.6,.72,a2)*.75);ck*=mix(.66,1.26,r2.r*.4+a2*.6)*mix(.5,1.,smoothstep(.0,.07,r1.a))*mix(.88,1.,smoothstep(.0,.1,r2.a));
+        ck=mix(ck,tp*.9,smoothstep(.5,.74,wN.y+(n2.r-.5)*.3)*.6);
+        float occ=.72+.28*clamp(lum/max(.02,dot(base,vec3(.3,.6,.1))),0.,1.);
+        diffuseColor.rgb=mix(tp,ck*occ,gSteep);
+        gWet=1.-smoothstep(uSea+.05,uSea+.9+n2.r*.5,vWp.y);diffuseColor.rgb*=mix(1.,.45,gWet);`)
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(mix(.98,.86,max(gBare,gSteep))-n3.g*.12,.28,gWet);')
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+        {vec3 f1,c1,f2,c2;triB(vWp*.62,wW,f1,c1);triB(vWp*.19+.3,wW,f2,c2);float e=.06,dg=(st1(sY+e*2.)-st1(sY-e*2.))*1.6+(st2(sY+e)-st2(sY-e))*1.8;
+          vec3 g=f1*mix(.7,.35,gSteep)+c1*mix(.3+.25*gBare,.4,gSteep)+c2*mix(.3,.85,gSteep);g.y-=dg*gSteep*gSteep*1.9;g-=wN*dot(g,wN);normal=normalize(normal-normalMatrix*g);}`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-        float pw=pow(.5+.5*sin(length(vWp.xz)*.3-uTime*2.2),5.);totalEmissiveRadiance+=cT*texture2D(tE,uvT).r*uPower*(.3+1.7*pw)*(1.-gSteep)*(1.-vR)*${(G.traces ?? 1).toFixed(2)};`);
+        float pw=pow(.5+.5*sin(length(vWp.xz)*.3-uTime*2.2),5.);totalEmissiveRadiance+=cT*texture2D(tE,uvT).r*uPower*(.25+2.4*pw)*(1.-gSteep)*(1.-vR)*${F(G.traces ?? 1)};
+        {float fr=pow(1.-clamp(dot(normalize(vViewPosition),normal),0.,1.),4.);totalEmissiveRadiance+=uRim*diffuseColor.rgb*fr*.35;}`);
   };
   return m;
 }
 
+/** Loose stones, gathered where rock meets ground and along the roads. */
+export function stones(land, T, floors = []) {
+  const G = T.ground, g = new THREE.IcosahedronGeometry(1, 2), p = g.attributes.position, v = V(); for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); const k = 0.74 + 0.5 * land.fbm(v.x * 1.3 + 40, v.y * 1.3 + v.z * 1.7 + 40); p.setXYZ(i, v.x * k, v.y * k * 0.72, v.z * k * 0.86); } g.computeVertexNormals();
+  const m = skin(new THREE.MeshStandardMaterial({ roughness: 0.9 }), 'rough'), R = seeded(123), L = [], n = V(); for (let i = 0; i < 9000 && L.length < 620; i++) { const x = (R() * 2 - 1) * (land.S - 6), z = (R() * 2 - 1) * (land.S - 6), h = land.h(x, z); if (h < land.sea - 0.6) continue; const ny = land.n(x, z, n).y; let foot = 0; for (let a = 0; a < 6; a++) foot = Math.max(foot, land.h(x + Math.sin(a) * 2.4, z + Math.cos(a) * 2.4) - h); const rd = land.onRoad(x, z); if (ny < 0.72 || rd > 0.5) continue; if (foot < 1.7 && !(rd > 0.02 && R() < 0.4) && R() > 0.05) continue; if (land.keep.some((k) => Math.hypot(k.x - x, k.z - z) < k.r * 0.8) || floors.some((k) => Math.hypot(k.x - x, k.z - z) < k.r)) continue; L.push([x, h, z, (0.07 + R() * R() * 0.3) * (foot > 2 ? 1.25 : 1), R()]); }
+  const im = new THREE.InstancedMesh(g, m, L.length || 1), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), cols = G.cliff.map((c) => new THREE.Color(c)); L.forEach(([x, h, z, s, c], i) => { im.setMatrixAt(i, M.compose(V(x, h + s * 0.2, z), Q.setFromEuler(E.set(c * 3, c * 40, c * 5)), V(s * (0.8 + c * 0.6), s, s))); im.setColorAt(i, C2.copy(cols[i % cols.length]).multiplyScalar(0.7 + c * 0.5)); }); im.castShadow = im.receiveShadow = true; im.frustumCulled = false; return im;
+}
+
 /** Tufts that sway in the wind and bend away from Filo. */
-export function grass(land, G, quality) {
-  const g = new THREE.Group(), pos = [], col = [], nor = [], B = G.blades || { n: 5, h: 0.62, w: 0.07, lean: 0.24 }; for (let i = 0; i < B.n; i++) { const a = i / B.n * Math.PI * 2 + 0.4, x = Math.sin(a), z = Math.cos(a), h = B.h * (0.7 + (i * 37 % 10) / 18), r = 0.07, sx = z * B.w, sz = -x * B.w; pos.push(x * r - sx, 0, z * r - sz, x * r + sx, 0, z * r + sz, x * (r + B.lean * h), h, z * (r + B.lean * h)); col.push(0.55, 0.55, 0.55, 0.55, 0.55, 0.55, 1.25, 1.25, 1.25); for (let k = 0; k < 3; k++) nor.push(0, 1, 0); }
+export function grass(land, G, quality, floors = []) {
+  const g = new THREE.Group(), pos = [], col = [], nor = [], B = { n: 9, h: 0.44, w: 0.032, lean: 0.5, ...G.blades };
+  for (let i = 0; i < B.n; i++) { const a = i * 2.4 + 0.3, x = Math.sin(a), z = Math.cos(a), h = B.h * (0.55 + (i * 37 % 10) / 14), r = 0.03 + (i % 5) * 0.075, sx = z * B.w, sz = -x * B.w, P = (t, s) => { const o = r + B.lean * h * t * t, k = 1 - t * 0.55; return [x * o + sx * s * k, h * t * (1 - 0.12 * t), z * o + sz * s * k]; }, c = (t) => { const v = 0.34 + 0.95 * t; col.push(v, v, v * 0.92); };
+    for (const [u, v, w, tu, tv, tw] of [[P(0, -1), P(0, 1), P(0.55, 1), 0, 0, 0.55], [P(0, -1), P(0.55, 1), P(0.55, -1), 0, 0.55, 0.55], [P(0.55, -1), P(0.55, 1), P(1, 0), 0.55, 0.55, 1]]) { pos.push(...u, ...v, ...w); c(tu); c(tv); c(tw); for (let k = 0; k < 3; k++) nor.push(x * 0.35, 1, z * 0.35); } }
   const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
-  const m = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), who = g.who = { value: V(0, -99, 0) }; m.onBeforeCompile = (s) => { s.uniforms.uTime = U.time; s.uniforms.who = who; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uTime;uniform vec3 who;').replace('#include <begin_vertex>', `vec3 transformed=position;vec3 at=vec3(instanceMatrix[3]);float bend=position.y*position.y;float wv=sin(uTime*1.9+at.x*.35+at.z*.28)+.5*sin(uTime*3.7+at.x*.9);vec3 aw=at-who;float dd=length(aw.xz);float ps=smoothstep(1.5,.2,dd)*step(abs(aw.y),1.6);mat3 bm=mat3(instanceMatrix);vec3 wd=vec3(wv*.16,0.,wv*.09)*bend*${(B.sway ?? 1).toFixed(2)}+vec3(aw.x,-.7,aw.z)/max(dd,.3)*ps*.55*position.y;transformed+=wd*bm/dot(bm[0],bm[0]);`); s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz);'); };
-  const R = seeded(77), CH = 34, M = new THREE.Matrix4(), Q = new THREE.Quaternion(), P = V(), Sc = V(), up = V(0, 1, 0), cols = (G.grass || ['#5fc46a', '#3f9e5a']).map((c) => new THREE.Color(c)), per = Math.round(CH * CH * (G.thick ?? 0.55));
-  for (let cx = -land.S; cx < land.S; cx += CH) for (let cz = -land.S; cz < land.S; cz += CH) { const list = []; for (let i = 0; i < per; i++) { const x = cx + R() * CH, z = cz + R() * CH, clump = land.fbm(x * 0.13 + 50, z * 0.13 + 50), s = 0.6 + R() * 0.8, c = R(); if (clump < 0.42 || Math.abs(x) > land.S - 2 || Math.abs(z) > land.S - 2) continue; const h = land.h(x, z); if (h < land.sea + 0.9 || land.onRoad(x, z) > 0.12 || land.n(x, z, P).y < 0.8 || land.keep.some((k) => k.bare && Math.hypot(k.x - x, k.z - z) < k.r)) continue; list.push([x, h - 0.03, z, s, c]); }
-    if (!list.length) continue; const im = new THREE.InstancedMesh(geo, m, list.length); list.forEach(([x, y, z, s, c], i) => { im.setMatrixAt(i, M.compose(P.set(x, y, z), Q.setFromAxisAngle(up, c * 20), Sc.set(s, s, s))); im.setColorAt(i, C2.copy(cols[(c * cols.length) | 0]).multiplyScalar(0.85 + c * 0.3)); }); im.receiveShadow = true; im.computeBoundingSphere(); im.userData.full = list.length; im.count = Math.round(list.length * quality); g.add(im); }
-  g.quality = (k) => g.children.forEach((c) => { c.count = Math.round(c.userData.full * k); }); return g;
+  const m = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), who = g.who = { value: V(0, -99, 0) }; m.onBeforeCompile = (s) => { s.uniforms.uTime = U.time; s.uniforms.who = who; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uTime;uniform vec3 who;').replace('#include <begin_vertex>', `vec3 at=vec3(instanceMatrix[3]);float far=distance(at.xz,cameraPosition.xz);vec3 transformed=position*vec3(1.+smoothstep(12.,45.,far)*.9,smoothstep(62.,38.,far),1.+smoothstep(12.,45.,far)*.9);float bend=position.y*position.y;float wv=sin(uTime*1.9+at.x*.35+at.z*.28)+.5*sin(uTime*3.7+at.x*.9);vec3 aw=at-who;float dd=length(aw.xz);float ps=smoothstep(1.5,.2,dd)*step(abs(aw.y),1.6);mat3 bm=mat3(instanceMatrix);vec3 wd=vec3(wv*.16,0.,wv*.09)*bend*${(B.sway ?? 1).toFixed(2)}+vec3(aw.x,-.7,aw.z)/max(dd,.3)*ps*.55*position.y;transformed+=wd*bm/dot(bm[0],bm[0]);`); s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz);'); };
+  const R = seeded(77), CH = 24, M = new THREE.Matrix4(), Q = new THREE.Quaternion(), P = V(), Sc = V(), up = V(0, 1, 0), cols = (G.grass || ['#5fc46a', '#3f9e5a']).map((c) => new THREE.Color(c)), per = Math.round(CH * CH * (G.thick ?? 0.55));
+  for (let cx = -land.S; cx < land.S; cx += CH) for (let cz = -land.S; cz < land.S; cz += CH) { const list = []; for (let i = 0; i < per; i++) { const x = cx + R() * CH, z = cz + R() * CH, clump = land.fbm(x * 0.13 + 50, z * 0.13 + 50), s = (0.55 + R() * 0.75) * step01(0.26, 0.5, clump + 0.08), c = R(); if (clump < 0.3 || Math.abs(x) > land.S - 2 || Math.abs(z) > land.S - 2) continue; const h = land.h(x, z); if (h < land.sea + 0.9 || land.onRoad(x, z) > 0.2 || land.n(x, z, P).y < 0.8 || floors.some((k) => Math.abs(k.y - h) < 1.5 && Math.hypot(k.x - x, k.z - z) < k.r)) continue; list.push([x, h - 0.03, z, s, c]); }
+    if (!list.length) continue; const im = new THREE.InstancedMesh(geo, m, list.length); list.forEach(([x, y, z, s, c], i) => { im.setMatrixAt(i, M.compose(P.set(x, y, z), Q.setFromAxisAngle(up, c * 20), Sc.set(s, s, s))); im.setColorAt(i, C2.copy(cols[(c * cols.length) | 0]).multiplyScalar(0.7 + (c * 7 % 1) * 0.5)); }); im.receiveShadow = true; im.computeBoundingSphere(); im.userData.full = list.length; im.userData.x = cx + CH / 2; im.userData.z = cz + CH / 2; g.add(im); }
+  // Far patches use fewer, wider tufts; past 62 m there are none
+  g.k = quality; g.near = (p) => { for (const c of g.children) { const d = Math.hypot(Math.max(0, Math.abs(c.userData.x - p.x) - 12), Math.max(0, Math.abs(c.userData.z - p.z) - 12)); c.visible = d < 60; c.count = Math.round(c.userData.full * g.k * (d < 14 ? 1 : d < 32 ? 0.62 : 0.34)); } };
+  g.quality = (k) => { g.k = k; }; return g;
 }

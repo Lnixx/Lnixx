@@ -2,13 +2,16 @@
 import { THREE, V, TAU } from './util.js';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { gearGeo } from './build.js';
+import { skin } from './surface.js';
 
 const mc = new Map(), gcache = new Map();
 export function mat(c, rough = 0.42, metal = 0, o) {
-  const k = c + rough + metal + (o ? JSON.stringify(o) : ''); if (!mc.has(k)) mc.set(k, new THREE.MeshStandardMaterial({ color: c, roughness: rough, metalness: metal, envMapIntensity: metal ? 1.2 : 0.8, ...o })); return mc.get(k);
+  const k = c + rough + metal + (o ? JSON.stringify(o) : ''); if (!mc.has(k)) mc.set(k, skin(new THREE.MeshStandardMaterial({ color: c, roughness: rough, metalness: metal, envMapIntensity: 1, ...o }))); return mc.get(k);
 }
 export const steel = (c = '#d9dde0') => mat(c, 0.28, 0.92);
-export function glow(c) { const k = 'g' + c; if (!mc.has(k)) mc.set(k, new THREE.MeshBasicMaterial({ color: c, toneMapped: false })); return mc.get(k); }
+export function glow(c) { const k = 'g' + c; if (!mc.has(k)) mc.set(k, new THREE.MeshBasicMaterial({ color: hot(c) })); return mc.get(k); }
+/** A colour brighter than white paper, so the camera lets it glow. */
+export const hot = (c, k = 1.45) => new THREE.Color(c).multiplyScalar(k);
 export function glassMat(c = '#bfeaff', op = 0.35) { return mat(c, 0.06, 0.1, { transparent: true, opacity: op, depthWrite: false }); }
 const G = (k, f) => { if (!gcache.has(k)) gcache.set(k, f()); return gcache.get(k); };
 const rb = (w, h, d, r = 0.06, s = 2) => G(`rb${w},${h},${d},${r},${s}`, () => new RoundedBoxGeometry(w, h, d, s, Math.min(r, w / 2.01, h / 2.01, d / 2.01)));
@@ -25,8 +28,8 @@ export const grp = (p, x = 0, y = 0, z = 0) => { const g = new THREE.Group(); g.
 export function eyes(parent, x, y, z, s = 1, o = {}) {
   const g = grp(parent, x, y, z); g.scale.setScalar(s);
   if (o.visor !== false) mk(g, rb(0.95, 0.46, 0.1, 0.12), mat('#12151c', 0.25, 0.2), 0, 0, -0.02);
-  const m = new THREE.MeshBasicMaterial({ color: '#7ff5ff', toneMapped: false }), L = mk(g, rb(0.17, 0.26, 0.05, 0.05), m, -0.22, 0, 0.045, 0, 0, 0, false), R = mk(g, rb(0.17, 0.26, 0.05, 0.05), m, 0.22, 0, 0.045, 0, 0, 0, false);
-  const e = { g, m, L, R, t: Math.random() * 4, mood(k) { this.k = k; m.color.set(k === 'bad' ? '#ff4a3d' : k === 'sleep' ? '#35545c' : k === 'warm' ? '#ffd479' : '#7ff5ff'); L.rotation.z = k === 'bad' ? -0.42 : 0; R.rotation.z = k === 'bad' ? 0.42 : 0; },
+  const m = new THREE.MeshBasicMaterial({ color: '#7ff5ff' }), L = mk(g, rb(0.17, 0.26, 0.05, 0.05), m, -0.22, 0, 0.045, 0, 0, 0, false), R = mk(g, rb(0.17, 0.26, 0.05, 0.05), m, 0.22, 0, 0.045, 0, 0, 0, false);
+  const e = { g, m, L, R, t: Math.random() * 4, mood(k) { this.k = k; m.color.set(k === 'bad' ? '#ff4a3d' : k === 'sleep' ? '#35545c' : k === 'warm' ? '#ffd479' : '#7ff5ff').multiplyScalar(k === 'sleep' ? 1 : 2); L.rotation.z = k === 'bad' ? -0.42 : 0; R.rotation.z = k === 'bad' ? 0.42 : 0; },
     update(dt) { this.t -= dt; const b = this.t < 0.12 ? 0.12 : this.k === 'sleep' ? 0.18 : 1; L.scale.y = R.scale.y = b; if (this.t < 0) this.t = 2 + Math.random() * 4; } };
   e.mood(o.mood || 'ok'); return e;
 }
@@ -148,7 +151,7 @@ export function makeOverwind() { // the proud clock
 }
 export function makeSurge() { // the overloaded transformer
   const root = grp(null), dk = mat('#1f2433', 0.4), wh = mat('#e9edf5', 0.3), cop = steel('#e07b3a'); const b = grp(root, 0, 0.6, 0); mk(b, cy(1.9, 2.4, 1.1, 8), dk, 0, 0.55, 0); for (let i = 0; i < 5; i++) mk(b, cy(1.5 - i * 0.1, 1.55 - i * 0.1, 0.28, 30), i % 2 ? cop : wh, 0, 1.3 + i * 0.36, 0); mk(b, cy(1.0, 1.1, 2, 24), cop, 0, 2.2, 0); for (let i = 0; i < 10; i++) mk(b, tor(1.12, 0.06), mat('#a4431b', 0.4), 0, 3 + i * 0.12, 0, Math.PI / 2);
-  const head = grp(b, 0, 4.9, 0); mk(head, tor(1.55, 0.62, TAU, 40), steel('#dfe6ee'), 0, 0, 0, Math.PI / 2); const cm = new THREE.MeshBasicMaterial({ color: '#9fe8ff', toneMapped: false }); const core = mk(head, sp(0.85, 24, 16), cm, 0, 0.1, 0, 0, 0, 0, false); const e = eyes(head, 0, 0.05, 2.05, 2.1, { mood: 'bad' });
+  const head = grp(b, 0, 4.9, 0); mk(head, tor(1.55, 0.62, TAU, 40), steel('#dfe6ee'), 0, 0, 0, Math.PI / 2); const cm = new THREE.MeshBasicMaterial({ color: '#9fe8ff' }); const core = mk(head, sp(0.85, 24, 16), cm, 0, 0.1, 0, 0, 0, 0, false); const e = eyes(head, 0, 0.05, 2.05, 2.1, { mood: 'bad' });
   const arms = [-1, 1].map((s) => { const a = grp(b, s * 2.2, 3.1, 0); mk(a, sp(0.55, 16, 12), dk, 0, 0, 0); mk(a, cy(0.24, 0.24, 1.5, 12), cop, s * 0.6, -0.5, 0.2, 0, 0, s * 0.85); const c = grp(a, s * 1.25, -1.05, 0.3); mk(c, rb(0.9, 0.7, 0.9, 0.2), dk, 0, 0, 0); for (const q of [-1, 1]) mk(c, rb(0.14, 0.75, 0.14, 0.04), steel('#edb743'), q * 0.24, -0.6, 0); return a; }); return { root, body: b, head, core, coreMat: cm, eyes: e, arms };
 }
 // ------------------------------------------------------------------ items

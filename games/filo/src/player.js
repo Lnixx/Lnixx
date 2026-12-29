@@ -17,7 +17,7 @@ export class Player {
     this.tail = Array.from({ length: 14 }, () => ({ p: V(), o: V() })); this.rope = new Rope(14, 0.042, mat('#2b2f3a', 0.55)); g.scene.add(this.rope.mesh);
     const plug = this.plug = new THREE.Group(); mk(plug, rb(0.24, 0.24, 0.28, 0.07), mat('#ff6f1f', 0.42)); mk(plug, rb(0.27, 0.27, 0.06, 0.03), steel('#f0b84e'), 0, 0, 0.12); for (const s of [-1, 1]) mk(plug, rb(0.045, 0.1, 0.18, 0.015), steel(), s * 0.06, 0, 0.23); g.scene.add(plug);
     const blob = this.blob = new THREE.Mesh(new THREE.CircleGeometry(0.5, 24), new THREE.MeshBasicMaterial({ color: '#0a0f1a', transparent: true, opacity: 0.4, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); blob.renderOrder = 2; g.scene.add(blob);
-    const aim = this.aim = new THREE.Mesh(new THREE.RingGeometry(0.62, 0.8, 32), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.9, depthTest: false, depthWrite: false, toneMapped: false })); aim.visible = false; aim.renderOrder = 9; g.scene.add(aim);
+    const aim = this.aim = new THREE.Mesh(new THREE.RingGeometry(0.62, 0.8, 32), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.9, depthTest: false, depthWrite: false })); aim.visible = false; aim.renderOrder = 9; g.scene.add(aim);
     this.trail = new Swoosh(g.scene); this.anim = new FiloAnim(this); this.reset(V(), 0);
   }
   get maxCells() { return 5 + (this.g.save.up.cell || 0); }

@@ -2,12 +2,13 @@
 // first and the knees solved from them, then the back, arms, neck and tail
 // follow with their own weight and delay.
 import { THREE, V, clamp, lerp, damp, dampAng, angDiff, smooth, rand, TAU } from './util.js';
-import { mat, steel, glow, mk, grp, rb, cy, sp, tor } from './models.js';
+import { mat, steel, glow, hot, mk, grp, rb, cy, sp, tor } from './models.js';
+import { skin } from './surface.js';
 
 const HIP = 0.63, THIGH = 0.29, SHIN = 0.29, ANK = 0.1, MID = 0.96, HEAD = 0.9;
 export function makeFilo() {
   const root = grp(null), tilt = grp(root), pivot = grp(tilt, 0, MID, 0), rig = grp(pivot, 0, -MID, 0);
-  const cream = mat('#fff1d6', 0.38), orange = mat('#ff6f1f', 0.42), dark = mat('#2b2f3a', 0.5), teal = mat('#10ab9c', 0.36, 0, { side: THREE.DoubleSide }), brass = steel('#f0b84e');
+  const enamel = (c, rough, o) => skin(new THREE.MeshPhysicalMaterial({ color: c, roughness: rough, clearcoat: 0.8, clearcoatRoughness: 0.12, ...o }), 'toy'), cream = enamel('#dcc79f', 0.4), hide = (c, r) => skin(new THREE.MeshStandardMaterial({ color: c, roughness: r }), 'leather'), orange = hide('#dd5a16', 0.55), dark = hide('#23252b', 0.7), teal = enamel('#0f7f76', 0.34, { side: THREE.DoubleSide }), brass = steel('#d9a14a'), trim = steel('#e0b160');
   const hips = grp(rig, 0, HIP, 0); mk(hips, sp(0.21, 22, 14), dark, 0, 0.02, 0).scale.set(1, 0.72, 0.9);
   const legs = [-1, 1].map((s) => {
     const hip = grp(hips, s * 0.135, -0.02, 0); mk(hip, sp(0.08, 14, 10), brass); mk(hip, cy(0.062, 0.05, THIGH, 12), cream, 0, -THIGH / 2, 0);
@@ -21,14 +22,15 @@ export function makeFilo() {
   // Neck: three springy rings, then the head
   const neck = grp(spine, 0, 0.39, 0), rings = [0, 1, 2].map((i) => mk(neck, tor(0.125 - i * 0.008, 0.032), brass, 0, 0.012 + i * 0.045, 0, Math.PI / 2)); mk(neck, cy(0.075, 0.09, 0.16, 14), dark, 0, 0.06, 0);
   const head = grp(neck, 0, 0.13, 0); head.scale.setScalar(HEAD); mk(head, cy(0.17, 0.14, 0.1, 22), brass, 0, 0.03, 0); mk(head, tor(0.17, 0.022), brass, 0, 0.075, 0, Math.PI / 2);
-  const bulbM = new THREE.MeshStandardMaterial({ color: '#ffd25e', emissive: '#ff8a10', emissiveIntensity: 0.85, roughness: 0.1, metalness: 0, envMapIntensity: 1.4 });
+  // Frosted glass, brightest in the middle where the filament burns
+  const bulbM = new THREE.MeshPhysicalMaterial({ color: '#f0b04a', emissive: '#ff8a1c', emissiveIntensity: 0.85, roughness: 0.2, clearcoat: 1, clearcoatRoughness: 0.03 }); bulbM.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\nfloat nv=clamp(dot(normalize(vViewPosition),normal),0.,1.);totalEmissiveRadiance=totalEmissiveRadiance*(.22+.8*pow(nv,1.6))+vec3(1.,.72,.34)*emissive.r*pow(nv,7.)*.42+vec3(1.,.42,.1)*pow(1.-nv,3.)*.5*emissive.r;'); };
   const bulb = mk(head, sp(0.37, 32, 24), bulbM, 0, 0.42, 0); bulb.scale.set(1.03, 1, 0.98);
   // Face: big eyes with lids and a small mouth
-  const face = grp(head, 0, 0.4, 0), white = new THREE.MeshBasicMaterial({ color: '#fffdf4', toneMapped: false }), ink = mat('#23150c', 0.2), lidM = mat('#e88a1c', 0.4);
-  const eye = [-1, 1].map((s) => { const e = grp(face, s * 0.135, 0.06, 0.315); e.rotation.y = s * 0.36; const ball = mk(e, sp(0.105, 20, 14), white, 0, 0, 0, 0, 0, 0, false); ball.scale.set(0.86, 1.2, 0.42); const pupil = grp(e, 0, 0, 0.034); mk(pupil, sp(0.056, 16, 12), ink, 0, 0, 0, 0, 0, 0, false).scale.set(0.9, 1.25, 0.4); mk(pupil, sp(0.018, 8, 6), glow('#ffffff'), 0.02, 0.028, 0.02, 0, 0, 0, false); const lid = mk(e, new THREE.SphereGeometry(0.118, 20, 10, 0, TAU, 0, Math.PI / 2), lidM, 0, 0, 0, 0, 0, 0, false); lid.scale.set(0.9, 1.2, 0.48); return { e, ball, pupil, lid }; });
+  const face = grp(head, 0, 0.4, 0), wet = (c, e = 0) => new THREE.MeshPhysicalMaterial({ color: c, roughness: 0.5, clearcoat: 0.16, clearcoatRoughness: 0.12, envMapIntensity: 0.3, emissive: c, emissiveIntensity: e }), white = wet('#fffaf0', 0.62), iris = wet('#3a1d0c', 0.25), ink = wet('#080504'), lidM = enamel('#c97a22', 0.4);
+  const eye = [-1, 1].map((s) => { const e = grp(face, s * 0.135, 0.06, 0.315); e.rotation.y = s * 0.36; const ball = mk(e, sp(0.105, 20, 14), white, 0, 0, 0, 0, 0, 0, false); ball.scale.set(0.86, 1.2, 0.42); const pupil = grp(e, 0, 0, 0.034); mk(pupil, sp(0.07, 20, 14), iris, 0, 0, -0.006, 0, 0, 0, false).scale.set(0.9, 1.2, 0.36); mk(pupil, sp(0.05, 16, 12), ink, 0, 0, 0.006, 0, 0, 0, false).scale.set(0.9, 1.2, 0.4); mk(pupil, sp(0.021, 10, 8), glow('#ffffff'), 0.024, 0.034, 0.022, 0, 0, 0, false); mk(pupil, sp(0.009, 8, 6), glow('#ffffff'), -0.02, -0.03, 0.022, 0, 0, 0, false); const lid = mk(e, new THREE.SphereGeometry(0.118, 20, 10, 0, TAU, 0, Math.PI / 2), lidM, 0, 0, 0, 0, 0, 0, false); lid.scale.set(0.9, 1.2, 0.48); return { e, ball, pupil, lid }; });
   const mouth = grp(face, 0, -0.115, 0.338), hole = mk(mouth, sp(0.062, 18, 12), mat('#7a2412', 0.6), 0, 0, 0, 0, 0, 0, false); hole.scale.set(1, 0.3, 0.3); const smile = mk(mouth, new THREE.TorusGeometry(0.075, 0.015, 8, 18, Math.PI), ink, 0, 0.035, 0.008, 0, 0, Math.PI, false);
   // Shade: hat, parachute and pull-chain
-  const shade = grp(head, 0, 0.7, -0.05); shade.rotation.x = -0.22; mk(shade, new THREE.CylinderGeometry(0.19, 0.5, 0.31, 32, 1, true), teal); mk(shade, cy(0.19, 0.19, 0.03, 22), teal, 0, 0.155, 0); mk(shade, sp(0.07, 14, 10), brass, 0, 0.2, 0); mk(shade, tor(0.5, 0.026), mat('#ffd27a', 0.35), 0, -0.155, 0, Math.PI / 2); mk(shade, tor(0.36, 0.016), mat('#ffd27a', 0.35), 0, -0.01, 0, Math.PI / 2);
+  const shade = grp(head, 0, 0.7, -0.05); shade.rotation.x = -0.22; mk(shade, new THREE.CylinderGeometry(0.19, 0.5, 0.31, 32, 1, true), teal); mk(shade, cy(0.19, 0.19, 0.03, 22), teal, 0, 0.155, 0); mk(shade, sp(0.07, 14, 10), brass, 0, 0.2, 0); mk(shade, tor(0.5, 0.026), trim, 0, -0.155, 0, Math.PI / 2); mk(shade, tor(0.36, 0.016), trim, 0, -0.01, 0, Math.PI / 2);
   const chain = grp(shade, 0.36, -0.15, 0.2); mk(chain, cy(0.009, 0.009, 0.17, 6), brass, 0, -0.085, 0); mk(chain, sp(0.035, 12, 8), glow('#ffe9b0'), 0, -0.19, 0, 0, 0, 0, false);
   const arms = [-1, 1].map((s) => {
     const sh = grp(spine, s * 0.25, 0.3, 0); mk(sh, sp(0.075, 14, 10), brass); mk(sh, cy(0.042, 0.05, 0.24, 10), cream, 0, -0.12, 0); const el = grp(sh, 0, -0.24, 0); mk(el, sp(0.052, 12, 8), brass); mk(el, cy(0.052, 0.04, 0.18, 10), cream, 0, -0.09, 0);

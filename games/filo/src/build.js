@@ -63,7 +63,7 @@ export class Kit {
     return this.solidBox(x, y - h / 2, z, w, h, d, { yaw, noCam: o.noCam });
   }
   /** Round board. */
-  disc(x, y, z, r, o = {}) {
+  disc(x, y, z, r, o = {}) { (this.floors ||= []).push({ x, y, z, r: r + 0.25 });
     const h = o.h || 1.4, seg = o.seg || 48;
     this.cyl('pcb', x, y - 0.25, z, r, 0.5, o.color || this.T.board, seg);
     this.cyl('matte', x, y - 0.62, z, r - 0.12, 0.3, this.T.layer, seg);

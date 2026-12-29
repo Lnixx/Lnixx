@@ -1,6 +1,7 @@
 // Materials, textures and sky. The whole world is made of circuit boards:
 // each land uses a different real solder-mask colour.
 import { THREE, seeded, TAU } from './util.js';
+import { skin } from './surface.js';
 
 export const U = { time: { value: 0 }, power: { value: 0.35 } };
 
@@ -57,23 +58,21 @@ function stripes(n, c1, c2) {
 }
 
 export function makeMaterials(theme, tile) {
-  const S = (o) => new THREE.MeshStandardMaterial({ vertexColors: true, ...o });
-  const pcb = S({ map: tile[0], emissiveMap: tile[1], emissive: new THREE.Color(theme.trace), emissiveIntensity: 1.5, roughness: 0.55, metalness: 0.05, envMapIntensity: 0.55 });
-  pcb.onBeforeCompile = (s) => {
-    s.uniforms.uTime = U.time; s.uniforms.uPower = U.power;
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvWp=(modelMatrix*vec4(position,1.)).xyz;');
+  const S = (o, kind) => skin(new THREE.MeshStandardMaterial({ vertexColors: true, ...o }), kind);
+  const pcb = S({ map: tile[0], emissiveMap: tile[1], emissive: new THREE.Color(theme.trace), emissiveIntensity: 1.5, roughness: 0.62, metalness: 0.05 }, 'rough'), base = pcb.onBeforeCompile;
+  pcb.onBeforeCompile = function (s) {
+    base.call(this, s); s.uniforms.uTime = U.time; s.uniforms.uPower = U.power;
     // Slow waves of current run outward through the copper
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp;uniform float uTime,uPower;')
-      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\nfloat pw=pow(.5+.5*sin(length(vWp.xz)*.32-uTime*2.2),5.);totalEmissiveRadiance*=uPower*(.45+1.7*pw);');
-  };
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uTime,uPower;')
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\nfloat pw=pow(.5+.5*sin(length(vOp.xz)*.32-uTime*2.2),5.);totalEmissiveRadiance*=uPower*(.45+1.7*pw);');
+  }; pcb.customProgramCacheKey = () => 'skin-pcb';
   return {
     pcb,
-    plastic: S({ roughness: 0.42, metalness: 0.02, envMapIntensity: 0.8 }),
-    matte: S({ roughness: 0.92, metalness: 0, envMapIntensity: 0.5 }),
-    metal: S({ roughness: 0.3, metalness: 0.92, envMapIntensity: 1.25 }),
-    glow: new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }),
-    glass: S({ roughness: 0.08, metalness: 0.1, transparent: true, opacity: 0.32, depthWrite: false, envMapIntensity: 1.6 }),
+    plastic: S({ roughness: 0.42, metalness: 0.02 }, 'paint'),
+    matte: S({ roughness: 0.88, metalness: 0 }, 'matte'),
+    metal: S({ roughness: 0.32, metalness: 0.92, envMapIntensity: 1.15 }, 'metal'),
+    glow: new THREE.MeshBasicMaterial({ vertexColors: true, color: new THREE.Color(1.45, 1.45, 1.45) }),
+    glass: S({ roughness: 0.05, metalness: 0.1, transparent: true, opacity: 0.34, depthWrite: false, envMapIntensity: 1.5 }, 'glass'),
   };
 }
 /** Iron sand: thousands of filings lined up along a real dipole field. */
@@ -123,14 +122,16 @@ export function makeSky() {
       float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
       float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
       float fb(vec2 p){return n(p)*.5+n(p*2.1+3.)*.28+n(p*4.3+9.)*.15;}
+      float cd(vec2 u){float a=fb(u*.8+uTime*.004),b=fb(u*3.1-uTime*.007);return smoothstep(.50,.84,a*.74+b*.32);}
       void main(){vec3 v=normalize(d);float y=v.y;
-        vec3 c=mix(mid,top,pow(clamp(y*1.25,0.,1.),.62));c=mix(haze,c,smoothstep(-.02,.2,y));
-        float s=max(dot(v,sd),0.);c+=sun*(pow(s,420.)*3.+pow(s,24.)*.35+pow(s,4.)*.16)*smoothstep(-.02,.16,y);
-        if(y>.01){vec2 u=v.xz/(y+.18);float k=smoothstep(.42,.78,fb(u*1.15+uTime*.006));
-          vec3 cl=mix(mix(mid,vec3(1),.55),sun,.25);cl=mix(cl,low*.7,storm);c=mix(c,cl,k*(.5+storm*.4)*smoothstep(.01,.2,y));
-          vec2 g=floor(v.xz/(y+.35)*70.);float st=step(.9965,h(g))*(.5+.5*sin(uTime*2.+h(g+7.)*40.));c+=st*stars*smoothstep(.05,.4,y)*(1.-k);
-          c+=storm*step(.985,sin(uTime*1.7)*sin(uTime*.61+2.))*.35*k;}
+        vec3 c=mix(mid,top,pow(clamp(y*1.2,0.,1.),.55));c=mix(haze,c,smoothstep(-.03,.26,y));
+        float s=max(dot(v,sd),0.);c+=sun*(pow(s,1400.)*26.+pow(s,60.)*.45+pow(s,6.)*.22)*smoothstep(-.03,.12,y);
+        if(y>.005){vec2 u=v.xz/(y+.16);float k=cd(u);vec2 to=normalize(sd.xz-v.xz*.5+1e-4)*.16;float sh=clamp((cd(u+to)+cd(u+to*2.4)*.7)*.62,0.,1.);
+          vec3 li=mix(vec3(1.),sun,.55)*(1.12+pow(s,8.)*1.5),dk=mix(mid,top,.45)*.62+haze*.16;vec3 cl=mix(li,dk,sh*.82);cl=mix(cl,low*.55,storm*.85);c=mix(c,cl,k*smoothstep(.0,.17,y)*(.86-.25*smoothstep(.5,1.,y)));
+          vec2 g=floor(v.xz/(y+.35)*70.);float st=step(.9965,h(g))*(.5+.5*sin(uTime*2.+h(g+7.)*40.));c+=st*stars*2.*smoothstep(.05,.4,y)*(1.-k);
+          c+=storm*step(.985,sin(uTime*1.7)*sin(uTime*.61+2.))*.5*k;}
         gl_FragColor=vec4(c,1.);
+        #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`,
   });
@@ -156,9 +157,10 @@ export function makeSea() {
         float wv=sin(dep*5.5-t*1.7+n(p*.5)*3.)*.5+.5,foam=smoothstep(.5,.0,dep+(k-.5)*.35)+smoothstep(1.7,.4,dep)*smoothstep(.8,.96,wv)*.75;
         c=mix(c,vec3(1.),clamp(foam,0.,1.)*.88);
         vec3 V=normalize(cameraPosition-w);vec2 g=vec2(n(p*.8+t*.5)-n(p*.8+vec2(.7,0.)+t*.5),n(p*.8-t*.4)-n(p*.8+vec2(0.,.7)-t*.4));vec3 N=normalize(vec3(g.x*1.3,1.,g.y*1.3));
-        float sp=pow(max(dot(reflect(-V,N),normalize(sd)),0.),70.);c+=sun*sp*.9;float fr=pow(1.-max(V.y,0.),4.);c=mix(c,far,fr*.35);
+        float sp=pow(max(dot(reflect(-V,N),normalize(sd)),0.),160.);float fr=.04+.96*pow(1.-max(dot(V,N),0.),5.);c=mix(c*.86,mix(far,vec3(1.),.12),clamp(fr*.8,0.,.75));c+=sun*sp*5.;
         float d=length(p-cameraPosition.xz);c=mix(c,far,smoothstep(70.,240.,d));
         gl_FragColor=vec4(c,clamp(smoothstep(-.05,.9,dep)*.5+.42+foam*.4,0.,1.));
+        #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`,
   });
