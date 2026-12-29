@@ -128,7 +128,7 @@ export function makeSky() {
         float s=max(dot(v,sd),0.);c+=sun*(pow(s,1400.)*26.+pow(s,60.)*.45+pow(s,6.)*.22)*smoothstep(-.03,.12,y);
         if(y>.005){vec2 u=v.xz/(y+.16);float k=cd(u);vec2 to=normalize(sd.xz-v.xz*.5+1e-4)*.16;float sh=clamp((cd(u+to)+cd(u+to*2.4)*.7)*.62,0.,1.);
           vec3 li=mix(vec3(1.),sun,.55)*(1.12+pow(s,8.)*1.5),dk=mix(mid,top,.45)*.62+haze*.16;vec3 cl=mix(li,dk,sh*.82);cl=mix(cl,low*.55,storm*.85);c=mix(c,cl,k*smoothstep(.0,.17,y)*(.86-.25*smoothstep(.5,1.,y)));
-          vec2 g=floor(v.xz/(y+.35)*70.);float st=step(.9965,h(g))*(.5+.5*sin(uTime*2.+h(g+7.)*40.));c+=st*stars*2.*smoothstep(.05,.4,y)*(1.-k);
+          vec2 sg=v.xz/(y+.35)*70.,g=floor(sg),sf=fract(sg)-.5-(vec2(h(g+3.),h(g+5.))-.5)*.5;float sr=length(sf),st=step(.9925,h(g))*(.45+.55*sin(uTime*(1.+h(g+9.)*2.)+h(g+7.)*40.))*(smoothstep(.13,.03,sr)*2.2+smoothstep(.3,.0,sr)*.35)*(.4+h(g+11.));c+=st*stars*2.*smoothstep(.05,.4,y)*(1.-k);
           if(aur>0.){vec2 q=v.xz/(y+.32);for(int i=0;i<2;i++){float fi=float(i),f=n(q*vec2(.75,.42)+vec2(uTime*.018+fi*7.,fi*3.))+.22*n(q*2.6+uTime*.03);float b=smoothstep(.13,.0,abs(f-.62));float st2=.45+.55*n(vec2(atan(v.x,v.z)*34.+f*9.,uTime*.22+fi*5.));c+=aur*b*st2*smoothstep(.06,.24,y)*smoothstep(.92,.35,y)*mix(vec3(.16,.95,.62),vec3(.62,.32,1.),smoothstep(.18,.6,y+fi*.12))*(1.-k*.85);}}
           c+=storm*step(.985,sin(uTime*1.7)*sin(uTime*.61+2.))*.5*k;}
         gl_FragColor=vec4(c,1.);
