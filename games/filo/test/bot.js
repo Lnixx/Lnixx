@@ -54,6 +54,6 @@
     /** Runs around the arena, away from marked circles. */
     dodge(boss, r = 10.5, dir = 1) { const q = P().pos, c = boss.c, a = Math.atan2(q.x - c.x, q.z - c.z) + 0.35 * dir, x = c.x + Math.sin(a) * r, z = c.z + Math.cos(a) * r; B.aim(x, z); I.bot.y = 1; },
     seek(x, z) { B.aim(x, z); I.bot.y = Math.min(1, Math.hypot(x - P().pos.x, z - P().pos.z) / 1.5); },
-    enter(id, tools = {}, fight) { g.save.tools = tools; g.enter(id); B.lv = id; if (!fight) B.calm(); g.ui.root.querySelector('#card')?.remove(); B.idle(0.3); }, falls: 0 };
+    enter(id, tools = {}, fight) { __game.save.set.night = 'off'; g.save.tools = tools; g.enter(id); B.lv = id; if (!fight) B.calm(); g.ui.root.querySelector('#card')?.remove(); B.idle(0.3); }, falls: 0 };
   g.ui.layer.innerHTML = ''; g.begin(); g.film?.end(); g.ui.queue = null; g.ui.dlg?.remove(); g.timers.length = 0;
 })();

@@ -1,7 +1,7 @@
 // Keyboard, mouse, touch and gamepad, all reduced to the same few actions.
 const KEYS = {
   Space: 'jump', KeyJ: 'act', KeyK: 'tool', KeyE: 'tool', KeyQ: 'cycle', ShiftLeft: 'dash', ShiftRight: 'dash', KeyC: 'slam', ControlLeft: 'slam', KeyL: 'slam',
-  Escape: 'pause', KeyP: 'pause', Tab: 'journal', KeyF: 'act', KeyG: 'form', KeyV: 'form', Digit1: 'form1', Digit2: 'form2', Digit3: 'form3', Enter: 'act', KeyR: 'recenter',
+  Escape: 'pause', KeyP: 'pause', Tab: 'journal', KeyF: 'act', KeyG: 'form', KeyV: 'form', KeyB: 'burst', KeyH: 'burst', Digit1: 'form1', Digit2: 'form2', Digit3: 'form3', Enter: 'act', KeyR: 'recenter',
 };
 const DIRS = { KeyW: [0, 1], ArrowUp: [0, 1], KeyS: [0, -1], ArrowDown: [0, -1], KeyA: [-1, 0], ArrowLeft: [-1, 0], KeyD: [1, 0], ArrowRight: [1, 0] };
 
@@ -52,7 +52,7 @@ export class Input {
     const p = [...pads].find((q) => q && q.connected && q.mapping === 'standard');
     if (p) {
       const dz = (v) => (Math.abs(v) < 0.18 ? 0 : v); const gx = dz(p.axes[0]), gy = dz(p.axes[1]); x += gx; y -= gy; const rx = dz(p.axes[2]), ry = dz(p.axes[3]); if (rx || ry) this.look(rx * 2.7 * dt, ry * 1.9 * dt);
-      const map = { 0: 'jump', 2: 'act', 3: 'tool', 1: 'dash', 4: 'cycle', 5: 'dash', 6: 'slam', 7: 'form', 9: 'pause', 8: 'journal', 11: 'recenter' }, st = {}; for (const i in map) if (p.buttons[i]?.pressed) st[map[i]] = true;
+      const map = { 0: 'jump', 2: 'act', 3: 'tool', 1: 'dash', 4: 'cycle', 5: 'burst', 6: 'slam', 7: 'form', 9: 'pause', 8: 'journal', 11: 'recenter' }, st = {}; for (const i in map) if (p.buttons[i]?.pressed) st[map[i]] = true;
       this.pad = this.pad || {}; for (const a of new Set(Object.values(map))) { if (st[a] && !this.pad[a]) { this.press(a); this.device = 'pad'; } else if (!st[a] && this.pad[a]) this.release(a); this.pad[a] = !!st[a]; } if (gx || gy) this.device = 'pad';
     }
     if (this.bot) { x = this.bot.x || 0; y = this.bot.y || 0; }
@@ -61,7 +61,7 @@ export class Input {
   take(a) { const h = this.hit[a]; this.hit[a] = false; return !!h; }
   endFrame() { this.hit = {}; this.lookX = this.lookY = 0; this.zoom = 0; }
   key(a) { // label to show in hints
-    const K = { jump: 'Space', act: 'J', tool: 'E', cycle: 'Q', dash: 'Shift', slam: 'C', form: 'G', journal: 'Tab', pause: 'Esc' }, P = { jump: 'A', act: 'X', tool: 'Y', cycle: 'LB', dash: 'B', slam: 'LT', form: 'RT', journal: 'View', pause: 'Menu' }, N = { jump: 'Jump', act: 'Hit', tool: 'Tool', cycle: 'Swap', dash: 'Roll', slam: 'Slam', form: 'Form', journal: 'Journal', pause: 'Pause' };
+    const K = { jump: 'Space', act: 'J', tool: 'E', cycle: 'Q', dash: 'Shift', slam: 'C', form: 'G', burst: 'B', journal: 'Tab', pause: 'Esc' }, P = { jump: 'A', act: 'X', tool: 'Y', cycle: 'LB', dash: 'B', slam: 'LT', form: 'RT', burst: 'RB', journal: 'View', pause: 'Menu' }, N = { jump: 'Jump', act: 'Hit', tool: 'Tool', cycle: 'Swap', dash: 'Roll', slam: 'Slam', form: 'Form', burst: 'Burst', journal: 'Journal', pause: 'Pause' };
     return this.isTouch ? N[a] : this.device === 'pad' ? P[a] : K[a];
   }
 }

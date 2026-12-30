@@ -3,6 +3,7 @@ import { THREE, V, TAU } from './util.js';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { gearGeo } from './build.js';
 import { skin } from './surface.js';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 const mc = new Map(), gcache = new Map();
 export function mat(c, rough = 0.42, metal = 0, o) {
@@ -141,7 +142,18 @@ const ENEMY = {
     const e = eyes(b, 0, 2.32, 1.14, 1.5, { mood: 'bad' }); for (const s of [-1, 1]) { mk(b, cy(0.26, 0.32, 0.4, 14), mat('#23262d'), s * 0.85, -0.12, 0.6); mk(b, cy(0.26, 0.32, 0.4, 14), mat('#23262d'), s * 0.85, -0.12, -0.6); mk(b, tor(0.42, 0.13, Math.PI * 1.1), mat('#5a6272', 0.6), s * 1.35, 1.25, 0.1, 0, Math.PI / 2, s * 0.3); mk(b, sp(0.32, 14, 10), mat('#c8402f'), s * 1.45, 0.85, 0.45); } mk(b, cy(0.2, 0.2, 0.18, 14), glow('#ff5038'), 0, 2.66, 0, 0, 0, 0, false); return { eyes: e, body: b, drum: d, r: 1.35, h: 2.9 };
   },
 };
-export function makeEnemy(kind) { const root = grp(null); return { root, ...ENEMY[kind](root) }; }
+/** Small metal parts joined into one mesh, so detail costs one draw: [geometry, x, y, z, rx, ry, rz]. */
+export function fuse(parent, m, list) { const L = list.map(([g, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0]) => { const q = g.index ? g.toNonIndexed() : g.clone(); q.applyMatrix4(new THREE.Matrix4().compose(V(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), V(1, 1, 1))); for (const k of Object.keys(q.attributes)) if (!['position', 'normal', 'uv'].includes(k)) q.deleteAttribute(k); return q; }); const o = new THREE.Mesh(mergeGeometries(L), m); o.castShadow = false; o.receiveShadow = true; parent.add(o); return o; }
+const SCREW = () => cy(0.035, 0.04, 0.03, 6), H = Math.PI / 2;
+/** Screws, seams, vents and cables that make each machine look built, not drawn. */
+const DETAIL = {
+  popper: (b) => { fuse(b, steel('#6d7580'), [...[-0.48, 0.48].flatMap((x) => [0.2, 0.68].map((y) => [SCREW(), x, y, 0.39, H])), ...[-1, 1].flatMap((s) => [0.3, 0.42, 0.54].map((y) => [rb(0.02, 0.035, 0.42, 0.008), s * 0.58, y, 0])), [cy(0.045, 0.045, 0.3, 10), 0.62, 0.62, 0.2, 0, 0, H]]); fuse(b, mat('#17191f', 0.6), [[tor(0.3, 0.03, Math.PI, 20), 0, 0.2, -0.38, 0, 0, Math.PI], [rb(0.12, 0.16, 0.12, 0.03), 0.3, 0.2, -0.4]]); },
+  rammer: (b) => { fuse(b, steel('#6d7580'), [...Array.from({ length: 10 }, (_, i) => [SCREW(), Math.sin(i / 10 * TAU) * 0.72, 0.62, Math.cos(i / 10 * TAU) * 0.72, 0.2]), ...[-1, 1].map((s) => [cy(0.05, 0.05, 0.3, 10), s * 0.45, 0.27, 0.72, H]), ...[-1, 1].map((s) => [cy(0.03, 0.03, 0.24, 8), s * 0.45, 0.27, 0.62, H]), [tor(0.86, 0.025, TAU, 40), 0, 0.42, 0, H]]); fuse(b, mat('#17191f', 0.9), [-0.5, -0.25, 0, 0.25, 0.5].map((x) => [rb(0.14, 0.14, 0.1, 0.03), x, 0.1, 0.84])); },
+  leako: (b) => { fuse(b, steel('#8f98a3'), [[tor(0.43, 0.022, TAU, 34), 0, 0.8, 0, H], [tor(0.43, 0.022, TAU, 34), 0, 0.12, 0, H], ...[0, 1, 2, 3].map((i) => [rb(0.02, 0.5, 0.02, 0.008), Math.sin(i * 1.571 + 2) * 0.425, 0.45, Math.cos(i * 1.571 + 2) * 0.425])]); },
+  stomper: (b) => { fuse(b, steel('#6d7580'), [...[-1, 1].flatMap((s) => [-0.7, 0, 0.7].map((z) => [SCREW(), s * 0.4, 0.23, z])), ...[-1, 1].map((s) => [cy(0.05, 0.05, 0.36, 12), s * 0.3, 0.3, -0.35])]); },
+  brute: (b) => { fuse(b, steel('#7d8692'), [...[-1.1, 1.1].flatMap((x) => [0.3, 1.8].map((y) => [cy(0.06, 0.07, 0.05, 6), x, y, 1.07, H])), ...Array.from({ length: 8 }, (_, i) => [SCREW(), Math.sin(i / 8 * TAU) * 0.92, 1.05 + Math.cos(i / 8 * TAU) * 0.92, 1.08, H]), ...[-1, 1].flatMap((s) => [0, 1, 2, 3].map((i) => [rb(0.03, 0.06, 1.1, 0.012), s * 1.26, 0.45 + i * 0.16, -0.2])), ...[-1, 1].map((s) => [cy(0.08, 0.08, 0.9, 12), s * 1.38, 1.7, 0.1, 0.5])]); fuse(b, mat('#17191f', 0.6), [[tor(0.5, 0.07, Math.PI, 22), 0.5, 1.9, -1.08], [tor(0.34, 0.05, Math.PI, 22), 0.3, 1.9, -1.1]]); },
+};
+export function makeEnemy(kind) { const root = grp(null), e = { root, ...ENEMY[kind](root) }; DETAIL[kind]?.(e.body); return e; }
 
 // ---------------------------------------------------------------- bosses
 export function makeGrabbus() { // the hoarding crane

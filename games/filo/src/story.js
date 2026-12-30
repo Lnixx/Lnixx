@@ -138,6 +138,7 @@ export const SKILLS = {
 
 /** What each cave teaches: [fact, wisdom]. */
 export const CAVE = {
+  mirage: ['Your eyes send only small, blurry pieces. Your brain builds the rest from what it already knows. That is why a trick can fool everyone in the same way.', 'Being sure is a feeling. It is not a proof.'],
   xhub: ['Light leaves a mirror at <b>the same angle</b> it arrived. Periscopes, telescopes and the lamps of lighthouses all use this.', 'You cannot always walk straight to the light. Sometimes you must turn a little, and then a little more.'],
   xferro: ['A pendulum keeps its own time. In 1656 Christiaan Huygens used one to build the first clock you could really trust.', 'Do not rush and do not freeze. Learn the rhythm of a hard thing, then step.'],
   xlitmus: ['An object floats when the water it pushes aside weighs as much as it does. Archimedes worked that out more than 2,200 years ago.', 'You do not have to climb alone. Let good things lift you.'],
