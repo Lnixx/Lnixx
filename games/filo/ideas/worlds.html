@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Ten worlds for Zeebaq</title>
+<meta name="claude:search" content="Ten 3D game worlds to choose from, with Zeebaq, a liquid metal robot, running, melting, jumping and aiming through each one. Visit a glass desert, sunken city, crystal cave, giant's desk, cloud harbour, forge, lamp forest, lantern city, upside-down city and the mind of an AI, mark the ones you want and copy your choice. In English and Arabic.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+
+@font-face{font-family:"Lilita One";src:url(%LILITA%) format("woff2")}@font-face{font-family:Nunito;font-weight:700;src:url(%NUNITO7%) format("woff2")}@font-face{font-family:Lalezar;src:url(%LALEZAR%) format("woff2");unicode-range:U+0600-06FF,U+FB50-FDFF,U+FE70-FEFF}@font-face{font-family:Cairo;font-weight:700;src:url(%CAIRO7%) format("woff2");unicode-range:U+0600-06FF,U+FB50-FDFF,U+FE70-FEFF}
+:root{color-scheme:light}*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:#15172b;font:700 17px/1.5 Nunito,Cairo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,button,#num,.pic b{font-family:"Lilita One",Lalezar,sans-serif;font-weight:400}h1,h2,p{margin:0}[hidden]{display:none!important}
+.w{padding-inline:max(16px,4vw)}[dir=rtl]{line-height:1.7}
+#show{position:relative;height:min(72vh,720px);min-height:430px;background:#15172b;overflow:hidden}#stage{position:absolute;inset:0;width:100%;height:100%;display:block}
+#who{position:absolute;left:max(16px,4vw);right:110px;top:18px;color:#fff;text-shadow:0 3px 0 rgba(14,14,40,.7),0 0 16px rgba(14,14,40,.6);pointer-events:none}#who h1{font-size:clamp(32px,5.4vw,60px);line-height:1.08}#nar{margin-inline-start:.3em}
+#num{position:absolute;right:max(16px,4vw);top:8px;font-size:clamp(54px,8vw,96px);line-height:1;color:#fff;text-shadow:0 4px 0 rgba(14,14,40,.7)}
+button{color:inherit;border:0;cursor:pointer;font-size:17px;min-height:46px;border-radius:14px;background:#fff}button:focus-visible{outline:4px solid #e2503c;outline-offset:2px}
+.side{position:absolute;top:46%;width:52px;height:60px;display:grid;place-items:center;box-shadow:0 4px 0 rgba(14,14,40,.5)}#prev{left:12px}#next{right:12px}
+#moves{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:14px 12px;background:#15172b}#moves button{padding:4px 14px;color:#15172b}#moves .on{background:#ffcf33}
+#ask{background:#ffcf33;padding-block:22px 26px;text-align:center}#ask h2{font-size:clamp(24px,3vw,34px);line-height:1.2}#ask>div{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:14px}#ask button{font-size:20px;padding:8px 24px;min-height:54px;box-shadow:0 4px 0 rgba(14,14,40,.35)}#ask button.yes{background:#1f8f5a;color:#fff}#ask button.no{background:#e7e0cc;color:#6a6550;box-shadow:none}#told{display:flex;flex-wrap:wrap;gap:8px 44px;justify-content:center;margin-top:0;font-size:19px}#told:not(:empty){margin-top:16px}#told [dir=rtl]{text-align:center}.wise{font-family:"Lilita One",Lalezar,sans-serif;font-weight:400;font-size:23px;color:#a02c12}
+#intro{padding-block:28px 6px}#intro h2{font-size:clamp(28px,4vw,42px);line-height:1.12}#intro p{max-width:62ch;margin-top:6px}
+#cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:40px 30px;padding-block:24px 48px}article{display:flex;flex-direction:column;gap:3px}article h2{font-size:28px;line-height:1.15;margin:10px 0 2px}article h2 span{margin-inline-start:.25em}article strong{color:#c23b1e;font-weight:700}
+.pic{position:relative;padding:0;overflow:hidden;border-radius:18px;background:#15172b;width:100%}.pic canvas{width:100%;aspect-ratio:16/10;display:block}.pic b{position:absolute;left:14px;top:4px;font-size:52px;color:#fff;text-shadow:0 3px 0 rgba(14,14,40,.75)}.here .pic{box-shadow:0 0 0 5px #ffcf33}
+.pick{margin-top:auto;background:#15172b;color:#fff;padding:6px 16px;align-self:start}article p:last-of-type{margin-bottom:12px}.pick.on{background:#ffcf33;color:#15172b}
+#end{background:#ffcf33;padding-block:30px 44px}#end h2{font-size:clamp(28px,4vw,42px);line-height:1.12}#say{font-size:20px;margin:10px 0 14px}#copy{background:#15172b;color:#fff;padding:6px 20px}
+#wait{position:absolute;inset:0;background:#15172b;color:#fff;display:grid;place-content:center;gap:14px;text-align:center;font-size:20px;padding:20px}#wait div{height:14px;background:#34375c;border-radius:9px;overflow:hidden}#wait div div{height:100%;width:0;background:#ffcf33}
+@media(max-width:700px){#moves{gap:7px}#moves button{font-size:15px;padding:2px 10px;min-height:44px}#show{height:60vh}}
+</style></head><body>
+<section id="show"><canvas id="stage" aria-label="Zeebaq moving through the chosen world"></canvas><div id="who"><h1><span id="name"></span><span lang="ar" id="nar"></span></h1></div><div id="num"></div><button id="prev" class="side" aria-label="Previous world"><svg width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3 3 10l6 7"/></svg></button><button id="next" class="side" aria-label="Next world"><svg width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="m3 3 6 7-6 7"/></svg></button>
+<div id="wait"><p>Building ten worlds <span lang="ar">نبني عشرة عوالم</span></p><div><div id="load"></div></div></div></section>
+<div id="moves"><button data-m="all" class=on>Everything الكل</button><button data-m="run">Run اركض</button><button data-m="flow">Melt ذُب</button><button data-m="jump">Flip تشقلب</button><button data-m="shoot">Blaster قاذف</button><button data-m="bars">Slip through تسلل</button><button data-m="smash">Hammer مطرقة</button><button data-m="joy">Funny مضحك</button></div>
+<section id="ask" class="w"></section>
+<section id="intro" class="w"><h2>Pick the worlds you want <span lang="ar">اختر العوالم التي تريدها</span></h2><p>Tap a picture to visit it with Zeebaq. You can choose more than one, because a game needs several worlds.</p><p lang="ar" dir="rtl">اضغط على صورة لتزورها مع زئبق. يمكنك اختيار أكثر من عالم، فاللعبة تحتاج إلى عدة عوالم.</p></section>
+<main id="cards" class="w"></main>
+<section id="end" class="w"><h2>Your choice <span lang="ar">اختيارك</span></h2><p id="say"></p><button id="copy" hidden>Copy to send Claude انسخها لترسلها إلى كلود</button></section>
+<script>/*JS*/</script></body></html>
