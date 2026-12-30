@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Ten new heroes</title>
+<meta name="claude:search" content="Ten moving 3D robot heroes to choose from for an adventure platform game. Each one has its own body, way of running and jumping, spark blaster, world, joke and lesson about AI. Pick a robot, watch it run, flip, aim and celebrate, and compare. Colourful, toy-like, in English and Arabic.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+@font-face{font-family:"Lilita One";src:url(%LILITA%) format("woff2")}@font-face{font-family:Nunito;font-weight:700;src:url(%NUNITO7%) format("woff2")}@font-face{font-family:Lalezar;src:url(%LALEZAR%) format("woff2");unicode-range:U+0600-06FF,U+FB50-FDFF,U+FE70-FEFF}@font-face{font-family:Cairo;font-weight:700;src:url(%CAIRO7%) format("woff2");unicode-range:U+0600-06FF,U+FB50-FDFF,U+FE70-FEFF}
+:root{color-scheme:light}*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#ffcf33;color:#1b1b3a;font:700 17px/1.5 Nunito,Cairo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,button,#num{font-family:"Lilita One",Lalezar,sans-serif;font-weight:400}h1,h2,h3,p{margin:0}
+.w{padding-inline:max(16px,4vw)}
+#show{position:relative;height:min(66vh,640px);min-height:400px;background:#2c4fa8;overflow:hidden}#stage{position:absolute;inset:0;width:100%;height:100%;display:block}
+#who{position:absolute;left:max(16px,4vw);top:20px;color:#fff;text-shadow:0 3px 0 rgba(20,18,58,.75),0 0 14px rgba(20,18,58,.45);pointer-events:none}#who h1{font-size:clamp(38px,6vw,68px);line-height:1}#who h1 span{font-size:.72em;margin-inline-start:.35em}#who p{font-size:18px}
+#num{position:absolute;right:max(16px,4vw);top:14px;font-size:clamp(54px,9vw,104px);line-height:1;color:#fff;text-shadow:0 4px 0 rgba(20,18,58,.75)}
+button{color:inherit;border:0;cursor:pointer;font-size:17px;min-height:46px;border-radius:14px}button:focus-visible{outline:4px solid #fff;outline-offset:2px}
+#moves{position:absolute;left:0;right:0;bottom:16px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding-inline:12px}#moves button{background:#fff;padding:4px 15px;box-shadow:0 4px 0 rgba(20,18,58,.55)}#moves .on{background:#1b1b3a;color:#fff}
+#rail{display:flex;gap:10px;overflow-x:auto;padding-block:16px;scrollbar-width:thin}#rail button{flex:1 0 98px;position:relative;padding:0 0 8px;background:#fff;overflow:hidden;font-size:16px;border:4px solid #fff}#rail canvas{width:100%;aspect-ratio:1;display:block;background:#8fb0e8}#rail b{position:absolute;left:6px;top:2px;font-weight:400;font-size:24px;color:#fff;text-shadow:0 2px 0 #1b1b3a,0 0 5px #1b1b3a}#rail .on{border-color:#1b1b3a;background:#1b1b3a;color:#fff}
+#facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:26px 34px;padding-block:14px 40px}#facts h3{font-size:22px;line-height:1.2;margin-bottom:4px}#facts i{font-style:normal;font-size:.92em;color:#a02c12}#facts p+p{margin-top:4px}
+#all{background:#1b1b3a;color:#fff;padding-block:clamp(30px,4vw,56px)}#all h2{font-size:clamp(30px,4vw,44px);line-height:1.1;margin-bottom:20px}#all div.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:26px 34px}#all h3{font-size:22px;color:#ffcf33;margin-bottom:4px}[dir=rtl]{line-height:1.7}#moves svg{display:block}@media(min-width:1100px){#facts{grid-template-columns:repeat(5,1fr);gap:24px}#all div.g{grid-template-columns:repeat(4,1fr)}}@media(max-width:700px){#moves{gap:7px;bottom:10px}#moves button{font-size:15px;padding:2px 10px;min-height:44px}}
+#end{padding-block:32px 44px;font-size:20px}#end h2{font-size:clamp(28px,4vw,40px);line-height:1.15}
+</style></head><body>
+<section id="show"><canvas id="stage" aria-label="The chosen robot, moving"></canvas><div id="who"><h1><span style="font-size:1em;margin:0" id="name"></span><span lang="ar" id="nar"></span></h1><p><span id="kind"></span> <span lang="ar" id="kar"></span></p></div><div id="num"></div>
+<div id="moves"><button id="prev" aria-label="Previous robot"><svg width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3 3 10l6 7"/></svg></button><button data-m="all" class="on">Everything الكل</button><button data-m="run">Run اركض</button><button data-m="jump">Flip تشقلب</button><button data-m="shoot">Aim صوّب</button><button data-m="joy">Funny مضحك</button><button id="next" aria-label="Next robot"><svg width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="m3 3 6 7-6 7"/></svg></button></div></section>
+<nav id="rail" class="w" aria-label="Ten robots"></nav>
+<main id="facts" class="w"></main>
+<section id="all" class="w"><h2>In the game, whichever you choose <span lang="ar">في كل الأحوال</span></h2><div class="g">
+<div><h3>Night hordes</h3><p>Waves that grow each night, with quiet moments between them. Every fifth night a giant boss leads the horde.</p><p lang="ar" dir="rtl">موجات تكبر كل ليلة وبينها لحظات هدوء. وفي كل خامس ليلة يقود الحشد زعيم عملاق.</p></div>
+<div><h3>Aiming school</h3><p>Steady your hands, lead a moving target, choose an angle, wait for the right moment. Sparks wake machines up. They never hurt anyone.</p><p lang="ar" dir="rtl">ثبّت يديك، وصوّب أمام الهدف المتحرك، واختر الزاوية، وانتظر اللحظة المناسبة. الشرر يوقظ الآلات ولا يؤذي أحدًا.</p></div>
+<div><h3>The AI workshop</h3><p>You train a small helper robot. Give it good examples and it gets clever. Give it silly ones and it brings you soup instead of a spanner.</p><p lang="ar" dir="rtl">تدرّب روبوتًا صغيرًا مساعدًا. أعطه أمثلة جيدة فيصير ذكيًا، وأعطه أمثلة سخيفة فيحضر لك الحساء بدل المفتاح.</p></div>
+<div><h3>What stays</h3><p>The iron, steam and turbo forms, the castles, the caves, the mine cart and Lantern Vale.</p><p lang="ar" dir="rtl">تبقى أشكال الحديد والبخار والتوربو، والقلاع، والكهوف، وعربة المنجم، ووادي الفوانيس.</p></div>
+</div></section>
+<section id="end" class="w"><h2>Tell Claude the number you like <span lang="ar">أخبر كلود بالرقم الذي يعجبك</span></h2><p>You can mix them, for example: "body of 1, funny moves of 2, world of 9".</p><p lang="ar" dir="rtl">يمكنك المزج، مثلًا: «جسم 1، وحركات 2 المضحكة، وعالم 9».</p></section>
+<script>/*JS*/</script></body></html>

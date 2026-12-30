@@ -3,6 +3,7 @@ import { THREE, V, clamp, smooth } from './util.js';
 import { makeSurge, mk, grp, sp, glow } from './models.js';
 import { PROLOGUE, ENDING, ARRIVE } from './story.js';
 import { teller } from './audio.js';
+import { mode } from './lang.js';
 
 // Weather and light for scenes that happen at another time
 const NIGHT = { sky: { top: '#0a1540', mid: '#4a5b9c', low: '#141c3a', sun: '#dfe6ff', sd: [0.42, 0.34, -0.8], stars: 1.6, storm: 0 }, aur: 0.35, fog: ['#3a4a85', 50, 360], sea: ['#0c1a3e', '#3f66a4'], light: { sun: '#b4c6ff', si: 1.9, sky: '#8ea4ee', gr: '#3a2f4a', hi: 2.2, pos: [24, 30, -20], env: 1 }, power: 2 };
@@ -15,7 +16,7 @@ export class Film {
     const e = this.el = document.createElement('div'); e.id = 'film'; e.innerHTML = '<i></i><p></p><i></i><button type="button">Skip</button>'; g.ui.root.append(e); this.p = e.querySelector('p'); e.querySelector('button').onclick = (q) => { q.stopPropagation(); this.end(); }; e.onclick = () => { if (this.t > 0.7) this.next(); }; void o; this.next();
   }
   next() {
-    const s = this.shots[++this.i]; if (!s) { this.end(); return; } this.s = s; this.t = 0; s.on?.(this); const words = (s.text || '').split(' ').length; this.dur = s.dur || Math.max(4.2, 1.6 + words * 0.36); this.p.style.opacity = 0; setTimeout(() => { if (this.s === s) { this.p.textContent = s.text || ''; this.p.style.opacity = 1; } }, 260); if (this.g.save.set.read) this.talk = teller.say(s.text || '');
+    const s = this.shots[++this.i]; if (!s) { this.end(); return; } this.s = s; this.t = 0; s.on?.(this); const words = (s.text || '').split(' ').length; this.dur = (s.dur || Math.max(4.2, 1.6 + words * 0.36)) * (mode === 'both' ? 1.3 : 1); this.p.style.opacity = 0; setTimeout(() => { if (this.s === s) { this.p.textContent = s.text || ''; this.p.style.opacity = 1; } }, 260); if (this.g.save.set.read) this.talk = teller.say(s.text || '');
   }
   /** Moves the camera. Also waits for the storyteller to finish the sentence. */
   cam(dt) {

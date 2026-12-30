@@ -31,7 +31,7 @@ function course() {
   const C = [], A = [0, 1, 2], put = (k) => (s, l, o) => C.push({ k, s, l: l ?? A, ...o }), gap = (s, l, len, o) => C.push({ k: 'gap', s, l: l || A, len, ...o }), beam = put('beam'), low = put('low'), crate = put('crate'), press = put('press'), boost = put('boost'), cp = (s) => C.push({ k: 'cp', s, l: [] }), tip = (s, a, b) => C.push({ k: 'tip', s, l: [], a, b });
   const ore = (s, l, n, arc = 0, d = 2.6) => { for (let i = 0; i < n; i++) C.push({ k: 'ore', s: s + i * d, l: [l], y: 0.95 + (arc ? Math.sin((i + 0.5) / n * Math.PI) * arc : 0) }); };
   // A: the old mine, one new thing at a time
-  ore(20, 1, 5); tip(32, 'Left and right', 'Hop to another rail'); ore(42, 0, 5); ore(62, 2, 5); tip(74, 'Jump', 'The rails are broken ahead'); gap(94, null, 6); ore(90, 1, 6, 1.7, 2.4); tip(108, 'Crouch', 'Keep your head down'); beam(126); ore(130, 1, 4); tip(136, 'Strike', 'Break the crates before they break you'); crate(156); ore(160, 1, 3); low(178, [0, 1]); ore(172, 2, 6);
+  ore(20, 1, 5); tip(32, 'Left and right', 'Hop to another rail'); ore(42, 0, 5); ore(62, 2, 5); tip(74, 'Jump', 'The rails are broken ahead'); gap(94, null, 6); ore(90, 1, 6, 1.7, 2.4); tip(108, 'Crouch', 'Keep your head down'); beam(126); ore(130, 1, 4); tip(136, 'Strike', 'Open a way through the crates'); crate(156); ore(160, 1, 3); low(178, [0, 1]); ore(172, 2, 6);
   // B: the great drop
   ore(204, 2, 4); boost(214, [1]); ore(218, 1, 5); ore(236, 0, 5); cp(256); gap(264, [0], 9); ore(262, 1, 4); gap(284, [1, 2], 9); ore(280, 0, 6); beam(308, [0, 1]); ore(302, 2, 5); gap(328, null, 7); ore(324, 2, 6, 1.7, 2.5); low(350, [1, 2]); ore(346, 0, 5); beam(368); ore(372, 0, 4); crate(388, [0, 2]); gap(386, [1], 8); ore(392, 0, 3);
   // C: a short tunnel, then crystals

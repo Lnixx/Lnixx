@@ -9,6 +9,7 @@ export async function open(o = {}) {
   const c = await b.newContext({ viewport: o.size || { width: 1280, height: 720 }, deviceScaleFactor: o.dpr || 1, hasTouch: !!o.touch, isMobile: !!o.touch }); const p = await c.newPage(); const errors = [];
   p.on('pageerror', (e) => errors.push(e.stack || e.message)); p.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
   if (!o.live) await p.addInitScript(() => { window.__still = true; }); // draw only when a picture is asked for
+  await p.addInitScript(() => { window.__miss = new Set(); }); // lines that have no Arabic yet
   await p.goto('file://' + (process.env.GAME || path.join(here, '../dist/index.html'))); await p.waitForFunction(() => window.__game?.world, null, { timeout: 60000 }).catch((e) => { console.log(errors.join('\n')); throw e; });
   await p.evaluate(() => { const g = window.__game; g.manual = true; g.run = (sec, fn) => { const n = Math.round(sec * 60); for (let i = 0; i < n; i++) { fn?.(i / 60); g.step(1 / 60); } }; });
   return { b, p, errors };

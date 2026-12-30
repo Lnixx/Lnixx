@@ -8,6 +8,8 @@
     "test": "node test/play.mjs && node test/real.mjs"
   },
   "devDependencies": {
+    "@fontsource/cairo": "^6.0.0",
+    "@fontsource/lalezar": "^6.0.2",
     "@fontsource/lilita-one": "5.2.8",
     "@fontsource/nunito": "5.2.7",
     "esbuild": "0.25.10",

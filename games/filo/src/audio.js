@@ -1,6 +1,7 @@
 // Everything you hear is a sound of the world: wind, water, footsteps, knocks,
 // creaks, thunder, and machines chattering. There is no music, no singing and
 // no instrument anywhere in the game, and rewards never play a tune.
+import { mode, tr } from './lang.js';
 import { clamp, rand, pick } from './util.js';
 
 const VOW = { a: [[800, 1], [1150, 0.6], [2900, 0.22]], o: [[450, 1], [800, 0.5], [2830, 0.1]], u: [[325, 1], [700, 0.3], [2530, 0.06]], e: [[400, 1], [1700, 0.4], [2600, 0.22]], i: [[290, 1], [2100, 0.35], [2900, 0.22]], m: [[250, 1], [1100, 0.08], [2200, 0.03]] };
@@ -135,7 +136,7 @@ export class Sound {
 
 /** Reads the story aloud with a deep voice already on the device, if there is one. */
 export const teller = {
-  pick() { const v = globalThis.speechSynthesis?.getVoices?.() || [], en = v.filter((x) => /^en/i.test(x.lang) && !/female|woman/i.test(x.name)); return en.find((x) => /\b(male|daniel|david|george|james|alex|fred|mark|guy|ryan|thomas|arthur|oliver|aaron|rishi|gordon|brian|matthew|liam|william|christopher|eric|roger|steffan)\b/i.test(x.name)) || null; },
-  say(text, o = {}) { const v = this.pick(); if (!v) return false; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text.replace(/<[^>]+>/g, '').replace(/[()]/g, '')); u.voice = v; u.lang = v.lang; u.pitch = o.pitch ?? 0.8; u.rate = o.rate ?? 0.94; u.volume = o.volume ?? 1; speechSynthesis.speak(u); return true; } catch { return false; } },
+  pick() { const v = globalThis.speechSynthesis?.getVoices?.() || []; if (mode === 'ar') return v.find((x) => /^ar/i.test(x.lang) && /\b(male|maged|majed|tarik|naayf|hamed|shakir|hamdan|bassel|fahed|omar|ismael)\b/i.test(x.name) && !/female/i.test(x.name)) || null; const en = v.filter((x) => /^en/i.test(x.lang) && !/female|woman/i.test(x.name)); return en.find((x) => /\b(male|daniel|david|george|james|alex|fred|mark|guy|ryan|thomas|arthur|oliver|aaron|rishi|gordon|brian|matthew|liam|william|christopher|eric|roger|steffan)\b/i.test(x.name)) || null; },
+  say(text, o = {}) { const v = this.pick(); if (!v) return false; if (mode === 'ar') text = tr(text) || text; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text.replace(/<[^>]+>/g, '').replace(/[()]/g, '')); u.voice = v; u.lang = v.lang; u.pitch = o.pitch ?? 0.8; u.rate = o.rate ?? 0.94; u.volume = o.volume ?? 1; speechSynthesis.speak(u); return true; } catch { return false; } },
   hush() { try { speechSynthesis.cancel(); } catch { /* not on this device */ } },
 };
