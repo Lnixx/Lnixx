@@ -6,7 +6,7 @@ import { mk, grp, mat, steel, glow, rb, cy, tor } from './models.js';
 
 export const DAY = 230, DUSK = 16, NIGHT = 170, DAWN = 12, ALL = DAY + DUSK + NIGHT + DAWN;
 const N = { top: '#050a26', mid: '#24397e', low: '#0a1030', sun: '#c4d4ff', fog: '#1d2c60', sea: ['#071230', '#2c4f92'], moon: '#9fb8ff', hemi: '#7d92ea' };
-const LANDS = ['hub', 'ferro', 'litmus', 'gear'], KINDS = { hub: ['ticker', 'popper', 'umbra'], ferro: ['magno', 'rammer', 'ticker'], litmus: ['kernel', 'buzzer', 'mirra'], gear: ['stomper', 'umbra', 'ticker', 'mirra'] };
+const LANDS = ['hub', 'ferro', 'litmus', 'gear'], KINDS = { hub: ['ticker', 'coily', 'umbra', 'popper'], ferro: ['magno', 'gyro', 'rammer', 'ticker'], litmus: ['kernel', 'coily', 'buzzer', 'mirra'], gear: ['stomper', 'whorl', 'umbra', 'gyro'] };
 const col = (c) => new THREE.Color(c);
 
 export class Night {
@@ -46,7 +46,8 @@ export class Night {
 }
 
 /** A captain: bigger, tougher, with a golden ring, and the Bits follow it. */
-export function captain(w, x, z, kind, done) { const g = w.g, e = w.enemy(kind, x, null, z, { temp: true, leash: 60, drop: 12, elite: true, onFix: () => { g.xp(12); w.drop(e.pos, 14); done?.(); } }); g.sound.sfx('roar'); g.ui.toast('A captain is here!'); g.focus(V(x, w.h(x, z), z), 1.2, [0, 6, 11]); return e; }
+export function captain(w, x, z, kind, done) { const g = w.g, e = w.enemy(kind, x, null, z, { temp: true, leash: 60, drop: 12, elite: true, onFix: () => { g.xp(12); w.drop(e.pos, 14); done?.(); } }); g.sound.sfx('roar'); g.ui.toast('A captain is here!'); g.focus(V(x, w.h(x, z), z), 1.2, [0, 6, 11]);
+  let far = 0; w.add({ update(dt) { if (e.dead || e.ko || e.state === 'friend') { this.dead = true; return; } const p = g.player; far = Math.abs(e.pos.y - p.pos.y) > 2.4 || e.pos.distanceTo(p.pos) > 20 ? far + dt : Math.max(0, far - dt * 2); if (far > 6 && !p.toy && !p.cannon && !g.frozen) { const q = g.night.spot(4, 8); if (q) { far = 0; e.leap(q[0], q[1], 0.9); g.sound.sfx('spring', 0.7); } } } }); return e; }
 
 /** The Great Clean-up: three rushes of Bits in one place, against the clock. */
 export function muster(w, x, z, r) {

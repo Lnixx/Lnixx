@@ -7,7 +7,7 @@ import { LanternStand, Sled, Ice, Snowball, makeLantern, ballGeo } from './toys.
 import { VALE } from './story.js';
 
 export const VALE_TH = { falls: '#bfe6ff', fallsGlow: 0.15, nFalls: 0, mist: [0.0105, 0.15], rays: 0.5, aur: 1, cloud: 0.16, kind: 'pcb', seed: 71, dust: '#ffffff', snow: 1, quiet: 1, dig: false,
-  ground: { top: '#b9cdf0', alt: '#a4bbe6', road: '#93a8d2', soil: '#8fa3cc', beach: '#a9bfe4', high: '#d3e1fa', bed: '#5a78b4', hi0: 10, hi1: 26, cliff: ['#5c74a4', '#8ba6d2', '#465a88'], pattern: 0, traces: 0, bare: 0, dry: 0, grass: false, thick: 0.4, sparkle: 1 },
+  ground: { top: '#b9cdf0', alt: '#a4bbe6', road: '#93a8d2', soil: '#8fa3cc', beach: '#a9bfe4', high: '#d3e1fa', bed: '#5a78b4', hi0: 10, hi1: 26, rock: 'ice', cliff: ['#5c74a4', '#8ba6d2', '#465a88'], pattern: 0, traces: 0, bare: 0, dry: 0, grass: false, thick: 0.4, sparkle: 1 },
   board: '#9db6e0', layer: '#7f97c4', under: '#3b4d7c', gate: '#6b4a30', trace: '#8fe0ff', parts: ['#2f5a5c', '#3b6a68', '#28484f'], ribbon: ['#b8321c', '#d8973a', '#5b7fb8'], leaf: ['#2f5a5c'], leds: ['#ffd257', '#9fe9ff', '#ffb35a'],
   sky: { top: '#070f36', mid: '#3a4f9e', low: '#101a42', sun: '#dfe8ff', sd: [0.38, 0.42, -0.78], stars: 1.7, storm: 0 }, fog: ['#364a8c', 50, 320], sea: ['#12265a', '#5c86c8', 0], light: { sun: '#c3d2ff', si: 1.75, sky: '#7f98ee', gr: '#6a5f8c', hi: 1.15, pos: [22, 32, -20], env: 0.62, rim: 1.1 } };
 export const TOYS = ['fly', 'sled', 'snow', 'skate', 'prism'];

@@ -8,7 +8,7 @@ const LANDS = ['hub', 'ferro', 'litmus', 'gear', 'tower'], AMB = '<i class="amb"
 /** Everything there is to find: [name, found, total]. */
 export function tally(s) {
   const n = (o) => Object.keys(o || {}).length, caps = LANDS.reduce((a, l) => a + (CAPSULES[l]?.length || 0), 0);
-  return [['Cores brought home', n(s.cores) + (s.won ? 1 : 0), 4], ['Wisdom chips', n(s.chips), 15], ['Lost lamps', n(s.glims), 25], ['Amber', n(s.amber), 70], ['Time capsules', n(s.caps), caps], ['Caves finished', n(s.caves), 6], ['Great Clean-ups', n(s.muster), 5], ['Quiet nights', Math.min(5, s.calm || 0), 5], ['Favours', Object.values(s.quest || {}).filter((q) => q === 2).length, 5], ['Friendly matches', n(s.match), 4], ['Homes glowing in the Vale', windowsLit(s), 10]];
+  return [['Cores brought home', n(s.cores) + (s.won ? 1 : 0), 4], ['Wisdom chips', n(s.chips), 15], ['Lost lamps', n(s.glims), 25], ['Amber', n(s.amber), 74], ['Time capsules', n(s.caps), caps], ['Caves finished', n(s.caves), 6], ['Great Clean-ups', n(s.muster), 5], ['Quiet nights', Math.min(5, s.calm || 0), 5], ['Favours', Object.values(s.quest || {}).filter((q) => q === 2).length, 5], ['Friendly matches', n(s.match), 4], ['Homes glowing in the Vale', windowsLit(s), 10]];
 }
 export const percent = (s) => { const t = tally(s); return Math.floor(t.reduce((a, q) => a + Math.min(1, q[1] / q[2]), 0) / t.length * 100); };
 

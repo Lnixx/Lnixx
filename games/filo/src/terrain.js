@@ -153,6 +153,14 @@ function bounds(S, m) { let a = 1e9, b = -1e9, c = 1e9, d = -1e9; for (const p o
 
 const NOISE = 'float vh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(vh(i),vh(i+vec2(1,0)),f.x),mix(vh(i+vec2(0,1)),vh(i+vec2(1,1)),f.x),f.y);}';
 /** Ground material: patterned tops, banded cliffs, worn roads and glowing traces. */
+/** What the cliffs are made of. Without a name they are layered sandstone. */
+const ROCK = {
+  basalt: 'vec2 hp=vWp.xz/1.25;vec2 hs=vec2(1.,1.7320508);vec4 hc=floor(vec4(hp,hp-vec2(.5,1.))/hs.xyxy)+.5;vec4 hh=vec4(hp-hc.xy*hs,hp-(hc.zw+.5)*hs);bool hb=dot(hh.xy,hh.xy)<dot(hh.zw,hh.zw);vec2 hv=hb?hh.xy:hh.zw,hi=hb?hc.xy:hc.zw+.5;vec2 ha=abs(hv);float he=.5-max(dot(ha,hs*.5),ha.x),hr=fract(sin(dot(hi,vec2(127.1,311.7)))*43758.5);ck=mix(cA,cB,hr*.8)*mix(.75,1.2,r2.r)*mix(.22,1.,smoothstep(0.,.07,he));ck*=mix(.55,1.,smoothstep(0.,.03,abs(fract(vWp.y/3.4+hr)-.5)));ck=mix(ck,cC,smoothstep(.62,.7,r1.r)*.5);',
+  flow: 'vec4 dr=triA(vWp*vec3(.42,.035,.42)+.1,wW),d2=triA(vWp*vec3(1.3,.08,1.3),wW);float sc=fract(sY/2.7+dr.r*.5);ck=mix(cA,cB,smoothstep(.3,.75,dr.r));ck=mix(ck,cC,smoothstep(.55,.85,d2.r)*.55);ck*=mix(.72,1.14,smoothstep(0.,.45,sc)*smoothstep(1.02,.8,sc))*mix(.86,1.1,d2.g);',
+  plan: 'vec3 ga=abs(fract(vWp*.42)-.5),gb=abs(fract(vWp*2.1)-.5);vec3 la=smoothstep(.47,.492,ga),lb=smoothstep(.44,.48,gb);float la1=max(la.y,mix(la.z,la.x,step(wW.x,wW.z))),lb1=max(lb.y,mix(lb.z,lb.x,step(wW.x,wW.z)));ck=mix(cA,cC,smoothstep(.3,.7,r1.r))*mix(.85,1.12,r2.r);ck=mix(ck,vec3(.72,.85,1.),la1*.62+lb1*.16);',
+  chip: 'float cl=vWp.y/2.1+(r1.r-.5)*.12,cf=fract(cl),ci=floor(cl);float cr=fract(sin(ci*12.9898)*43758.5);ck=mix(cA,cC,cr)*mix(.85,1.12,r2.r);ck=mix(ck,cB,smoothstep(.62,.64,cf)*.75);ck=mix(ck,vec3(1.,.62,.16),smoothstep(.60,.61,cf)*smoothstep(.66,.65,cf));vec2 cv=vec2(mix(vWp.x,vWp.z,step(wW.z,wW.x))*.5+cr*3.,cf);float cg=length((fract(vec2(cv.x,.5))-.5)*vec2(2.,1.));ck=mix(ck,vec3(1.,.7,.25),step(cg,.12)*step(abs(cf-.32),.055)*.9);',
+  ice: 'ck=mix(cA,cB,smoothstep(.25,.75,r1.r))*mix(.85,1.15,r2.r);ck=mix(ck,vec3(.93,.98,1.),smoothstep(.045,0.,abs(r2.r-.52))*.55+smoothstep(.03,0.,abs(r1.r-.5))*.5);',
+};
 export function landMaterial(T, tile) {
   const G = T.ground, m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, metalness: 0, envMapIntensity: 0.9 }), C = (c) => ({ value: new THREE.Color(c) }), F = (v) => v.toFixed(2);
   m.onBeforeCompile = (s) => {
@@ -172,6 +180,7 @@ export function landMaterial(T, tile) {
         // layered rock: beds of uneven thickness, cracks, dust on the ledges
         r1=triA(vWp*vec3(.055,.09,.055),wW);r2=triA(vWp*.34+.2,wW);sY=vWp.y+(r1.r-.5)*1.5+(r2.r-.5)*.22;float a1=st1(sY),a2=st2(sY);
         vec3 ck=mix(cA,cB,smoothstep(.34,.66,a1));ck=mix(ck,cC,smoothstep(.6,.72,a2)*.75);ck*=mix(.66,1.26,r2.r*.4+a2*.6)*mix(.5,1.,smoothstep(.0,.07,r1.a))*mix(.88,1.,smoothstep(.0,.1,r2.a));
+        ${ROCK[G.rock] || ''}
         ck=mix(ck,tp*.9,smoothstep(.5,.74,wN.y+(n2.r-.5)*.3)*.6);
         float occ=.72+.28*clamp(lum/max(.02,dot(base,vec3(.3,.6,.1))),0.,1.);
         diffuseColor.rgb=mix(tp,ck*occ,gSteep);
@@ -180,7 +189,7 @@ export function landMaterial(T, tile) {
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(mix(.98,.86,max(gBare,gSteep))-n3.g*.12,.28,gWet);')
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         {vec3 f1,c1,f2,c2;triB(vWp*.62,wW,f1,c1);triB(vWp*.19+.3,wW,f2,c2);float e=.06,dg=(st1(sY+e*2.)-st1(sY-e*2.))*1.6+(st2(sY+e)-st2(sY-e))*1.8;
-          vec3 g=f1*mix(.7,.35,gSteep)+c1*mix(.3+.25*gBare,.4,gSteep)+c2*mix(.3,.85,gSteep);g.y-=dg*gSteep*gSteep*1.9;g-=wN*dot(g,wN);normal=normalize(normal-normalMatrix*g);}`)
+          vec3 g=f1*mix(.7,.35,gSteep)+c1*mix(.3+.25*gBare,.4,gSteep)+c2*mix(.3,.85,gSteep);g.y-=dg*gSteep*gSteep*${G.rock ? '.25' : '1.9'};g-=wN*dot(g,wN);normal=normalize(normal-normalMatrix*g);}`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
         ${G.sparkle ? 'if(vR<2.){vec2 gc=floor(vWp.xz*38.);float gh=fract(sin(dot(gc,vec2(127.1,311.7)))*43758.5);float gd=length(vViewPosition);float gt=pow(.5+.5*sin(gh*90.+dot(normalize(vViewPosition),vec3(37.,51.,29.))+uTime*.7),24.);totalEmissiveRadiance+=vec3(.8,.92,1.)*step(.955,gh)*gt*1.9*smoothstep(17.,3.,gd)*(1.-gSteep);}' : ''}
         float pw=pow(.5+.5*sin(length(vWp.xz)*.3-uTime*2.2),5.);totalEmissiveRadiance+=cT*texture2D(tE,uvT).r*uPower*(.25+2.4*pw)*(1.-gSteep)*(1.-vR)*${F(G.traces ?? 1)};
