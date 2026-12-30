@@ -182,8 +182,9 @@ export function landMaterial(T, tile) {
         {vec3 f1,c1,f2,c2;triB(vWp*.62,wW,f1,c1);triB(vWp*.19+.3,wW,f2,c2);float e=.06,dg=(st1(sY+e*2.)-st1(sY-e*2.))*1.6+(st2(sY+e)-st2(sY-e))*1.8;
           vec3 g=f1*mix(.7,.35,gSteep)+c1*mix(.3+.25*gBare,.4,gSteep)+c2*mix(.3,.85,gSteep);g.y-=dg*gSteep*gSteep*1.9;g-=wN*dot(g,wN);normal=normalize(normal-normalMatrix*g);}`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+        ${G.sparkle ? 'if(vR<2.){vec2 gc=floor(vWp.xz*38.);float gh=fract(sin(dot(gc,vec2(127.1,311.7)))*43758.5);float gd=length(vViewPosition);float gt=pow(.5+.5*sin(gh*90.+dot(normalize(vViewPosition),vec3(37.,51.,29.))+uTime*.7),24.);totalEmissiveRadiance+=vec3(.8,.92,1.)*step(.955,gh)*gt*1.9*smoothstep(17.,3.,gd)*(1.-gSteep);}' : ''}
         float pw=pow(.5+.5*sin(length(vWp.xz)*.3-uTime*2.2),5.);totalEmissiveRadiance+=cT*texture2D(tE,uvT).r*uPower*(.25+2.4*pw)*(1.-gSteep)*(1.-vR)*${F(G.traces ?? 1)};
-        {float md=distance(vWp,uMe),nr=smoothstep(7.5,.8,md+(n2.r-.5)*2.);totalEmissiveRadiance+=cT*texture2D(tE,uvT).r*nr*1.5*(1.-gSteep)*(1.-vR*.7)+vec3(1.,.66,.28)*diffuseColor.rgb*smoothstep(5.,.4,md)*.32;}
+        {float md=distance(vWp,uMe),nr=smoothstep(7.5,.8,md+(n2.r-.5)*2.);totalEmissiveRadiance+=cT*texture2D(tE,uvT).r*nr*${F(G.sparkle ? 0 : 1.5)}*(1.-gSteep)*(1.-vR*.7)+vec3(1.,.66,.28)*diffuseColor.rgb*smoothstep(5.,.4,md)*.32;}
         {float fr=pow(1.-clamp(dot(normalize(vViewPosition),normal),0.,1.),4.);totalEmissiveRadiance+=uRim*diffuseColor.rgb*fr*.35;}`);
   };
   return m;

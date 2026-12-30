@@ -45,7 +45,7 @@ export class UI {
   refresh() { this.cells(); this.bolts(); this.glims(); this.amber(); this.fuses(); this.tool(); this.objective(); }
   cells() { const g = this.g, b = this.$('.batt'), n = g.player.maxCells; if (b.children.length !== n) b.innerHTML = '<i></i>'.repeat(n); [...b.children].forEach((c, i) => c.classList.toggle('on', i < g.cells)); b.classList.toggle('low', g.cells <= 1); b.setAttribute('aria-label', `${g.cells} of ${n} battery cells`); }
   bolts() { this.$('#bolts span').textContent = this.g.save.bolts; }
-  glims() { const g = this.g; this.$('#gl').classList.toggle('hide', !!g.world?.T.cave); this.$('#gl span').textContent = `${[0, 1, 2, 3, 4].filter((i) => g.save.glims[g.level + i]).length}/5`; }
+  glims() { const g = this.g; this.$('#gl').classList.toggle('hide', !!(g.world?.T.cave || g.world?.T.quiet)); this.$('#gl span').textContent = `${[0, 1, 2, 3, 4].filter((i) => g.save.glims[g.level + i]).length}/5`; }
   combo(n, hit) { const e = this.$('#combo'); e.classList.toggle('hide', n < 2); if (n < 2) return; e.querySelector('b').textContent = n; e.classList.toggle('hot', this.g.fever > 0 || n >= 10); if (hit) { e.style.animation = 'none'; void e.offsetWidth; e.style.animation = ''; } }
   tip(a, b) { this.root.querySelector('#tip')?.remove(); const e = el(`<div id="tip"><p class="d">${a}</p><p>${b}</p></div>`); this.root.append(e); clearTimeout(this.tipT); this.tipT = setTimeout(() => e.remove(), 3600); }
   fuses() { const f = this.g.save.fuses[this.g.level], e = this.$('.fz'); e.classList.toggle('hide', !f); if (f) e.innerHTML = f.map((x) => I.fuse.replace('<svg', `<svg class="${x ? 'on' : ''}"`)).join(''); }

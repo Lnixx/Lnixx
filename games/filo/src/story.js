@@ -2,7 +2,7 @@
 // One storm, five mistakes: each big machine did one thing wrong that night and
 // hid it, and Dial, who tells the story, hid one too.
 export const WHO = {
-  Filo: '#ff7a2b', Dial: '#b3262e', Toasty: '#e07a4a', Needle: '#a8721c', Brrr: '#2f8f7f', Fizz: '#d63f7e', Whirl: '#4465df', Stub: '#b98100', Tally: '#40476b', Beep: '#d8404f', Click: '#6b5136', Grabbus: '#b87500', Boilover: '#b34d1c', Overwind: '#2453c9', Surge: '#2c6f8f', Trundle: '#a8362b', Squint: '#5a4b9c',
+  Filo: '#ff7a2b', Dial: '#b3262e', Toasty: '#e07a4a', Needle: '#a8721c', Brrr: '#2f8f7f', Fizz: '#d63f7e', Whirl: '#4465df', Stub: '#b98100', Tally: '#40476b', Beep: '#d8404f', Click: '#6b5136', Grabbus: '#b87500', Boilover: '#b34d1c', Overwind: '#2453c9', Surge: '#2c6f8f', Trundle: '#a8362b', Squint: '#5a4b9c', Wick: '#a65a1c', Rumble: '#8a4438', Skid: '#3f6f9c', Glider: '#4b6a8a', Facet: '#7a5a1e',
 };
 // The story in one breath: every night a great machine said good night to every
 // window. One night it could not find the last one, and it was afraid.
@@ -98,6 +98,7 @@ export const ENDING = [
 ];
 /** Said once, while the camera flies in over a new land. */
 export const ARRIVE = {
+  vale: ['Lantern Vale, where the winter never quite goes home.', 'Nobody here needs repairing. They blew out their own windows after the storm, so that nobody could take the light away. Perhaps they have only forgotten how to play.'],
   ferro: ['Ferro Canyon, where everything pulls on everything else.', 'Somewhere inside, a crane that once carried bridges now carries things away, and will not say why.'],
   litmus: ['Litmus Lagoon, where every drop is waiting for its opposite.', 'Listen. Far off, somebody is shouting. It has been shouting since the storm.'],
   gear: ['Blueprint Heights, where the island was drawn before it was built.', 'A great clock ticks at the top. It has not asked anyone for the time in a very long while.'],
@@ -181,3 +182,25 @@ export const MATCH = {
   tower: { name: 'Surge', offer: 'Would you like a match under the stars? I will be back in time to count the windows.', intro: [['Surge', 'All four hundred and twelve are watching. Let us give them a good show!']], end: [['Surge', 'Well played, little lamp. When you were lost I thought the dark had won. It never stood a chance.']], mid1: [['Grabbus', 'I am cheering for both of you! Catch!']], mid2: [['Boilover', 'Acid or base, Filo! Take a breath, then throw!']], mid3: [['Overwind', 'The lightning rods, Filo! Take your time. Well. Not too much time.']] },
 };
 export const MAD = { ferro: ['Grabbus swings!', 'Stay out of the red ring while the magnet goes round'], litmus: ['Boilover is bubbling over!', 'Step into the gaps between the steam rings'], gear: ['Overwind is overwound!', 'Its hands change direction. Listen for the bell'], tower: ['Surge is overloading!', 'Lightning strikes in a circle. Slip through the gap'] };
+
+/** Lantern Vale. prize: [title, what really happened, wisdom]. talk: before and after. */
+export const VALE = {
+  stars: [[38, 25, 34], [23, 30, 19], [7, 25, 2], [-9, 31, -14], [-25, 27, 5], [-30, 36, -30], [8, 34, -42]],
+  home: ['"Is it morning? No. Somebody is simply being kind."', '"Oh! There is my chair. I had been sitting on the floor."', '"Leave the door open a little. The next house can borrow some."', '"We were not asleep. We were being careful. It feels much the same."', ''],
+  prize: {
+    fly: ['The lantern flier', 'Warm air is lighter than the cold air around it, so it floats upwards and lifts the paper with it. Every hot air balloon flies this way.', 'Hold on to what lifts you, and know when to let go.'],
+    sled: ['The long way down', 'Every step up the mountain was saved as height. Sliding down turned all of that height back into speed.', 'The climb is never wasted. It is the ride, waiting for you.'],
+    snow: ['A friend made of snow', 'Squeezed snowflakes freeze to each other. A bigger ball gathers more snow with every turn, so it grows faster and faster.', 'Small things grow great when somebody keeps them rolling.'],
+    skate: ['A figure of eight', 'Ice hardly slows you down, so once you are gliding you keep gliding. Pull your arms in and you spin faster.', 'Balance is not standing still. It is a hundred small corrections.'],
+    prism: ['Three colours, one light', 'White light is every colour travelling together. A prism bends each colour a little differently, and that pulls them apart. Mirrors brought them back.', 'Different colours, going the same way, make the brightest light.'],
+    home: ['One flame, five homes', 'Your flame lit five lamps, and it is exactly as big as it was before.', 'What you share, you still have.'],
+    all: ['The Vale is awake', 'They had blown out their own windows, so that nobody could ever take the light away. Tonight they opened every shutter and sent lanterns up, for anyone who is still in the dark.', 'A hidden light is safe. A shared light is useful. Choose to be useful.'],
+  },
+  talk: {
+    fly: [[['Wick', 'Careful, it pulls! That is only warm air, you know. Warm air wants to be on top.'], ['Wick', 'Take the string with both hands and let your feet forget the ground. Seven lights went up in the storm and never found their way down.']], [['Wick', 'You brought all seven together! Look up, they have drawn a picture. I think it looks like you.']]],
+    w4: [[['Rumble', 'Brrrm. Come and stand by the fire. We put our windows out ourselves, after the storm. If you have no light, nobody can take it.'], ['Rumble', 'It seemed clever at the time. It is mostly just dark.'], ['Rumble', 'Would you carry a flame round to five homes? Walk with it. A flame needs air, but too much wind steals its heat.']], [['Rumble', 'Brrrm! I can see everybody\'s curtains. They are dreadful. I missed them so much.']]],
+    sled: [[['Skid', 'You made it up here! I am a shovel. I spend all day moving snow to one side, and all night it comes back.'], ['Skid', 'So I built a run instead. Eight pairs of lamps, all the way to the village. Lean early, and trust the sledge.']], [['Skid', 'Again? Of course again! A lantern by the lake will lift you nearly to the top.']]],
+    skate: [[['Glider', 'I was made to press shirts flat. Then one day I slid off the table and onto the lake. Best mistake I ever made.'], ['Glider', 'Follow the lit stones and draw an eight. And if you hold the slam button, you will spin.']], [['Glider', 'Beautiful! You wobbled four times and never once stopped. That is all skating is.']]],
+    prism: [[['Facet', 'Look closely. No, closer. That white beam is not white at all. It is a crowd.'], ['Facet', 'The crystal sends each colour its own way. Turn the three mirrors until they all meet at the frozen lantern.']], [['Facet', 'Red, green and blue, and together they are white again! I have looked at it four hundred times. I am going to look once more.']]],
+  },
+};

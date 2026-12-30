@@ -11,12 +11,14 @@ const AIR = {
   litmus: { kind: 1, n: 260, a: '#e8fcff', b: '#ffc9ea', vel: [0.12, 0.6, 0.08], sw: 0.35, size: 0.2, glow: 1.3, op: 0.1, al: 0.8 },
   gear: { kind: 2, n: 170, a: '#fff8e6', b: '#ffdf8f', vel: [0.95, -0.4, 0.35], sw: 0.6, size: 0.17, glow: 1, op: 1, al: 0.95 },
   tower: { kind: 4, n: 640, a: '#9fe8ff', b: '#cdb0ff', vel: [0.12, 0.34, 0.06], sw: 0.5, size: 0.085, glow: 3.2, op: 0.1, al: 1 },
+  vale: { kind: 0, n: 760, a: '#ffffff', b: '#c4d6ff', vel: [0.45, -1.15, 0.25], sw: 0.75, size: 0.075, glow: 1.25, op: 0.75, al: 0.85 },
   cave: { kind: 0, n: 420, a: '#ffffff', b: '#bcd0ff', vel: [0.05, -0.04, 0.03], sw: 0.5, size: 0.05, glow: 1.1, op: 0.3, al: 0.4 },
   rain: { kind: 3, n: 900, a: '#b9cdf2', b: '#8fa8d8', vel: [-3.4, -27, 1.6], sw: 0, size: 1.5, glow: 1, op: 0.3, al: 0.5 },
 };
 // Far ranges: how tall, and what the rock is like
 const RANGE = {
   hub: { h: 74, c: ['#5f7f56', '#8c7f78', '#f4f1ea'], snow: 0.66, f: 0.017 }, ferro: { h: 62, c: ['#8f4a30', '#c07a4e', '#e0a272'], step: 15, f: 0.013 }, litmus: { h: 58, c: ['#7f6a9c', '#c98aa8', '#ffe4ee'], round: 1, f: 0.015 },
+  vale: { h: 88, c: ['#5f7bb8', '#8fa9dc', '#eaf2ff'], snow: 0.36, f: 0.019 },
   gear: { h: 66, c: ['#9fb0c4', '#d8c9a4', '#fff6e0'], flat: 1, f: 0.02 }, tower: { h: 92, c: ['#1d2348', '#39417a', '#8fdcff'], spike: 1, f: 0.024 },
 };
 

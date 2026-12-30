@@ -3,6 +3,7 @@
 import { THREE, V, clamp, lerp, damp, dampAng, angDiff, TAU, dist2, rand } from './util.js';
 import { mat, steel, mk, rb } from './models.js';
 import { makeFilo, FiloAnim, Swoosh } from './filo.js';
+import { Scarf } from './toys.js';
 import { Rope } from './fx.js';
 import { Forms } from './forms.js';
 
@@ -20,7 +21,7 @@ export class Player {
     const plug = this.plug = new THREE.Group(); mk(plug, rb(0.24, 0.24, 0.28, 0.07), mat('#ff6f1f', 0.42)); mk(plug, rb(0.27, 0.27, 0.06, 0.03), steel('#f0b84e'), 0, 0, 0.12); for (const s of [-1, 1]) mk(plug, rb(0.045, 0.1, 0.18, 0.015), steel(), s * 0.06, 0, 0.23); g.scene.add(plug);
     const blob = this.blob = new THREE.Mesh(new THREE.CircleGeometry(0.5, 24), new THREE.MeshBasicMaterial({ color: '#0a0f1a', transparent: true, opacity: 0.4, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); blob.renderOrder = 2; g.scene.add(blob);
     const aim = this.aim = new THREE.Mesh(new THREE.RingGeometry(0.62, 0.8, 32), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.9, depthTest: false, depthWrite: false })); aim.visible = false; aim.renderOrder = 9; g.scene.add(aim);
-    this.trail = new Swoosh(g.scene); this.form = null; this.forms = new Forms(this); this.anim = new FiloAnim(this); this.reset(V(), 0);
+    this.scarf = new Scarf(g.scene, m); this.trail = new Swoosh(g.scene); this.form = null; this.forms = new Forms(this); this.anim = new FiloAnim(this); this.reset(V(), 0);
   }
   get maxCells() { return 5 + (this.g.save.up.cell || 0) + (this.g.save.skill?.cell || 0); }
   get cord() { return 8 + (this.g.save.up.cord ? 3 : 0); }
@@ -29,12 +30,13 @@ export class Player {
   /** True while a hit from Filo is on its way, so touching a machine does not hurt. */
   get armed() { return !!this.atk || this.whirl > 0 || !!this.zip || this.rolling || this.slam > 0; }
   reset(p, yaw = 0) {
-    this.forms?.end(true);
+    this.forms?.end(true); this.toy?.stop(this, true); this.toy = null; this.curio = null; this.pushing = 0; this.lampT = 0;
     this.pos.copy(p); this.vel.set(0, 0, 0); this.n.set(0, 1, 0); this.yaw = yaw;
     Object.assign(this, { pose: 0, grounded: false, ground: null, coyote: 0, buffer: 0, airJumps: 1, airDash: true, flip: 0, flipK: 0, flipD: 0.46, atk: null, atkQ: 0, comboN: 0, comboT: 0, whole: 0, whirl: 0, whirlCd: 0, zip: null, dash: 0, dashCd: 0, rolling: false, rollT: 0, slam: 0, slamT: 9, slamNext: 0, charge: 0, inv: 0, hurtT: 0, swing: null, rail: null, railCd: 0, hang: null, hangCd: 0, cannon: null, shotT: null, gliding: false, wall: null, held: null, squash: 1, lock: 0, safeT: 0, napping: false, ripT: 0, blip: 0, landT: 0, landK: 0, throwT: 0, lift: 0, idle: 0, skid: 0, sliding: false, swim: false, long: false, chainN: 0, chainT: 0, accel: 0, foe: null, short: false, wasGl: false });
     this.safe = p.clone(); this.tail.forEach((n, i) => { n.p.set(p.x, p.y + 0.6 - i * 0.02, p.z - 0.3 - i * 0.1); n.o.copy(n.p); }); this.trail.clear(); this.m.root.visible = true;
   }
   hurt(n = 1, from = null, force = 7) {
+    if (this.toy) return false;
     const g = this.g; if (this.inv > 0 || g.frozen || this.napping || this.cannon || this.shotT) return false;
     if (this.dash > 0) { if (!this.dodged) { this.dodged = true; g.perfectDodge(); } return false; } if (this.zip) return false; if (this.form === 'iron') { this.forms.shrug(); return false; }
     if (g.save.easy) n = Math.min(n, 1); g.cells = Math.max(0, g.cells - n); this.inv = g.save.easy ? 2.2 : 1.4; this.hurtT = 0.32; g.sound.sfx('hurt'); g.shake(0.4); g.hitStop(0.06); g.fx.burst(this.mid(t1), 14, ['#ffd257', '#ff7a2b', '#fff'], 7); g.stats.hits++; g.dropCombo();
@@ -54,6 +56,7 @@ export class Player {
     let ix = 0, iz = 0, mag = 0; if (ctl) { const s = Math.sin(g.cam.yaw), c = Math.cos(g.cam.yaw); ix = -s * I.my + c * I.mx; iz = -c * I.my - s * I.mx; mag = Math.min(1, Math.hypot(ix, iz)); }
     this.moving = mag > 0.1; this.idle = this.moving || !this.grounded ? 0 : this.idle + dt; if (ctl && I.take('jump')) this.buffer = 0.16; const held = ctl && (I.down.jump || I.bot?.glide);
     if (this.pose > 0) { this.pose -= dt; this.vel.set(0, 0, 0); this.animate(dt, 0); return; }
+    if (this.toy) { this.toy.drive(this, dt, { ix, iz, mag, held, ctl }); if (w === g.world) this.animate(dt, mag); return; }
     if (w.ride) { w.ride.drive(this, dt); if (w === g.world) this.animate(dt, 0); return; }
     if (ctl) { if (I.take('form')) this.forms.press(); for (const [k, f] of [['form1', 'iron'], ['form2', 'steam'], ['form3', 'turbo']]) if (I.take(k)) this.forms.press(f); } this.puffing = false; this.forms.update(dt); if (this.forms.mt > 0) { this.vel.set(0, 0, 0); this.atk = null; for (const k of ['act', 'dash', 'slam', 'tool']) I.take(k); this.whole = -9; this.animate(dt, 0); return; }
     this.foe = w.findFoe(this, 9, this.moving ? Math.atan2(ix, iz) : this.yaw, 1.9);
@@ -158,7 +161,7 @@ export class Player {
     void w;
   }
   /** What Filo is standing on, for the sound of its steps. */
-  surface() { const L = this.g.world.land, c = this.ground, p = this.pos; if (L && p.y < L.sea + 0.12) return 'water'; if (!c?.land) return 'metal'; return L.onRoad(p.x, p.z) > 0.35 || (this.g.world.T.ground.thick ?? 1) < 0.7 ? 'dirt' : 'grass'; }
+  surface() { const L = this.g.world.land, c = this.ground, p = this.pos; if (this.g.world.T.snow && c?.land) return this.g.world.ice?.on(this) ? 'ice' : 'snow'; if (L && p.y < L.sea + 0.12) return 'water'; if (!c?.land) return 'metal'; return L.onRoad(p.x, p.z) > 0.35 || (this.g.world.T.ground.thick ?? 1) < 0.7 ? 'dirt' : 'grass'; }
   landOn(q, was, dt) {
     const g = this.g, p = this.pos, v = this.vel, c = q.c; if (q.n.y > 0.2) { if (was) this.n.lerp(q.n, 1 - Math.exp(-18 * dt)).normalize(); else this.n.copy(q.n); }
     if (!was) { const f = -v.y, k = clamp(f / 16, 0.2, 1); this.squash = lerp(0.88, 0.58, k); this.landT = 0.2; this.landK = k; this.chainT = 0.2; if (f > 5) { g.sound.sfx('land'); g.fx.dust(p.x, p.y, p.z, Math.min(10, f * 0.6 | 0), this.dustC || '#fff'); g.cam.dip = Math.max(g.cam.dip || 0, k * 0.35); } if (this.slam > 0.16) this.slamLand(c); this.flip = 0; this.long = false; if (this.atk?.n === 4) this.atk = null; const into = v.y * q.n.y; if (q.n.y < 0.93 && f > 4) { v.x += -into * q.n.x * 0.55; v.z += -into * q.n.z * 0.55; } }
@@ -236,9 +239,15 @@ export class Player {
   /** Safety net only: every land has ground or water below, so this is rare and costs nothing. */
   fall() { const g = this.g; if (this.napping) return; if (this.held) { this.held.home(); this.held = null; } g.stats.falls++; const s = this.safe.clone(); this.reset(s, this.yaw); this.pos.y += 0.6; this.inv = 1.2; g.ui.wipe(); g.cam.snap = true; }
 
+  /** Filo cannot walk past something interesting without looking at it. */
+  notice(dt) {
+    if ((this.nt = (this.nt || 0) - dt) > 0) return; this.nt = 0.3; const w = this.g.world, p = this.pos; let b = null, bs = 11; const see = (q, k) => { const dx = q.x - p.x, dz = q.z - p.z, d = Math.hypot(dx, dz); if (d < 0.3 || d > 10 || Math.abs(q.y - p.y) > 7) return; const a = Math.abs(angDiff(this.yaw, Math.atan2(dx, dz))); if (a > 1.95) return; const s = d * k + a * 1.6; if (s < bs) { bs = s; b = q; } };
+    if (!this.g.fighting && !this.toy) { for (const u of w.uses) if (!u.on || u.on()) see(u.pos, u.npc ? 0.9 : 1); for (const q of w.marvels || []) see(q, 0.75); } this.curio = b;
+  }
+
   // -------------------------------------------------------- body and tail
   animate(dt, mag) {
-    const { m, pos, g } = this; this.dustC = g.world.dustC; this.anim.update(dt, mag);
+    const { m, pos, g } = this; this.dustC = g.world.dustC; this.notice(dt); this.pushing = Math.max(0, this.pushing - dt); this.anim.update(dt, mag);
     const f = clamp(g.cells / this.maxCells, 0, 1), low = g.cells <= 1 ? 0.5 + 0.5 * Math.sin(g.time * 9) : 1, hot = this.whole > 0.5 || this.whirl > 0 || g.fever > 0 ? 0.7 : 0; m.bulbM.emissiveIntensity = this.napping ? 0.05 : (0.25 + f * 0.75) * (0.55 + 0.45 * low) + hot; m.light.intensity = this.napping ? 0.4 : (4 + f * 9) * low * (g.world.dark ?? 1) + hot * 14; m.root.visible = !this.cannon && !(this.inv > 0 && this.inv < 5 && this.hurtT <= 0 && Math.sin(g.time * 34) > 0.35 && !g.frozen);
     // Plug-tail: a rope of springs, or a whip during attacks
     const T = this.tail, n = T.length - 1, seg = 0.115; m.spine.updateWorldMatrix(true, false); const root = t1.set(0, 0.07, -0.33).applyMatrix4(m.spine.matrixWorld), a = this.atk; let whip = false; const r = this.spinR + 0.25;
@@ -251,7 +260,7 @@ export class Player {
       T[0].p.copy(root); const L = this.land, floor = this.grounded && !this.ground?.land ? pos.y + 0.06 : -1e9; for (let i = 1; i <= n; i++) { const q = T[i], vx = (q.p.x - q.o.x) * 0.9, vy = (q.p.y - q.o.y) * 0.9, vz = (q.p.z - q.o.z) * 0.9; q.o.copy(q.p); q.p.x += vx; q.p.y += vy - 20 * dt * dt; q.p.z += vz; } const fl = T.map((q) => Math.max(floor, L ? L.h(q.p.x, q.p.z) + 0.05 : -1e9));
       for (let k = 0; k < 5; k++) for (let i = 1; i <= n; i++) { const c = T[i - 1].p, b = T[i].p, dx = b.x - c.x, dy = b.y - c.y, dz = b.z - c.z, d = Math.hypot(dx, dy, dz) || 1e-4, e = (d - seg) / d; if (i === 1) { b.x -= dx * e; b.y -= dy * e; b.z -= dz * e; } else { c.x += dx * e * 0.5; c.y += dy * e * 0.5; c.z += dz * e * 0.5; b.x -= dx * e * 0.5; b.y -= dy * e * 0.5; b.z -= dz * e * 0.5; } if (b.y < fl[i]) b.y = fl[i]; } if (T[n].p.distanceToSquared(root) > 16) T.forEach((q, i) => { q.p.copy(root); q.p.y -= i * 0.05; q.o.copy(q.p); });
     }
-    this.rope.set(T.map((q) => q.p)); this.plug.position.copy(T[n].p); t2.subVectors(T[n].p, T[n - 1].p); if (t2.lengthSq() > 1e-6) { t2.add(T[n].p); this.plug.lookAt(t2); } this.rope.mesh.visible = this.plug.visible = !this.cannon && !this.cart; this.plug.scale.setScalar(whip ? 1.45 : 1); const fast = (this.rolling || this.form === 'turbo') && Math.hypot(this.vel.x, this.vel.z) > 11; if (fast) { t3.set(pos.x, pos.y + 1.05, pos.z); t2.set(pos.x, pos.y + 0.15, pos.z); this.trail.update(dt, t3, t2, true, this.form === 'turbo' ? '#7ff5ff' : '#ffb04a'); } else this.trail.update(dt, T[n].p, T[n * 0.45 | 0].p, whip && !(a && a.t < 0.04), g.fever > 0 || this.whirl > 0 ? '#7ff5ff' : a?.n === 3 ? '#ff9a3c' : '#ffd257');
+    this.scarf.update(dt, this, m.root.visible && !this.cannon); this.rope.set(T.map((q) => q.p)); this.plug.position.copy(T[n].p); t2.subVectors(T[n].p, T[n - 1].p); if (t2.lengthSq() > 1e-6) { t2.add(T[n].p); this.plug.lookAt(t2); } this.rope.mesh.visible = this.plug.visible = !this.cannon && !this.cart; this.plug.scale.setScalar(whip ? 1.45 : 1); const fast = (this.rolling || this.form === 'turbo') && Math.hypot(this.vel.x, this.vel.z) > 11; if (fast) { t3.set(pos.x, pos.y + 1.05, pos.z); t2.set(pos.x, pos.y + 0.15, pos.z); this.trail.update(dt, t3, t2, true, this.form === 'turbo' ? '#7ff5ff' : '#ffb04a'); } else this.trail.update(dt, T[n].p, T[n * 0.45 | 0].p, whip && !(a && a.t < 0.04), g.fever > 0 || this.whirl > 0 ? '#7ff5ff' : a?.n === 3 ? '#ff9a3c' : '#ffd257');
     const gr = this.cannon ? null : this.grounded ? { y: pos.y, n: this.n } : g.world.phys.ground(pos.x, pos.z, pos.y + 0.3, pos.y - 26); this.blob.visible = !!gr && !this.swim && !this.cart; if (gr) { const d = pos.y - gr.y; this.blob.position.set(pos.x, gr.y, pos.z).addScaledVector(gr.n, 0.05); this.blob.quaternion.setFromUnitVectors(t3.set(0, 0, 1), gr.n); this.blob.scale.setScalar(clamp(1.1 - d * 0.03, 0.5, 1.1)); this.blob.material.opacity = this.grounded ? 0.3 : 0.6; } if (this.held) this.held.carry(this, dt);
   }
 }

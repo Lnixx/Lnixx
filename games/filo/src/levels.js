@@ -6,6 +6,8 @@ import { BOSSES } from './bosses.js';
 import { CAVES, CAVE_NAMES, caveThemes, caveDoor } from './caves.js';
 import { cart, CART_NAME } from './cart.js';
 import { quest } from './quests.js';
+import { vale, VALE_TH } from './vale.js';
+import { LanternStand } from './toys.js';
 import * as S from './story.js';
 import { mk, grp, mat, steel, glow, glassMat, rb, cy, sp, tor, makeCore, gearGeo } from './models.js';
 
@@ -21,10 +23,11 @@ const TH = {
   tower: { falls: '#8fe4ff', fallsGlow: 0.9, nFalls: 3, fallMin: 4, mist: [0.016, 0.13], rays: 0.5, aur: 0.85, cloud: 0.2, kind: 'pcb', seed: 51, dust: '#aeb8e6', ground: { top: '#746f7c', alt: '#5b5868', road: '#b9a98f', soil: '#4d4855', beach: '#8b8290', high: '#a59c9c', bed: '#2c2d42', hi0: 5, hi1: 12, cliff: ['#5f5764', '#443f50', '#857a80'], pattern: 0.2, traces: 0.9, bare: 0.6, dry: 0, grass: ['#4fa39a', '#7cc4b4', '#a58fc4'], thick: 0.5, blades: { n: 6, h: 0.5, w: 0.018, lean: 0.3, sway: 0.4 } }, board: '#4b5478', layer: '#e8b04a', under: '#232842', gate: '#2b3358', trace: '#7fe8ff', parts: ['#5b6bd0', '#8f98a3', '#e07b3a', '#46c5d8'], ribbon: ['#46c5d8', '#2b3358', '#7fe8ff'], leaf: ['#5b6bd0', '#46c5d8'], leds: ['#7fe8ff', '#ffd257', '#c9a8ff'],
     sky: { top: '#070a1f', mid: '#2b3a7a', low: '#120f2e', sun: '#bfe8ff', sd: [-0.4, 0.5, -0.7], stars: 1.4, storm: 0.55 }, fog: ['#232c5e', 60, 280], sea: ['#0d1030', '#3b3f8f', 0], light: { sun: '#ffe2bd', si: 3.0, sky: '#93a6ea', gr: '#4a3a52', hi: 1.45, pos: [-24, 34, 20], env: 1.0, rim: 0.8 } },
 };
-export const NAMES = { hub: ['Socket Town', 'Where everybody shared one light'], ferro: ['Ferro Canyon', 'Land of pushes, pulls and heavy things'], litmus: ['Litmus Lagoon', 'Land of drops, bubbles and balance'], gear: ['Blueprint Heights', 'Land of plans, gears and strong shapes'], tower: ['Star Tower', 'Where the storm keeps the sky'] };
+export const NAMES = { hub: ['Socket Town', 'Where everybody shared one light'], ferro: ['Ferro Canyon', 'Land of pushes, pulls and heavy things'], litmus: ['Litmus Lagoon', 'Land of drops, bubbles and balance'], gear: ['Blueprint Heights', 'Land of plans, gears and strong shapes'], tower: ['Star Tower', 'Where the storm keeps the sky'], vale: ['Lantern Vale', 'Nothing to fight. Everything to try'] };
+TH.vale = VALE_TH;
 caveThemes(TH); Object.assign(NAMES, CAVE_NAMES, { cart: CART_NAME });
 TH.ferro.floor = [0, -52, 19, 0.8]; TH.litmus.floor = [0, -48, 19, 0.6]; TH.gear.floor = [0, -50, 19, 2];
-export const PORTAL = { ferro: '#ff8a4a', litmus: '#5fd0ff', gear: '#ffd257', tower: '#b49bff', hub: '#7dffb0' };
+export const PORTAL = { ferro: '#ff8a4a', litmus: '#5fd0ff', gear: '#ffd257', tower: '#b49bff', vale: '#ffb35a', hub: '#7dffb0' };
 
 // ------------------------------------------------------------ shared parts
 /** Boss ring: a flat floor inside a wall of rock, with the big gate in the gap. */
@@ -87,6 +90,7 @@ function hub(w, g) {
   w.portal(46.6, 18, -48.6, -Math.PI / 4, 'tower', 'Climb the Star Tower', PORTAL.tower, lock('gear', 'This gate needs all three Cores')); w.boltPath([[24, -22], [37, -21.5], [53, -24], [63, -37], [58, -53], [46, -58]], 18); w.checkpoint(39, 18, -42.6);
   w.cannon(17.4, 0, -12.2, [43, 18, -41], { bolts: 6, on: () => !!g.save.cores.gear, why: 'This toaster wakes up when all three Cores are home' });
   caveDoor(w, -50, 8, 4.32, 'xhub', '#9fe3ff');
+  w.portal(13, w.h(13, 24), 24, -2.2, 'vale', 'Visit Lantern Vale', PORTAL.vale); w.sign(8.6, w.h(8.6, 25.4), 25.4, -2.6, (q) => { q.fillStyle = '#ffb35a'; q.beginPath(); q.ellipse(256, 96, 62, 74, 0, 0, TAU); q.fill(); q.fillStyle = '#7a3f12'; q.fillRect(222, 168, 68, 12); q.fillStyle = '#ffffff'; q.font = '800 44px Nunito, sans-serif'; q.fillText('Lantern Vale', 256, 222); }, { bg: '#24366e' }); w.boltPath([[6, 17.6], [8.4, 19.6], [10.8, 22]], 3);
   // Secrets, brawl, lost lamps
   w.spring(-10.6, 0, -13.2, 16); w.chip(0, -13.5, 5, -9); w.boltLine(-12, 5, -9, -15, 5, -9, 3); w.chip(1, -23, 13.4, 66); w.boltRing(-23, 13.4, 66, 2.4, 5); w.chip(2, 75, -2.2, 44); K.capTree(73, -2.3, 46.4, 0.8);
   w.rail([[58, 14.6, -27], [71, 13, -12], [78, 9, 10], [78, 4.6, 30], [75.6, 1, 41]]); w.cannon(77.4, -2.2, 42, [17, 0.1, 2], { bolts: 5 }); w.cannon(50, -1.6, 6.4, [73.6, -2.2, 42], { bolts: 5 });
@@ -237,6 +241,9 @@ function tower(w, g) {
   w.scatter(26, 5, (x, y, z, R) => K.antenna(x, y - 0.1, z, 3 + R() * 6, T.leds[R() * 3 | 0]), { gap: 9, clear: 2 }); w.scatter(26, 7, (x, y, z, R) => K.capTree(x, y - 0.1, z, 0.7 + R() * 0.7), { gap: 7, clear: 2 }); w.scatter(26, 8, (x, y, z, R) => K.crystals(x, y - 0.1, z, 0.6 + R(), ['#7fe8ff', '#a9a0ff', '#ffffff']), { gap: 7, clear: 2 }); w.scatter(16, 9, (x, y, z, R) => K.chip(x, y - 0.3, z, 2 + R() * 2, 0.8 + R() * 1.6, 1.6 + R(), R() * 3), { gap: 9, clear: 2 });
   K.skyline(0, 0, 112, 195, 28, -12); flyers(w, g, 5, () => { const r = grp(null); mk(r, rb(0.7, 0.7, 0.9, 0.1), steel('#e8b04a'), 0, 0, 0); for (const s of [-1, 1]) mk(r, rb(1.7, 0.05, 0.75, 0.02), mat('#2f56b8', 0.25, 0.3), s * 1.35, 0, 0); mk(r, sp(0.1, 8, 6), glow('#ff5a4d'), 0, 0.45, 0, 0, 0, 0, false); return r; }, { r: 30, y: 22, v: 0.09 }); void clamp; void damp; void dist2; void Collider; void gearGeo; void tor;
 }
-const MAKE = { hub, ferro, litmus, gear, tower, cart, ...CAVES };
-export function buildLevel(g, id) { const w = new World(g, id, TH[id]); MAKE[id](w, g); quest(w, g); w.finish(); return w; }
+const MAKE = { hub, ferro, litmus, gear, tower, cart, vale, ...CAVES };
+/** One flying lantern in each older land, with rings of bolts hung in the sky round it. */
+const LIFT = { hub: [32, 64, '#ffb35a'], ferro: [8, 48, '#ff9a5a'], litmus: [20, 60, '#8fe8c0'], gear: [-16, 60, '#ffd27a'], tower: [-20, 32, '#b9a2ff'] };
+function lift(w) { const L = LIFT[w.id]; if (!L) return; const [x, z, color] = L, y = w.h(x, z), s = new LanternStand(w, x, z, { color, top: y + 24, range: 30 }); w.lift = s; const a = Math.atan2(-x, -z); w.boltRing(x + Math.sin(a) * 9, y + 13, z + Math.cos(a) * 9, 2.4, 6); w.boltRing(x + Math.sin(a + 0.8) * 19, y + 19, z + Math.cos(a + 0.8) * 19, 2.4, 6); }
+export function buildLevel(g, id) { const w = new World(g, id, TH[id]); MAKE[id](w, g); quest(w, g); lift(w); w.finish(); return w; }
 export { TH };
