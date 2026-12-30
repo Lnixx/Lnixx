@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Ten giant adventures</title>
+<meta name="claude:search" content="Ten playable 3D adventures with Zeebaq, a liquid metal robot. Each world has its own drawing style, a giant machine and a different move: grow bridges, swim, aim light, dodge marbles, leap between airships, change shape, swing, race over roofs, flip gravity and finish sentences like an AI. In English and Arabic.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+
+@font-face{font-family:"Lilita One";src:url(%LILITA%) format("woff2")}@font-face{font-family:Nunito;font-weight:700;src:url(%NUNITO7%) format("woff2")}@font-face{font-family:Lalezar;src:url(%LALEZAR%) format("woff2");unicode-range:U+0600-06FF,U+FB50-FDFF,U+FE70-FEFF}@font-face{font-family:Cairo;font-weight:700;src:url(%CAIRO7%) format("woff2");unicode-range:U+0600-06FF,U+FB50-FDFF,U+FE70-FEFF}
+:root{color-scheme:light}*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:#15172b;font:700 17px/1.5 Nunito,Cairo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,button,#num,.pic b{font-family:"Lilita One",Lalezar,sans-serif;font-weight:400}h1,h2,p{margin:0}[hidden]{display:none!important}
+.w{padding-inline:max(16px,4vw)}[dir=rtl]{line-height:1.7}
+#show{position:relative;height:min(84vh,860px);min-height:460px;touch-action:none;user-select:none;-webkit-user-select:none;background:#15172b;overflow:hidden}#stage{position:absolute;inset:0;width:100%;height:100%;display:block}
+#who{position:absolute;left:max(16px,4vw);right:110px;top:18px;color:#fff;text-shadow:0 3px 0 rgba(14,14,40,.7),0 0 16px rgba(14,14,40,.6);pointer-events:none}#who h1{font-size:clamp(32px,5.4vw,60px);line-height:1.08}#nar{margin-inline-start:.3em}
+#num{position:absolute;right:max(16px,4vw);top:8px;font-size:clamp(54px,8vw,96px);line-height:1;color:#fff;text-shadow:0 4px 0 rgba(14,14,40,.7)}
+button{color:inherit;border:0;cursor:pointer;font-size:17px;min-height:46px;border-radius:14px;background:#fff}button:focus-visible{outline:4px solid #e2503c;outline-offset:2px}
+.side{position:absolute;top:46%;width:52px;height:60px;display:grid;place-items:center;box-shadow:0 4px 0 rgba(14,14,40,.5)}#prev{left:12px}#next{right:12px}
+#intro{padding-block:28px 6px}#intro h2{font-size:clamp(28px,4vw,42px);line-height:1.12}#intro p{max-width:62ch;margin-top:6px}
+#cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:40px 30px;padding-block:24px 48px}article{display:flex;flex-direction:column;gap:3px}article h2{font-size:28px;line-height:1.15;margin:10px 0 2px}article h2 span{margin-inline-start:.25em}article strong{color:#c23b1e;font-weight:700}
+.pic{position:relative;padding:0;overflow:hidden;border-radius:18px;background:#15172b;width:100%}.pic canvas{width:100%;aspect-ratio:16/10;display:block}.pic b{position:absolute;left:14px;top:4px;font-size:52px;color:#fff;text-shadow:0 3px 0 rgba(14,14,40,.75)}.here .pic{box-shadow:0 0 0 5px #ffcf33}
+.pick{margin-top:auto;background:#15172b;color:#fff;padding:6px 16px;align-self:start}article p:last-of-type{margin-bottom:12px}.pick.on{background:#ffcf33;color:#15172b}
+#end{background:#ffcf33;padding-block:30px 44px}#end h2{font-size:clamp(28px,4vw,42px);line-height:1.12}#say{font-size:20px;margin:10px 0 14px}#copy{background:#15172b;color:#fff;padding:6px 20px}
+#wait{position:absolute;inset:0;background:#15172b;color:#fff;display:grid;place-content:center;gap:14px;text-align:center;font-size:20px;padding:20px}#wait div{height:14px;background:#34375c;border-radius:9px;overflow:hidden}#wait div div{height:100%;width:0;background:#ffcf33}
+#stage{outline:0}#show{touch-action:pan-y}.play #show{height:100vh;height:100dvh;max-height:none;touch-action:none}
+#go{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);background:#ffcf33;font-size:28px;min-height:68px;padding:8px 44px;border-radius:20px;box-shadow:0 5px 0 rgba(14,14,40,.55);white-space:nowrap}
+.play #go,.play .side,body:not(.play) .pad,.play #num{display:none!important}
+.pad{position:absolute;bottom:max(18px,env(safe-area-inset-bottom));min-height:72px;min-width:72px;display:grid;place-items:center;align-content:center;box-shadow:0 5px 0 rgba(14,14,40,.5);touch-action:none;font-size:18px;line-height:1.15;padding:6px 14px}.pad span{display:block}
+#lt{left:16px}#rt{left:calc(28px + max(72px,min(24vw,96px)))}#lt,#rt{width:max(72px,min(24vw,96px));padding:6px}#act{right:16px;background:#ffcf33;min-width:112px;min-height:92px;font-size:24px;border-radius:26px}
+#stop{top:max(14px,env(safe-area-inset-top));right:16px;bottom:auto;min-height:46px;min-width:46px;padding:4px 16px}
+#tally{position:absolute;right:108px;top:14px;color:#fff;font:400 30px/46px "Lilita One",sans-serif;text-shadow:0 3px 0 rgba(14,14,40,.75)}body:not(.play) #tally{display:none}#tally i{display:inline-block;width:13px;height:22px;margin-right:9px;background:#8af8f0;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);vertical-align:-2px}
+.play #who h1{font-size:clamp(18px,2.6vw,28px);max-width:46vw}
+#msg{position:absolute;left:50%;top:84px;transform:translateX(-50%);width:max-content;max-width:min(92vw,760px);background:#fff;border-radius:18px;padding:10px 22px 12px;text-align:center;font:400 clamp(19px,2.6vw,27px)/1.3 "Lilita One",Lalezar,sans-serif;pointer-events:none;box-shadow:0 5px 0 rgba(14,14,40,.45)}body:not(.play) #msg{top:auto;bottom:112px;font-size:20px}
+#fin{opacity:.996;border-radius:26px 26px 0 0;position:absolute;inset:auto 0 0 0;background:#ffcf33;padding:20px max(16px,4vw) max(22px,env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;gap:16px 40px;align-items:center;justify-content:center;font-size:19px}#fin div{display:flex;flex-wrap:wrap;gap:8px 40px}#fin nav{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}#fin button{padding:6px 18px}#more{background:#15172b;color:#fff}.wise{font:400 24px/1.35 "Lilita One",Lalezar,sans-serif;color:#a02c12}
+@media(max-width:700px){#go{font-size:24px;padding:8px 30px}#fin{font-size:17px}.wise{font-size:21px}#fin section{width:100%}}
+@media(max-height:700px) and (min-width:701px){#msg{top:62px;font-size:20px;padding:6px 18px}}</style></head><body>
+<section id="show"><canvas id="stage" tabindex="-1" aria-label="Zeebaq running through the chosen world"></canvas><div id="who"><h1 id="name"></h1></div><div id="num"></div><div id="tally"><i></i><span id="count">0</span></div>
+<div id="msg" aria-live="polite" hidden></div><button id="prev" class="side" aria-label="Previous world"><svg width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3 3 10l6 7"/></svg></button><button id="next" class="side" aria-label="Next world"><svg width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="m3 3 6 7-6 7"/></svg></button>
+<button id="go">Play <span lang="ar">العب</span></button><button id="stop" class="pad">Exit</button><button id="lt" class="pad" aria-label="Left"></button><button id="rt" class="pad" aria-label="Right"></button><button id="act" class="pad"></button>
+<div id="fin" hidden><div></div><nav><button id="again">Again <span lang="ar">مرة أخرى</span></button><button id="want">I want this world <span lang="ar">أريد هذا العالم</span></button><button id="more">Next world <span lang="ar">العالم التالي</span></button></nav></div>
+<div id="wait"><p>Building ten adventures <span lang="ar">نبني عشر مغامرات</span></p><div><div id="load"></div></div></div></section>
+<section id="intro" class="w"><h2>Ten giant adventures <span lang="ar">عشر مغامرات عملاقة</span></h2><p>Tap a picture to play it. On a computer, use the arrow keys and Space.</p><p lang="ar" dir="rtl">اضغط على صورة لتلعبها. على الكمبيوتر استخدم الأسهم ومفتاح المسافة.</p></section>
+<main id="cards" class="w"></main>
+<section id="end" class="w"><h2>Your choice <span lang="ar">اختيارك</span></h2><p id="say"></p><button id="copy" hidden>Copy to send Claude <span lang="ar">انسخها لترسلها إلى كلود</span></button></section>
+<script>/*JS*/</script></body></html>
