@@ -1173,4 +1173,6 @@ export const AR = {
   "Which one means the same?": "أيها له المعنى نفسه؟",
   "Meet four words to start the word game.": "قابل أربع كلمات لتبدأ لعبة الكلمات.",
   "{0} words met, {1} learned": "قابلت {0} كلمة وتعلمت {1}",
+  "Work at the engineer's bench": "اعمل في ورشة المهندس",
+  "Engineer's benches": "ورش المهندس",
 };

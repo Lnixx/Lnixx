@@ -9,6 +9,7 @@ import { wName } from './gates.js';
 import { thumb } from './picture.js';
 import { PICS } from './pictext.js';
 import { LAND_GUNS } from './gun.js';
+import { bench, JOBS } from './bench.js';
 
 /** land: [world, near x, near z] twice, then where the picture stands. */
 export const WAYS = { hub: { p: [15, -14] }, ferro: { g: [[5, 6, 50], [2, -8, 24]], p: [8, 38] }, litmus: { g: [[0, 7, 46], [1, -9, 40]], p: [8, 36] }, gear: { g: [[3, 7, 50], [4, -9, 42]], p: [9, 37] }, vale: { g: [[6, 12, 34], [7, -13, 24]] }, tower: { g: [[8, 9, 30], [9, -11, 22]], p: [10, 18] } };
@@ -49,7 +50,7 @@ function crowd(w) {
   const g = w.g, L = []; for (const i of Object.keys(g.save.z.sparks || {})) for (let k = 0; k < 3; k++) { const m = miniMesh(+i, 0.62 + 0.16 * k), a = rand(TAU), r = rand(6, 15); w.root.add(m); L.push({ m, x: Math.cos(a) * r, z: Math.sin(a) * r, tx: 0, tz: 0, t: rand(4), yaw: a, ph: rand(9), v: 1.7 + 0.5 * k }); } if (!L.length) return;
   w.add({ pos: V(0, -50, 0), update: (dt) => { const p = g.player.pos; for (const q of L) { q.t -= dt; const near = Math.hypot(p.x - q.x, p.z - q.z), fol = near < 6.5 && near > 2; if (q.t <= 0) { q.t = rand(2, 5); const a = rand(TAU), r = rand(5, 16); q.tx = Math.cos(a) * r; q.tz = Math.sin(a) * r; q.go = Math.random() < 0.65; if (near < 4 && Math.random() < 0.4) g.fx.spawn(q.x, w.h(q.x, q.z) + 1.7, q.z, 0, 1.4, 0, 1, 0.24, '#ffe08a'); } const X = fol ? p.x : q.tx, Z = fol ? p.z : q.tz, dx = X - q.x, dz = Z - q.z, d = Math.hypot(dx, dz); let mv = 0; if ((q.go || fol) && d > 1.6) { const nx = q.x + dx / d * q.v * (fol ? 1.7 : 1) * dt, nz = q.z + dz / d * q.v * (fol ? 1.7 : 1) * dt, G = w.phys.ground(nx, nz, w.h(nx, nz) + 1.5, -9); if (G && Math.abs(G.y - w.h(nx, nz)) < 0.35) { q.x = nx; q.z = nz; mv = 1; } else q.t = 0; let e = Math.atan2(dx, dz) - q.yaw; e = Math.atan2(Math.sin(e), Math.cos(e)); q.yaw += e * Math.min(1, dt * 7); } q.ph += dt * (mv ? 11 : 3); const hop = mv ? Math.abs(Math.sin(q.ph)) * 0.28 : near < 5 ? Math.abs(Math.sin(q.ph * 2)) * 0.2 : 0; q.m.position.set(q.x, w.h(q.x, q.z) + 0.04 + hop, q.z); q.m.rotation.set(0, q.yaw, mv ? Math.sin(q.ph) * 0.1 : 0); } } });
 }
-export function ways(w) { const W = WAYS[w.id]; if (!W) return; small = Object.fromEntries(Object.entries(small).filter(([k]) => k !== 'x')); for (const [i, x, z] of W.g || []) mirrorGate(w, i, x, z); if (W.p) easel(w, w.id, ...W.p); if (w.id === 'hub') crowd(w); }
+export function ways(w) { const W = WAYS[w.id]; if (!W) return; small = Object.fromEntries(Object.entries(small).filter(([k]) => k !== 'x')); for (const [i, x, z] of W.g || []) mirrorGate(w, i, x, z); if (W.p) easel(w, w.id, ...W.p); if (JOBS[w.id] && !bench(w, spot, -W.p[0], W.p[1])) console.warn('no room for the bench', w.id); if (w.id === 'hub') crowd(w); }
 
 // ------------------------------------------------ the spark blaster, in every land
 const foes = (w) => [...w.enemies, ...(w.swarm?.bits || []).filter((b) => b.live)].filter((e) => e.state !== 'friend' && e.state !== 'off' && !e.dead && !e.ko && e.pos);

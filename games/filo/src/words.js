@@ -306,6 +306,17 @@ middle|وسط|
 next|التالي|
 broken|مكسور|مكسورة
 cage cages|قفص|أقفاص
+engineer engineers|مهندس|مهندسون مهندسين
+beam beams|عارضة|عوارض
+boat boats|قارب|قوارب
+motor|محرك|
+distance|مسافة|
+build builds built|ابنِ|يبني بنيت لتبني
+test tests|اختبر|اختبار اختبره
+shake shakes|اهتزاز|يهتز تهتز
+cart|عربة|
+load|حمل|حمّل
+box boxes|صندوق|صناديق
 head|رأس|
 full|ممتلئ|ممتلئة يمتلئ
 patient patience|صبور|صبر`;
@@ -333,7 +344,7 @@ export const onMeet = (f) => { met = f; };
 const tell = (P) => { if (met && P.length && document.documentElement.classList.contains('l-both')) met(P.map((q) => WORDS[q[0]].en)); };
 /** Light writing gets bright colours, dark writing gets deep ones. */
 const bright = (el) => { const c = (getComputedStyle(el).color.match(/[\d.]+/g) || [0, 0, 0]).map(Number); return c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11 > 128; };
-const NOT = 'button,.btn,kbd,.tabs,.seg,.w,#prompt,#hint,#tool,#combo,#clk,#lv,#boss,#race,.tl,.set,.shds,figcaption,[data-raw]';
+const NOT = 'button,.btn,kbd,.tabs,.seg,.w,#prompt,#hint,#tool,#combo,#clk,#lv,#boss,#race,.tl,.set,.shds,.bst,figcaption,[data-raw]';
 function wash(el) { let n = 0; for (const w of el.querySelectorAll('t-w')) { w.replaceWith(...w.childNodes); n++; } if (n) el.normalize(); }
 function dyeNodes(el, R) { // R: [from, to, colour], positions in the text of the element
   const T = [], W = document.createTreeWalker(el, 4); let at = 0; while (W.nextNode()) { T.push([W.currentNode, at]); at += W.currentNode.data.length; }
