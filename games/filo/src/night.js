@@ -21,7 +21,7 @@ export class Night {
   get partyTime() { const t = this.clock.t; return this.here && this.kind > 0 && this.g.save.set.night !== 'off' && t >= PARTY && t < DAY; }
   /** Night: every wild machine is asleep. */
   get rest() { return this.here && this.clock.t > DAY + DUSK * 0.4 && this.clock.t < DAY + DUSK + NIGHT + DAWN * 0.6; }
-  reset() { this.done = 0; this.wt = 3; this.kt = 14; this.phase = 'wait'; this.foes = []; this.cap = null; this.wv = 0; }
+  reset() { if (this.foes?.length) this.leave(); this.done = 0; this.wt = 3; this.kt = 14; this.phase = 'wait'; this.foes = []; this.cap = null; this.wv = 0; }
   get quota() { const n = Math.min(6, this.clock.n), s = this.g.save; return Math.round((this.grand ? 860 : 140 + n * 20) * (s.easy ? 0.7 : 1) * (s.set.night === 'few' ? 0.5 : 1)); }
   dark() { const t = this.clock.t; return 0.62 * (t < DAY ? 0 : t < DAY + DUSK ? smooth((t - DAY) / DUSK) : t < DAY + DUSK + NIGHT ? 1 : 1 - smooth((t - DAY - DUSK - NIGHT) / DAWN)); }
   /** Remembers the daylight of this land, so night can be mixed into it. */
@@ -47,9 +47,11 @@ export class Night {
     const wv = Math.min(2, Math.floor(this.done / this.quota * 3)); if (wv > this.wv && left > 0) { this.wv = wv; this.wt = 4.5; g.sound.cheer(5, 1); g.ui.toast(`Wave ${wv + 1} of 3`); }
     if (this.wt < 0 && left > 0 && !g.player.swim) { let room = Math.min(cap - S.n, left + 6); const sides = big ? 4 : ez ? 1 : 2; this.wt = safe ? 6 : big ? 1.5 : S.n < 14 ? 1.6 : 4.5; if (!safe) for (let side = 0; side < sides; side++) { const n = Math.min(room, big ? 34 : ez ? 14 : 19 + this.wv * 4); room -= n; const q = big ? this.spot(10, 32) : this.spot(11, 18); if (q && n > 2) { for (let i = 0; i < n; i++) g.after(i * 0.03, () => { if (w === g.world && this.partyTime) { const a = i * 2.4, r = 0.7 * Math.sqrt(i); S.spawn(q[0] + Math.sin(a) * r, q[1] + Math.cos(a) * r); } }); g.sound.sfx('huh'); } } }
     this.foes = this.foes.filter((e) => !e.dead && e.state !== 'friend'); if (this.kt < 0 && left > 0 && this.foes.length < (ez ? 1 : 2 + this.wv) + (big ? 2 : 0) && !safe) { this.kt = (ez ? 24 : 12) * (big ? 0.6 : 1); const q = this.spot(9, 14); if (q) { const K = KINDS[g.level]; this.foes.push(w.enemy(K[Math.random() * K.length | 0], q[0], null, q[1], { temp: true, leash: 40, drop: 8, night: 1 })); } }
+    // anyone stuck on a ledge or left behind hops back to the fun
+    if (g.player.grounded && !g.player.swim) for (const e of this.foes) { if (e.dead || e.ko || e.state === 'friend') continue; const P = g.player.pos, far = Math.hypot(e.pos.x - P.x, e.pos.z - P.z) > 16 || Math.abs(e.pos.y - P.y) > 3.5; e.lost = far ? (e.lost || 0) + dt : 0; if (e.lost > 7) { const q = this.spot(7, 11); if (!q) continue; e.lost = 0; g.fx.curls(e.pos.x, e.pos.y + 0.6, e.pos.z, 5, 2.4, 1, '#fff3d6'); e.pos.set(q[0], w.h(q[0], q[1]) + 5, q[1]); e.home.copy(e.pos); e.vel.set(0, 0, 0); e.vy = 0; e.air = 1; e.state = 'idle'; e.t = 1; g.sound.sfx('spring', 0.9); } }
     if (left <= 0 && !this.cap) { const q = this.spot(8, 13); if (q) { this.cap = captain(w, q[0], q[1], KINDS[g.level][c.n % KINDS[g.level].length], () => this.calm()); this.foes.push(this.cap); } }
   }
-  calm() { const g = this.g, c = this.clock, p = g.player.pos; if (this.phase === 'calm') return; this.phase = 'calm'; g.world.swarm?.clear(); const n = g.save.calm = (g.save.calm || 0) + 1, b = (25 + Math.min(5, n) * 5) * (this.grand ? 2 : 1); g.save.bolts += b; g.ui.bolts(); g.xp(45); g.sound.sfx('get'); g.sound.cheer(6, 1); g.fx.confetti(V(p.x, p.y + 2, p.z), 60); g.ui.card('Best party ever!', `Everybody is awake and happy. ${b} bolts`); g.ui.clock(this); g.store(); }
+  calm() { const g = this.g, c = this.clock, p = g.player.pos; if (this.phase === 'calm') return; this.phase = 'calm'; g.world.swarm?.clear(); for (const e of this.foes) if (e !== this.cap && !e.dead && !e.ko && e.state !== 'friend') e.repair(); this.foes = []; const n = g.save.calm = (g.save.calm || 0) + 1, b = (25 + Math.min(5, n) * 5) * (this.grand ? 2 : 1); g.save.bolts += b; g.ui.bolts(); g.xp(45); g.sound.sfx('get'); g.sound.cheer(6, 1); g.fx.confetti(V(p.x, p.y + 2, p.z), 60); g.ui.card('Best party ever!', `Everybody is awake and happy. ${b} bolts`); g.ui.clock(this); g.store(); }
 }
 
 /** A captain: bigger, tougher, with a golden ring, and the Bits follow it. */
