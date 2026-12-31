@@ -4,14 +4,16 @@ import { THREE, V, TAU, clamp, rand, dist2, angDiff } from './util.js';
 import { hot } from './models.js';
 
 /** Each attack: [length, hits from, hits to, next press allowed]. */
-export const ATK = [null, [0.34, 0.05, 0.2, 0.17], [0.32, 0.05, 0.2, 0.17], [0.52, 0.15, 0.3, 0.4], [0.34, 0, 0.28, 0.2], [0.38, 0.07, 0.2, 0.2], [0.44, 0.07, 0.22, 0.26], [0.52, 0.06, 0.38, 0.4], [0.62, 0.2, 0.32, 0.46], [0.34, 0, 0.28, 0.2], [0.46, 0.12, 0.3, 0.38], [0.44, 0, 0.36, 0.34]];
-/** Hit, hit, hit, hit on the ground and in the air. */
-export const STRING = [1, 2, 5, 3], AIR = [4, 9, 10];
-/** Slam after one, two or three hits ends the string another way. */
-export const ENDER = { 1: 6, 2: 7, 5: 8 };
-export const isEnd = (n) => n === 3 || n === 6 || n === 7 || n === 8 || n === 10 || n === 11;
-export const HOW = { 1: 'spin', 2: 'spin', 3: 'smash', 4: 'air', 5: 'thrust', 6: 'launch', 7: 'sweep', 8: 'zap', 9: 'air', 10: 'spike', 11: 'drill' };
-export const MOVE_NAME = { 6: 'Sky launcher', 7: 'Storm sweep', 8: 'Thunder line', 10: 'Falling star', 11: 'Spark drill' };
+export const ATK = [null, [0.34, 0.05, 0.2, 0.17], [0.32, 0.05, 0.2, 0.17], [0.52, 0.15, 0.3, 0.4], [0.34, 0, 0.28, 0.2], [0.38, 0.07, 0.2, 0.2], [0.44, 0.07, 0.22, 0.26], [0.52, 0.06, 0.38, 0.4], [0.62, 0.2, 0.32, 0.46], [0.34, 0, 0.28, 0.2], [0.46, 0.12, 0.3, 0.38], [0.44, 0, 0.36, 0.34], [0.52, 0.03, 0.42, 0.36], [0.54, 0.16, 0.36, 0.38], [0.9, 0.34, 0.5, 0.8], [1.02, 0.56, 0.7, 0.9]];
+/** Seven hits on the ground, three in the air. Stop any time: every one is a good hit. */
+export const STRING = [1, 2, 5, 3, 12, 13, 14], AIR = [4, 9, 10];
+/** Slam after one, two, three or four hits ends the string another way. */
+export const ENDER = { 1: 6, 2: 7, 5: 8, 3: 15, 12: 15, 13: 15 };
+export const isEnd = (n) => n === 3 || n === 6 || n === 7 || n === 8 || n === 10 || n === 11 || n === 14 || n === 15;
+/** The string goes on after these, even if they feel like an ending. */
+export const goesOn = (n) => !isEnd(n) || n === 3;
+export const HOW = { 1: 'spin', 2: 'spin', 3: 'smash', 4: 'air', 5: 'thrust', 6: 'launch', 7: 'sweep', 8: 'zap', 9: 'air', 10: 'spike', 11: 'drill', 12: 'whirl', 13: 'smash', 14: 'slam', 15: 'launch' };
+export const MOVE_NAME = { 6: 'Sky launcher', 7: 'Storm sweep', 8: 'Thunder line', 10: 'Falling star', 11: 'Spark drill', 14: 'Giant hammer', 15: 'Magnet storm' };
 export const RANKS = [[0, '', '#fff1d6'], [50, 'Warm', '#ffe08a'], [130, 'Bright', '#ffd257'], [240, 'Blazing', '#ff9a3c'], [380, 'Brilliant', '#7ff5ff'], [560, 'Dazzling', '#ffffff']];
 
 /** Style: changing moves is worth far more than repeating one. */
@@ -42,6 +44,28 @@ export class Burst {
     for (let i = 0; i < 4; i++) { const a = rand(TAU), q = rand(1, r); g.fx.spawn(p.pos.x + Math.sin(a) * q, p.pos.y + rand(-1, 3), p.pos.z + Math.cos(a) * q, Math.cos(a) * 9, 2, -Math.sin(a) * 9, 0.4, 0.24, Math.random() < 0.5 ? '#ffe08a' : '#7ff5ff'); }
     this.k -= dt; if (this.k <= 0 && this.t > 0.3) { this.k = 0.3; g.sound.sfx('hitC'); g.shake(0.3); const y = f ? f.y : p.pos.y; g.fx.ring(p.pos.x, y, p.pos.z, r, '#ffd257', 0.45); g.fx.ring(p.pos.x, y, p.pos.z, r * 0.6, '#7ff5ff', 0.35); w.strikeAt(p.pos, r, 1, 'whirl', new Set(), p.pos); }
     if (this.t <= 0) { this.t = 0; g.sound.sfx('boom'); g.shake(0.7); g.hitStop(0.08); w.strikeAt(p.pos, r + 1, 4, 'smash', new Set(), p.pos); g.fx.ring(p.pos.x, p.pos.y - 1, p.pos.z, r + 3, '#ffffff', 0.7); g.fx.curls(p.pos.x, p.pos.y - 1, p.pos.z, 10, 5, 1.6, '#fff6dc'); }
+  }
+}
+
+/** The two biggest endings: a hammer as big as a car, and a pull that ends in a fountain. */
+export function grand(p, a, dt) {
+  const g = p.g, w = g.world, hub = a.n === 15, x = p.pos.x + (hub ? 0 : Math.sin(p.yaw) * 1.8), z = p.pos.z + (hub ? 0 : Math.cos(p.yaw) * 1.8), y = p.pos.y;
+  if (hub && a.t < 0.56) { for (const e of w.foes()) { const q = dist2(e.pos, p.pos); if (q < 13 && q > 1.6 && e.kind !== 'brute' && !e.boss && Math.abs(e.pos.y - y) < 4) { const k = Math.min(0.9, dt * 15 / q); e.pos.x += (p.pos.x - e.pos.x) * k; e.pos.z += (p.pos.z - e.pos.z) * k; if (typeof e.stun === 'number') e.stun = Math.max(e.stun, 0.3); } } for (let i = 0; i < 3; i++) { const q = rand(TAU), r = rand(5, 11); g.fx.spawn(p.pos.x + Math.sin(q) * r, y + rand(0.3, 2), p.pos.z + Math.cos(q) * r, -Math.sin(q) * r * 2, 0, -Math.cos(q) * r * 2, 0.45, 0.22, i ? '#8fd8ff' : '#ffe08a'); } if (!a.hum) { a.hum = 1; g.sound.sfx('charge', 1); g.fx.ring(p.pos.x, y, p.pos.z, 12, '#8fd8ff', 0.5); } }
+  if (a.t < ATK[a.n][1] || a.done) return; a.done = true; const r = hub ? 7 : 8.5; g.sound.sfx('slam'); g.sound.sfx('boom'); g.shake(0.5); g.fx.ring(x, y, z, r, '#ffe08a', 0.5); g.fx.ring(x, y, z, r * 0.6, '#ffffff', 0.38); g.fx.dust(x, y, z, 10, p.dustC || '#fff', 1.6); g.fx.curls(x, y + 0.3, z, 9, 7, 1.4, p.dustC || '#fff'); g.fx.confetti(V(x, y + 1, z), 22); w.dig?.punch(p, 3); w.strikeAt(t0.set(x, y, z), r, p.might(a.n) + (hub ? 0 : 1), HOW[a.n], a.seen, hub ? t0.clone() : p.pos.clone()); a.hit = a.seen.size > 0;
+  if (hub) for (let i = 0; i < 3; i++) { const q = rand(TAU); g.fx.bolt(V(x, y + 6, z), V(x + Math.sin(q) * 3, y + 0.4, z + Math.cos(q) * 3), 0.8); }
+}
+const t0 = V();
+
+/** How many machines wake in one go. The words get sillier as the number grows. */
+const WOW = [[5, 'Nice!', 'رائع!', 0], [12, 'Super combo!', 'كومبو خارق!', 2], [25, 'WOMBO COMBO!', 'كومبو مومبو!', 5], [45, 'Everybody up!', 'الجميع استيقظ!', 9], [80, 'Robot rainbow!', 'قوس مطر الروبوتات!', 15], [140, 'Unbelievable!', 'لا يُصدَّق!', 25]];
+export class Wombo {
+  constructor(g) { this.g = g; this.n = this.t = 0; this.i = -1; this.sil = 0; this.sx = new Map(); }
+  add(n = 1) { if (this.t <= 0) { this.n = 0; this.i = -1; } this.n += n; this.t = 1.5; }
+  /** Silver friends: at 30 hits in a row three drops of mercury break off and help. */
+  friends() { if (this.sil <= 0) this.g.ui.tip('Silver friends!', 'Three drops of you help for a while'); this.sil = 9; this.g.sound.sfx('morph'); if (!this.S) { const m = new THREE.MeshStandardMaterial({ color: '#dfe6ee', metalness: 1, roughness: 0.12 }); this.S = [0, 1, 2].map(() => { const q = new THREE.Mesh(new THREE.SphereGeometry(0.34, 20, 14), m); q.castShadow = true; this.g.scene.add(q); return q; }); } }
+  update(dt) {
+    const g = this.g, p = g.player; if (this.t > 0) { let i = -1; while (i < WOW.length - 1 && this.n >= WOW[i + 1][0]) i++; if (i > this.i) { this.i = i; const q = WOW[i]; g.ui.wow(q[1], q[2], this.n, i); if (i > 0) g.sound.cheer(Math.min(8, 3 + i), 0.9); if (q[3]) { g.save.bolts += q[3]; g.ui.bolts(); g.fx.confetti(V(p.pos.x, p.pos.y + 2.2, p.pos.z), 12 + i * 8); } } this.t -= dt; }
+    if (!this.S) return; const on = this.sil > 0 && !p.toy && g.world; this.sil -= dt; for (const [e, t] of this.sx) if (g.time - t > 0.45) this.sx.delete(e); this.S.forEach((q, i) => { q.visible = !!on; if (!on) return; const a = g.time * 5.2 + i * TAU / 3, r = 3 + Math.sin(g.time * 2.2 + i) * 0.7; q.position.set(p.pos.x + Math.sin(a) * r, p.pos.y + 0.75 + Math.sin(g.time * 8 + i * 2) * 0.25, p.pos.z + Math.cos(a) * r); q.scale.set(0.85, 1.1 + Math.sin(g.time * 9 + i) * 0.15, 1.2).multiplyScalar(Math.min(1, this.sil * 2)); q.rotation.y = a + 1.57; if (Math.random() < 0.4) g.fx.spawn(q.position.x, q.position.y, q.position.z, 0, 0.4, 0, 0.35, 0.16, '#eaf2fa'); g.world.strikeAt(t0.set(q.position.x, p.pos.y, q.position.z), 0.8, 1, 'whirl', { has: (e) => this.sx.has(e), add: (e) => this.sx.set(e, g.time) }, p.pos); });
   }
 }
 

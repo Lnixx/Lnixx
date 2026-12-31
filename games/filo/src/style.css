@@ -236,9 +236,13 @@ t-w{color:inherit}.l-both.hue .c0{color:#b8400a}.l-both.hue .c1{color:#1257b0}.l
 
 /* car, plane and garage */
 #whl{position:absolute;right:16px;bottom:16px;display:flex;flex-direction:column;gap:5px;color:#fff;font-weight:800;font-size:15px;text-shadow:0 1px 3px #000a}#whl p{margin:0;display:flex;gap:8px;align-items:center;justify-content:flex-end;flex-direction:row-reverse}#whl t-x{display:inline-flex;gap:7px}
-.driving #tool,.driving #tbt,.driving #tbc,.driving #form{display:none!important}
+.driving #tool,.driving:not(.flying) #tbt,.driving #tbc,.driving #form{display:none!important}
 #clk.party s{background:#ffd76a;box-shadow:none;transform:none}
 .gar h3{margin:14px 0 8px}.gar .row{align-items:center}.gar .why{font-size:16px;margin:6px 0 12px}.gar .lk{background:#efe0bd;border-radius:14px;padding:12px 14px}.gar .seg button{min-height:44px}
 .pnt{display:flex;gap:10px;flex-wrap:wrap}.pnt button{width:46px;height:46px;border-radius:50%;border:3px solid #fff8}.pnt button.on{border-color:var(--ink);transform:scale(1.1)}
 
 .gentle .in-tw>canvas:not(#pic){filter:saturate(.68) brightness(.9) contrast(.88)!important}.gentle #pic{filter:saturate(.84) brightness(.95) contrast(.95)}
+
+#wow{position:absolute;left:50%;top:24%;transform:translateX(-50%) rotate(-3deg);text-align:center;color:#fff1d6;pointer-events:none;animation:wow 1.5s ease-out both;max-width:94vw;line-height:1.1}#wow b{display:block;font-family:"Lilita One",Lalezar,sans-serif;font-weight:400;font-size:clamp(28px,5.4vw,52px);text-shadow:0 4px 0 var(--ink)}#wow span{font-weight:900;font-size:22px;color:#ffe08a;text-shadow:0 2px 0 var(--ink)}#wow t-e,#wow t-a{display:block}#wow.w2 b,#wow.w3 b{color:#ffd98a}#wow.w4 b,#wow.w5 b{color:#a9e4ee}
+@keyframes wow{0%{opacity:0;transform:translateX(-50%) rotate(-3deg) scale(.4)}14%{opacity:1;transform:translateX(-50%) rotate(-3deg) scale(1.14)}24%{transform:translateX(-50%) rotate(-3deg) scale(1)}78%{opacity:1}100%{opacity:0;transform:translateX(-50%) rotate(-3deg) translateY(-22px)}}@media (prefers-reduced-motion:reduce){#wow{animation:none}}
+#ui:has(#wow) #toast{visibility:hidden}.driving #tbb,.driving #bst{display:none!important}

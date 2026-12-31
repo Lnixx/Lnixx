@@ -53,7 +53,7 @@ function crowd(w) {
 export function ways(w) { const W = WAYS[w.id]; if (!W) return; small = Object.fromEntries(Object.entries(small).filter(([k]) => k !== 'x')); for (const [i, x, z] of W.g || []) mirrorGate(w, i, x, z); if (W.p) easel(w, w.id, ...W.p); if (JOBS[w.id] && !bench(w, spot, -W.p[0], W.p[1])) console.warn('no room for the bench', w.id); if (w.id === 'hub') crowd(w); }
 
 // ------------------------------------------------ the spark blaster, in every land
-const foes = (w) => [...w.enemies, ...(w.stars || []), ...(w.swarm?.bits || []).filter((b) => b.live)].filter((e) => e.state !== 'friend' && e.state !== 'off' && !e.dead && !e.ko && e.pos);
+const foes = (w) => [...w.enemies, ...(w.stars || []), ...(w.swarm?.live || []).filter((b) => b.live)].filter((e) => e.state !== 'friend' && e.state !== 'off' && !e.dead && !e.ko && e.pos);
 /** The sleepy machine nearest to where the camera looks. */
 export function sparkAim(p) {
   const g = p.g, yaw = g.cam.yaw + Math.PI, G = LAND_GUNS[g.save.gun || 0], wide = g.save.z.gift[0] ? 1.35 : 1; let b = null, bs = 1e9; for (const e of foes(g.world)) { const dx = e.pos.x - p.pos.x, dz = e.pos.z - p.pos.z, d = Math.hypot(dx, dz); if (d > G.reach || Math.abs(e.pos.y - p.pos.y) > (e.star ? 26 : 10)) continue; let a = Math.atan2(dx, dz) - yaw; a = Math.abs(Math.atan2(Math.sin(a), Math.cos(a))); if (a > 0.95 * wide && d > 5) continue; const s = d * 0.5 + a * 11 + (e.star ? 4 : 0); if (s < bs) { bs = s; const h = e.kind === 'bit' ? 0.5 : 0.9; b = { e, at: (q) => q.set(e.pos.x, e.pos.y + h, e.pos.z) }; } } return b;
