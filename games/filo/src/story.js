@@ -137,7 +137,7 @@ export const CAPSULES = {
 export const SKILLS = {
   dig: { name: 'Heavy plug', text: 'Every blow digs wider and deeper.', cost: [2, 4] }, pull: { name: 'Bolt magnet', text: 'Bolts fly to you from further away.', cost: [2, 3] }, form: { name: 'Bright filament', text: 'Bulb forms last longer.', cost: [3, 5] },
   rock: { name: 'Strong arms', text: 'Thrown rocks hit harder and burst wider.', cost: [2, 4] }, calm: { name: 'Steady hands', text: 'Time slows for longer after a perfect dodge.', cost: [3] }, glide: { name: 'Wide shade', text: 'Glide further and fall more slowly.', cost: [3] }, cell: { name: 'Spare cell', text: 'One more battery cell.', cost: [4, 6] },
-  fill: { name: 'Quick filament', text: 'Your filament fills up faster, so you change form more often.', cost: [2, 3] }, sense: { name: 'Treasure sense', text: 'A marker shows the nearest buried amber. Level two sees across the whole land.', cost: [2, 4] },
+  wind: { name: 'Big lamp core', text: 'Sprint for longer before you need a rest.', cost: [2, 3] }, fill: { name: 'Quick filament', text: 'Your filament fills up faster, so you change form more often.', cost: [2, 3] }, sense: { name: 'Treasure sense', text: 'A marker shows the nearest buried amber. Level two sees across the whole land.', cost: [2, 4] },
 };
 
 /** What each cave teaches: [fact, wisdom]. */

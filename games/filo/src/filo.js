@@ -74,8 +74,9 @@ export class FiloAnim {
     else if (p.slam > 0) { st = 'slam'; if (p.slam < 0.16) { T.sp[0] = 0.7; L(0, 0, 0.26, 0.14, 0.4); L(1, 0, 0.26, 0.14, 0.4); arm(0, -0.6, 0, -0.5, 1.5); arm(1, -0.6, 0, 0.5, 1.5); } else { T.sp[0] = 0.12; L(0, 0, 0, 0.03, 0); L(1, 0, 0, 0.03, 0); arm(0, -2.8, 0, -0.45, 0.4); arm(1, -2.8, 0, 0.45, 0.4); T.nk[0] = 0.3; } kk = 30; mouth = 0.8; }
     else if (p.rolling || (p.dash > 0 && air)) { st = p.rolling ? 'roll' : 'dash'; if (p.rolling) { T.sp[0] = 0.95; T.nk[0] = 0.75; T.hr[0] = 0.2; T.hy = -0.1; L(0, 0, 0.26, 0.16, 0.5); L(1, 0, 0.26, 0.16, 0.5); arm(0, -0.8, 0.2, -0.25, 1.9); arm(1, -0.8, -0.2, 0.25, 1.9); } else { T.sp[0] = 0.55; T.nk[0] = -0.75; arm(0, 0.9, 0, -0.35, 0.1); arm(1, -2.7, 0, 0.15, 0.1); L(0, 0, 0.08, -0.26, 1.2); L(1, 0, 0.14, -0.2, 1.2); } kk = 30; }
     else if (air) {
-      st = p.gliding ? 'glide' : p.wall?.grip ? 'wall' : p.long ? 'long' : v.y > 2 ? 'rise' : 'fall'; const w = Math.sin(g.time * 13) * clamp(-v.y * 0.05, 0, 0.6);
+      st = p.gliding ? 'glide' : p.wallRun ? 'wallrun' : p.wall?.grip ? 'wall' : p.long ? 'long' : v.y > 2 ? 'rise' : 'fall'; const w = Math.sin(g.time * 13) * clamp(-v.y * 0.05, 0, 0.6);
       if (st === 'glide') { const u = Math.sin(g.time * 3.4); arm(0, -2.9, 0, -0.12, 0.12); arm(1, -2.9, 0, 0.12, 0.12); T.sp[0] = 0.08 + run * 0.18; L(0, 0, 0.05, -0.1 + u * 0.08, 0.6); L(1, 0, 0.09, 0.02 - u * 0.08, 0.5); T.nk[0] = -0.05; mouth = 0.5; }
+      else if (st === 'wallrun') { this.running(dt, 13, 1.3, L, arm); const W = p.wallRun, s = Math.sign(W.x * Math.cos(p.yaw) - W.z * Math.sin(p.yaw)) || 1; T.hr[2] = -s * 0.52; T.sp[2] = s * 0.16; T.nk[2] = s * 0.3; T.hy += 0.04; kk = 40; mouth = 0.7; }
       else if (st === 'wall') { arm(0, -2.2, 0, -0.5, 0.5); arm(1, -2.2, 0, 0.5, 0.5); L(0, 0, 0.18, 0.18, 0); L(1, 0, 0.05, 0.2, 0); T.sp[0] = -0.15; }
       else if (st === 'long') { const u = clamp(-v.y * 0.06, -0.4, 0.8); T.sp[0] = 0.5 - u * 0.4; T.nk[0] = -0.45; arm(0, -2.5 + u, 0, -0.5, 0.2); arm(1, -2.5 + u, 0, 0.5, 0.2); L(0, 0, 0.1, 0.3 + u * 0.05, 0); L(1, 0, 0.14, -0.3 + u * 0.4, 0.9); mouth = 0.8; }
       else if (p.flip > 0 && p.flip < 0.8 && p.flipK !== 1) { st = 'tuck'; T.sp[0] = 0.75; T.nk[0] = 0.5; L(0, 0.02, 0.4, 0.17, 0.5); L(1, -0.02, 0.4, 0.17, 0.5); arm(0, -1.0, 0.2, -0.12, 1.55); arm(1, -1.0, -0.2, 0.12, 1.55); kk = 30; mouth = 0.9; }
@@ -91,6 +92,8 @@ export class FiloAnim {
         kk = up > 0.5 ? 26 : 15; mouth = mx(0.65, 0.35, clamp(-v.y * 0.05, 0, 1)); wide = 1 + dn * 0.13;
       }
     }
+    else if (p.scoot > 0) { st = 'scoot'; T.hy = -0.6; T.hz = -0.12; T.hr[0] = -0.95; T.hr[1] = 0.25; T.sp[0] = 0.28; T.sp[1] = -0.3; T.nk[0] = 0.45; L(0, -0.02, 0.5, 0.62, -0.7); L(1, 0.08, 0.5, 0.2, 0.3); arm(0, 0.95, 0, -0.55, 0.35); arm(1, -1.0, 0, 0.75, 0.5); mouth = 0.9; kk = 30; }
+    else if (p.puff > 0 && mag < 0.05 && sp < 1.5) { st = 'tired'; const b = Math.sin(g.time * 9); T.hy = -0.14 + b * 0.02; T.hr[0] = 0.2; T.sp[0] = 0.62 + b * 0.07; T.nk[0] = -0.25 - b * 0.08; L(0, -0.08, 0, 0.05, 0); L(1, 0.08, 0, -0.04, 0); arm(0, -0.82, 0.1, 0.1, 0.3); arm(1, -0.82, -0.1, -0.1, 0.3); mouth = 0.9; kk = 14; if (Math.random() < 0.1) g.fx.steam(p.pos.x - Math.sin(p.yaw) * 0.3, p.pos.y + 1.2, p.pos.z - Math.cos(p.yaw) * 0.3, 1, '#ffffff', 1.4, 0.1); }
     else if (p.sliding) { st = 'slide'; T.hy = -0.2; T.hr[0] = -0.35; T.sp[0] = 0.1; L(0, -0.04, 0.05, 0.3, -0.3); L(1, 0.05, 0.02, 0.2, -0.2); arm(0, 0.7, 0, -0.9, 0.3); arm(1, 0.7, 0, 0.9, 0.3); mouth = 0.7; }
     else if (p.charge > 0) { st = 'crouch'; const q = p.charge, s = Math.sin(g.time * 40) * 0.012 * q; T.hy = -0.16 - q * 0.13; T.sp[0] = 0.55; T.nk[0] = -0.35; L(0, -0.06 + s, 0, 0.04, 0); L(1, 0.06 - s, 0, 0.04, 0); arm(0, 0.75, 0, -0.4, 0.5); arm(1, 0.75, 0, 0.4, 0.5); wide = 0.85; }
     else if (p.skid > 0) { st = 'skid'; T.hy = -0.24; T.hz = 0.08; T.hr[0] = 0.3; T.sp[0] = 0.35; T.sp[1] = -0.35; L(0, 0, 0, -0.42, 0.35); L(1, 0.05, 0, 0.2, 0); arm(0, -0.35, 0, -0.35, 0.1); arm(1, 1.0, 0, 1.0, 0.7); T.nk[0] = -0.6; mouth = 0.7; kk = 30; }
@@ -134,13 +137,13 @@ export class FiloAnim {
   /** The human gait: heel first, hips and shoulders turning against each other,
    *  arms swinging from the shoulder with the opposite leg, and a quiet head. */
   running(dt, sp, run, L, arm) {
-    const p = this.p, T = this.T, R = smooth(clamp((run - 0.26) / 0.34, 0, 1)), S = clamp((run - 0.5) / 0.5, 0, 1), k = R > 0 ? clamp(0.72 + run * 0.34, 0.72, 1.06) : clamp(sp / 2.1, 0.5, 1), old = this.ph; this.ph = (this.ph + 1 + (this.back ? -1 : 1) * dt * sp * stance(R) / ((reachF(R) + reachB(R)) * k * LS)) % 1;
+    const p = this.p, T = this.T, R = smooth(clamp((run - 0.26) / 0.34, 0, 1)), S = clamp((run - 0.5) / 0.5, 0, 1), Z = this.Z = damp(this.Z || 0, clamp((sp - 10.4) / 3.6, 0, 1), 8, dt), k = R > 0 ? clamp(0.72 + run * 0.34, 0.72, 1.06) * (1 + 0.2 * Z) : clamp(sp / 2.1, 0.5, 1), old = this.ph; this.ph = (this.ph + 1 + (this.back ? -1 : 1) * dt * sp * stance(R) / ((reachF(R) + reachB(R)) * k * LS)) % 1;
     const f = this.ph, a = stride(f, R, k, this.o1), b = stride((f + 0.5) % 1, R, k, this.o2), c = Math.cos((f - 0.03) * TAU), mid = stance(R) / 2;
     const bob = Math.cos((f - mid) * TAU * 2), sway = Math.cos((f - mid) * TAU), q = 1 - R; T.hy = lerp(-0.028 + bob * 0.017 * k, -0.062 - bob * 0.036, R); const nar = lerp(0.012, 0.05, R); L(0, nar, a[1], a[0], a[2]); L(1, -nar, b[1], b[0], b[2]);
     const push = clamp(p.accel * 0.008, -0.16, 0.26); T.hz = 0.02 * R; T.hr[0] = lerp(0.015, 0.09 + 0.06 * S, R) + push * 0.8; T.hr[1] = -c * lerp(0.09, 0.17, R); T.hr[2] = sway * lerp(0.055, 0.06, R); this.wad = sway * q * k * 0.55; T.sp[0] = lerp(0.02, 0.08 + 0.07 * S, R) + push * 0.55 - bob * 0.022 * R; T.sp[1] = c * lerp(0.17, 0.4, R); T.sp[2] = -T.hr[2] * 1.15;
-    T.nk[0] = -(T.hr[0] + T.sp[0]) * 0.82; T.nk[1] = -(T.sp[1] + T.hr[1]) * 0.92 - clamp(this.turn * 0.05, -0.45, 0.45); T.nk[2] = -(T.sp[2] + T.hr[2]) * 0.8;
+    T.hr[0] += 0.2 * Z; T.sp[0] += 0.16 * Z; T.hy -= 0.02 * Z; T.nk[0] = -(T.hr[0] + T.sp[0]) * 0.82; T.nk[1] = -(T.sp[1] + T.hr[1]) * 0.92 - clamp(this.turn * 0.05, -0.45, 0.45); T.nk[2] = -(T.sp[2] + T.hr[2]) * 0.8;
     // Arms: loose and nearly straight in a walk, folded to a right angle in a run
-    const w = lerp(0.4 * k, 0.78 + 0.22 * S, R), e = lerp(0.24, 1.5, R), back = lerp(0.06, 0.16, R), sw = (i, x) => arm(i, -x * w + back, 0, (i ? 1 : -1) * lerp(0.09, 0.16, R) - (i ? 1 : -1) * Math.max(0, x) * 0.22 * R, e + x * lerp(0.2, 0.3, R)); sw(0, c); sw(1, -c);
+    const w = lerp(0.4 * k, 0.78 + 0.22 * S + 0.24 * Z, R), e = lerp(0.24, 1.5, R), back = lerp(0.06, 0.16, R), sw = (i, x) => arm(i, -x * w + back, 0, (i ? 1 : -1) * lerp(0.09, 0.16, R) - (i ? 1 : -1) * Math.max(0, x) * 0.22 * R, e + x * lerp(0.2, 0.3, R)); sw(0, c); sw(1, -c);
     if ((old < 0.02 && f >= 0.02) || f < old || (old < 0.5 && f >= 0.5)) { const g = p.g, right = f >= 0.5; g.sound.foot(p.surface(), sp > 5 ? 1 : 0.6); g.world.step?.(p, right); if (p.form === 'iron' && sp > 2) { g.sound.thud(150, 0.22, 0.55); g.shake(0.13); } if (sp > 5) g.fx.dust(p.pos.x + Math.cos(p.yaw) * (right ? 0.14 : -0.14), p.pos.y, p.pos.z - Math.sin(p.yaw) * (right ? 0.14 : -0.14), sp > 9 ? 2 : 1, p.dustC || '#ffffff', sp > 9 ? 0.75 : 0.5); }
   }
   /** Standing still is never quite still. After a while Zeebaq gets bored. */

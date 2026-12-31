@@ -45,5 +45,5 @@ export const INK_BODY = `if(iK>0.){
   }
   g=mix(g,g0,iSoft*.68);g=mix(g,mix(iInk,g0*.4,iSoft*.45),line*fadeI*mix(.88,.56,iSoft));
   // Gentle: the brightest colours calm down, the darkest open up, nothing glares
-  float gm=max(g.r,max(g.g,g.b)),gn=min(g.r,min(g.g,g.b)),vv=smoothstep(.35,.85,gm-gn);vec3 soft=mix(g,vec3(lum(g)),vv*.36);soft=soft*.87+vec3(.066,.057,.052);float sl=lum(soft);soft*=1.-.1*smoothstep(.62,.95,sl);g=mix(g,soft,iSoft);
+  float gm=max(g.r,max(g.g,g.b)),gn=min(g.r,min(g.g,g.b)),vv=smoothstep(.35,.85,gm-gn);vec3 soft=mix(g,vec3(lum(g)),vv*.27);float pale=smoothstep(.5,.92,lum(g))*(1.-smoothstep(.08,.4,gm-gn));soft*=mix(vec3(1.),vec3(1.05,.985,.86),pale);soft=soft*.88+vec3(.054,.05,.056);float sl=lum(soft);soft*=1.-.1*smoothstep(.62,.95,sl);g=mix(g,soft,iSoft);
 gl_FragColor.rgb=mix(gl_FragColor.rgb,clamp(g,0.,1.),iK);}`;

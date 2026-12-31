@@ -41,7 +41,7 @@ export class Input {
   look(x, y) { this.lookX += x * this.sens; this.lookY += y * this.sens * (this.invert ? -1 : 1); this.lastLook = 0; }
   press(a) { this.down[a] = true; this.hit[a] = true; }
   release(a) { this.down[a] = false; }
-  clear() { this.keys.clear(); this.down = {}; this.hit = {}; this.touch.x = this.touch.y = 0; }
+  clear() { this.keys.clear(); this.down = {}; this.hit = {}; this.touch.x = this.touch.y = 0; this.far = false; }
   /** Reads devices once per frame. */
   poll(dt) {
     this.lastLook += dt; let x = 0, y = 0;
@@ -61,7 +61,7 @@ export class Input {
   take(a) { const h = this.hit[a]; this.hit[a] = false; return !!h; }
   endFrame() { this.hit = {}; this.lookX = this.lookY = 0; this.zoom = 0; }
   key(a) { // label to show in hints
-    const K = { jump: 'Space', act: 'J', tool: 'E', cycle: 'Q', dash: 'Shift', slam: 'C', form: 'G', burst: 'B', journal: 'Tab', pause: 'Esc' }, P = { jump: 'A', act: 'X', tool: 'Y', cycle: 'LB', dash: 'B', slam: 'LT', form: 'RT', burst: 'RB', journal: 'View', pause: 'Menu' }, N = { jump: 'Jump', act: 'Hit', tool: 'Tool', cycle: 'Swap', dash: 'Roll', slam: 'Slam', form: 'Form', burst: 'Burst', journal: 'Journal', pause: 'Pause' };
+    const K = { jump: 'Space', act: 'J', tool: 'E', cycle: 'Q', dash: 'Shift', slam: 'C', form: 'G', burst: 'B', journal: 'Tab', pause: 'Esc' }, P = { jump: 'A', act: 'X', tool: 'Y', cycle: 'LB', dash: 'B', slam: 'LT', form: 'RT', burst: 'RB', journal: 'View', pause: 'Menu' }, N = { jump: 'Jump', act: 'Hit', tool: 'Tool', cycle: 'Swap', dash: 'Sprint', slam: 'Slam', form: 'Form', burst: 'Burst', journal: 'Journal', pause: 'Pause' };
     return this.isTouch ? N[a] : this.device === 'pad' ? P[a] : K[a];
   }
 }

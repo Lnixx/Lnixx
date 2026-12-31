@@ -6,17 +6,23 @@ import { FRAG, N } from '../ideas/zeebaq.js';
 import { SHOP } from '../ideas/gametext.js';
 import { makeHat } from '../ideas/hats.js';
 import { makeGun, grip, twist } from './gun.js';
+import { makeSuit, paintOf } from './suit.js';
 
 const [TOR, HEAD, CREST, LA1, LA2, RA1, RA2, LH, RH, LL1, LL2, RL1, RL2, LF, RF, SHO, PEL, CHE, DRP, TOOL] = Array.from({ length: N }, (_, i) => i);
 const GOLD = [LH, RH, LF, RF], VS = 'varying vec3 vW; void main(){ vec4 w = modelMatrix * vec4(position, 1.); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }';
 export const RAD = []; { const r = (i, a, b) => (RAD[i] = [a, b]); r(TOR, 0.152, 0.166); r(HEAD, 0.176, 0.158); r(CREST, 0.085, 0.03); for (const i of [LA1, RA1]) r(i, 0.076, 0.055); for (const i of [LA2, RA2]) r(i, 0.052, 0.037); for (const i of [LH, RH]) r(i, 0.05, 0.036); for (const i of [LL1, RL1]) r(i, 0.082, 0.062); for (const i of [LL2, RL2]) r(i, 0.069, 0.042); for (const i of [LF, RF]) r(i, 0.05, 0.044); r(SHO, 0.098, 0.098); r(PEL, 0.09, 0.09); r(CHE, 0.142, 0.138); r(DRP, 0.05, 0.05); r(TOOL, 0.06, 0.06); }
 const T1 = V(), T2 = V(), T3 = V(), Q1 = new THREE.Quaternion(), Q2 = new THREE.Quaternion(), E1 = new THREE.Euler(), M4 = new THREE.Matrix4(), C1 = new THREE.Color(), YX = new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), -Math.PI / 2), D1 = new THREE.Object3D();
 
+export const SLIM = [];
+export const SUITED = [TOR, CHE, SHO, PEL, LA1, RA1, LA2, RA2, LL1, RL1, LL2, RL2, LF, RF, LH, RH, DRP];
+export const DARK = V(0.13, 0.15, 0.2);
+const HIDE = { iron: ['shoulder', 'hand', 'chest', 'ridge'], steam: ['shoulder', 'hand', 'chest', 'pack', 'ridge'], turbo: ['shoulder', 'pack', 'ridge'] };
+for (const i of [TOR, CHE]) SLIM[i] = 0.74; for (const i of [SHO, PEL, LL1, RL1, LF, RF]) SLIM[i] = 0.82; for (const i of [LH, RH, LA2, RA2, LL2, RL2]) SLIM[i] = 0.9;
 /** Which piece of metal covers which bone. bone(i, from, [x,y,z], to, [x,y,z], size) */
 export function pour(bone, m, t, k, vy, sp) {
   const z = [0, 0, 0], lag = clamp(vy * -0.02, -0.12, 0.16), br = 0.004 * Math.sin(t * 2.3);
   bone(TOR, m.hips, [0, 0.06, 0], m.spine, [0, 0.22, 0.005], k); bone(CHE, m.spine, [0, 0.24, 0.02 + br], m.spine, [0, 0.38, br], k); bone(SHO, m.spine, [-0.16, 0.41, -0.005], m.spine, [0.16, 0.41, -0.005], k); bone(PEL, m.hips, [-0.045, 0.01, -0.01], m.hips, [0.045, 0.01, -0.01], k); bone(DRP, m.spine, [0, 0.42, 0], m.head, [0, 0.05, 0], k * 1.15);
-  bone(HEAD, m.head, [0, 0.44, 0.03], m.head, [0, 0.27, 0.07], k); bone(CREST, m.head, [0, 0.6, -0.06], m.head, [0.03 * Math.sin(t * 5), 0.62 + lag, -0.46 - Math.min(0.15, sp * 0.012)], k);
+  bone(HEAD, m.head, [0, 0.44, 0.03], m.head, [0, 0.27, 0.07], k); bone(CREST, m.head, [0, 0.6, -0.06], m.head, [0, 0.45, -0.12], k * 0.8); void lag; void sp;
   for (const i of [0, 1]) { const a = m.arms[i], l = m.legs[i]; bone(i ? RA1 : LA1, a.sh, z, a.el, z, k); bone(i ? RA2 : LA2, a.el, z, a.hand, z, k); bone(i ? RH : LH, a.hand, [0, -0.01, 0], a.hand, [0, -0.105, 0.022], k); bone(i ? RL1 : LL1, l.hip, z, l.knee, z, k); bone(i ? RL2 : LL2, l.knee, [0, -0.02, -0.012], l.foot, z, k); bone(i ? RF : LF, l.foot, [0, -0.032, -0.045], l.foot, [0, -0.042, 0.165], k); }
 }
 
@@ -26,10 +32,10 @@ export class Merc {
     this.u = { uA: u(four()), uB: u(four()), uC: u(Array.from({ length: N }, () => V(1, 1, 1))), uHead: u(new THREE.Matrix3()), uHeadP: u(V()), uHeadR: u(0.2), uSun: u(V(0.5, 0.7, 0.5)), uSunC: u(V(1, 1, 1)), uGlow: u(V(0.3, 0.95, 1)), uAmb: u(V(0.5, 0.5, 0.6)), uOpen: u(1), uHappy: u(0), uTime: u(0), uHeat: u(0), uLook: u(new THREE.Vector2()), uMuzzle: u(V(0, -99, 0)), uO: u(V()), uK: u(0.05), uFace: u(1), uEnv: u(null), uVP: u(new THREE.Matrix4()) };
     const M = this.mesh = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.ShaderMaterial({ uniforms: this.u, vertexShader: VS, fragmentShader: FRAG })); M.frustumCulled = false; M.onBeforeRender = (r, s, c) => this.u.uVP.value.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse); this.g.scene.add(M);
     const S = this.shade = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 10, 8), new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false }), N * 2); S.castShadow = true; S.frustumCulled = false; this.g.scene.add(S);
-    this.S = Array.from({ length: N }, () => ({ a: V(), b: V(), ra: 0, rb: 0 })); this.H = Array.from({ length: 40 }, () => V()); this.w = { ball: 0, flow: 0, ham: 0, splat: 0 }; this.melt = 0; this.base = Array.from({ length: N }, () => V(1, 1, 1)); this.happy = 0; this.fist = 0; this.gun = 0; this.hats = {}; this.last = V(0, -999, 0); this.dress('silver', '');
+    this.S = Array.from({ length: N }, () => ({ a: V(), b: V(), ra: 0, rb: 0 })); this.H = Array.from({ length: 40 }, () => V()); this.w = { ball: 0, flow: 0, ham: 0, splat: 0 }; this.melt = 0; this.base = Array.from({ length: N }, () => V(1, 1, 1)); this.happy = 0; this.fist = 0; this.gun = 0; this.hats = {}; this.last = V(0, -999, 0); this.suit = makeSuit(this.m); this.suit.onSnap = () => this.g.sound.sfx('suit'); this.dress('silver', '');
   }
-  dress(metal, hat) {
-    const e = this.skin = SHOP.find((q) => q.id === metal) || SHOP[0]; if (e.a !== 'rainbow') this.base.forEach((c, i) => c.set(...(GOLD.includes(i) ? e.b : e.a)).multiplyScalar([LA2, RA2, LL2, RL2].includes(i) ? 0.8 : 1));
+  dress(metal, hat, paint) {
+    const e = this.skin = SHOP.find((q) => q.id === metal) || SHOP[0]; this.suit.dress(e, paintOf(paint)); if (e.a !== 'rainbow') this.base.forEach((c, i) => c.set(...(GOLD.includes(i) ? e.b : e.a)).multiplyScalar([LA2, RA2, LL2, RL2].includes(i) ? 0.8 : 1));
     if (this.hatM) this.hatM.removeFromParent(); this.hatM = null; if (hat) { this.hatM = this.hats[hat] ||= makeHat(hat); this.g.scene.add(this.hatM); }
   }
   /** Puts blob i between two points of the skeleton. */
@@ -40,6 +46,7 @@ export class Merc {
     if ((this.hT = (this.hT || 0) + dt) > 0.011) { this.hT = 0; const h = this.H.pop(); h.copy(o); this.H.unshift(h); }
     // ---- the person
     pour((...q) => this.bone(...q), m, t, k, p.vel.y, Math.hypot(p.vel.x, p.vel.z));
+    if (!p.form) for (const i of SUITED) { const q = lerp(1, SLIM[i] || 1, this.arm ?? 1); S[i].ra *= q; S[i].rb *= q; }
     S[TOOL].a.copy(S[RH].b); S[TOOL].b.copy(S[RH].b); S[TOOL].ra = S[TOOL].rb = 0.03 * k;
     // ---- hands become what the moment needs
     const atk = p.atk, big = atk && [3, 5, 6, 8, 9, 10, 13, 14].includes(atk.n), hit = atk && atk.t < (atk.n === 14 ? 0.7 : 0.34) ? 1 : 0; this.fist = damp(this.fist, hit, hit ? 40 : 12, dt); this.mal = damp(this.mal || 0, big && hit ? 1 : 0, big ? 34 : 12, dt); const hg = g.save.z.on.hammer ? 1.35 : 1; this.gh = damp(this.gh || 1, atk?.n === 14 && hit ? 3 : atk?.n === 13 ? 1.5 : 1, 16, dt); const huge = hg * this.gh;
@@ -56,9 +63,9 @@ export class Merc {
       this.to(HEAD, W, o.x + sy * 0.2, o.y + (air ? 0.86 : 0.36), o.z + cy * 0.2, o.x + sy * 0.2, o.y + (air ? 0.84 : 0.34), o.z + cy * 0.2, 0.21, 0.2); }
     if (w.ham > 0.01) { const W = smooth(w.ham), H = 0.42 * hg; for (let i = 0; i < N; i++) { const q = i / N, a = q * TAU * 2; if (i < 9) this.to(i, W, o.x - cy * H, o.y + 0.34, o.z + sy * H, o.x + cy * H, o.y + 0.34, o.z - sy * H, 0.32 * hg, 0.32 * hg); else this.to(i, W, o.x + Math.cos(a) * 0.02, o.y + 0.5 + (q - 0.45) * 2.6, o.z + Math.sin(a) * 0.02, o.x, o.y + 0.7 + (q - 0.45) * 2.6, o.z, 0.095, 0.095); } this.to(HEAD, W, o.x + sy * 0.2, o.y + 0.36, o.z + cy * 0.2, o.x + sy * 0.2, o.y + 0.34, o.z + cy * 0.2, 0.25, 0.25); }
     if (w.splat > 0.01) { const W = w.splat * 0.8; for (const s of S) for (const v of [s.a, s.b]) { const h = v.y - o.y; v.y = o.y + h * (1 - 0.5 * W) + 0.02; const e = 1 + (0.7 * W) * clamp(1.1 - h, 0, 1); v.x = o.x + (v.x - o.x) * e; v.z = o.z + (v.z - o.z) * e; } }
-    this.melt = Math.max(w.ball, w.flow, w.ham); u.uK.value = lerp(0.05, 0.15, this.melt); u.uFace.value = clamp(1 - w.ball * 1.6, 0, 1);
+    this.melt = Math.max(w.ball, w.flow, w.ham); const F0 = p.form && p.forms.mt < p.forms.m0 * 0.5 ? p.form : null, FM = m.mats; this.suit.update(dt, Math.max(this.melt, p.forms.mt > 0 ? 1 : 0), show, F0 && HIDE[F0], this.hatM, F0 ? { A: FM.cream.color, B: FM.teal.color, C: FM.brass.color, D: FM.orange.color } : null); this.arm = damp(this.arm ?? 1, this.melt > 0.18 ? 0 : 1, this.melt > 0.18 ? 30 : 9, dt); this.suit.light(p.puff > 0 ? '#ff6a3c' : g.save.power >= 1 ? '#ffe08a' : '#ffb648', clamp((p.stam ?? 1), 0, 1)); u.uK.value = lerp(0.05, 0.15, this.melt); u.uFace.value = clamp(1 - w.ball * 1.6, 0, 1);
     // ---- colours: the metal it wears, or the form it has taken
-    if (this.skin.a === 'rainbow') this.base.forEach((b, i) => { C1.setHSL((t * 0.16 + i * 0.05) % 1, 0.85, 0.6); b.set(C1.r * 1.7, C1.g * 1.7, C1.b * 1.7); }); const F = p.form && p.forms.mt < p.forms.m0 * 0.5, ck = 1 - Math.exp(-9 * dt), M = m.mats; for (let i = 0; i < N; i++) { const c = u.uC.value[i]; if (F) { const q = GOLD.includes(i) ? M.orange.color : M.cream.color; T1.set(q.r, q.g, q.b).multiplyScalar(1.7); } else T1.copy(this.base[i]); if ((i === TOOL && this.mal > 0.2 && !F) || (w.ham > 0.3 && i < 9 && i !== HEAD)) T1.copy(this.base[LH]); if (g.fever > 0) T1.multiplyScalar(1.25 + 0.25 * Math.sin(t * 12)); c.lerp(T1, ck); }
+    if (this.skin.a === 'rainbow') this.base.forEach((b, i) => { C1.setHSL((t * 0.16 + i * 0.05) % 1, 0.85, 0.6); b.set(C1.r * 1.7, C1.g * 1.7, C1.b * 1.7); }); const F = p.form && p.forms.mt < p.forms.m0 * 0.5, ck = 1 - Math.exp(-9 * dt), M = m.mats; for (let i = 0; i < N; i++) { const c = u.uC.value[i]; if (F) { const q = GOLD.includes(i) ? M.orange.color : M.cream.color; T1.set(q.r, q.g, q.b).multiplyScalar(1.7); } else T1.copy(this.base[i]); if ((i === TOOL && this.mal > 0.2 && !F) || (w.ham > 0.3 && i < 9 && i !== HEAD)) T1.copy(this.base[LH]); if (SUITED.includes(i)) T1.lerp(DARK, 0.88 * this.arm); if (g.fever > 0) T1.multiplyScalar(1.25 + 0.25 * Math.sin(t * 12)); c.lerp(T1, ck); }
     // ---- hand it all to the shader
     const lo = this.lo ||= V(), hi = this.hi ||= V(); lo.setScalar(1e9); hi.setScalar(-1e9); for (let i = 0; i < N; i++) { const s = S[i], R = Math.max(s.ra, s.rb) + 0.05; u.uA.value[i].set(s.a.x, s.a.y, s.a.z, s.ra); u.uB.value[i].set(s.b.x, s.b.y, s.b.z, s.rb); for (const v of [s.a, s.b]) { lo.x = Math.min(lo.x, v.x - R); lo.y = Math.min(lo.y, v.y - R); lo.z = Math.min(lo.z, v.z - R); hi.x = Math.max(hi.x, v.x + R); hi.y = Math.max(hi.y, v.y + R); hi.z = Math.max(hi.z, v.z + R); } const l = s.a.distanceTo(s.b); for (let q = 0; q < 2; q++) { D1.position.lerpVectors(s.a, s.b, q ? 0.72 : 0.28); D1.scale.setScalar(Math.max(0.001, (q ? s.rb : s.ra) + l * 0.12)); D1.updateMatrix(); this.shade.setMatrixAt(i * 2 + q, D1.matrix); } } this.shade.instanceMatrix.needsUpdate = true;
     this.mesh.position.copy(lo).add(hi).multiplyScalar(0.5); this.mesh.scale.copy(hi).sub(lo); this.mesh.visible = this.shade.visible = show; u.uO.value.copy(o); u.uTime.value = t;
