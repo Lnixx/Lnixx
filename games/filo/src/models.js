@@ -30,7 +30,7 @@ export function eyes(parent, x, y, z, s = 1, o = {}) {
   const g = grp(parent, x, y, z); g.scale.setScalar(s);
   if (o.visor !== false) mk(g, rb(0.95, 0.46, 0.1, 0.12), mat('#12151c', 0.25, 0.2), 0, 0, -0.02);
   const m = new THREE.MeshBasicMaterial({ color: '#7ff5ff' }), L = mk(g, rb(0.17, 0.26, 0.05, 0.05), m, -0.22, 0, 0.045, 0, 0, 0, false), R = mk(g, rb(0.17, 0.26, 0.05, 0.05), m, 0.22, 0, 0.045, 0, 0, 0, false);
-  const e = { g, m, L, R, t: Math.random() * 4, mood(k) { this.k = k; m.color.set(k === 'bad' ? '#ff4a3d' : k === 'sleep' ? '#35545c' : k === 'warm' ? '#ffd479' : '#7ff5ff').multiplyScalar(k === 'sleep' ? 1 : 2); L.rotation.z = k === 'bad' ? -0.42 : 0; R.rotation.z = k === 'bad' ? 0.42 : 0; },
+  const e = { g, m, L, R, t: Math.random() * 4, mood(k) { this.k = k; m.color.set(k === 'bad' ? '#ffb03a' : k === 'sleep' ? '#35545c' : k === 'warm' ? '#ffd479' : '#7ff5ff').multiplyScalar(k === 'sleep' ? 1 : 2); L.rotation.z = k === 'bad' ? 0.16 : 0; R.rotation.z = k === 'bad' ? -0.16 : 0; },
     update(dt) { this.t -= dt; const b = this.t < 0.12 ? 0.12 : this.k === 'sleep' ? 0.18 : 1; L.scale.y = R.scale.y = b; if (this.t < 0) this.t = 2 + Math.random() * 4; } };
   e.mood(o.mood || 'ok'); return e;
 }
