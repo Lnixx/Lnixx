@@ -2,6 +2,7 @@
 // One storm, five mistakes: each big machine did one thing wrong that night and
 // hid it, and Dial, who tells the story, hid one too.
 export const WHO = {
+  Swish: '#e0432f',
   Zeebaq: '#ff7a2b', Dial: '#b3262e', Toasty: '#e07a4a', Needle: '#a8721c', Brrr: '#2f8f7f', Fizz: '#d63f7e', Whirl: '#4465df', Stub: '#b98100', Tally: '#40476b', Beep: '#d8404f', Click: '#6b5136', Grabbus: '#b87500', Boilover: '#b34d1c', Overwind: '#2453c9', Surge: '#2c6f8f', Trundle: '#a8362b', Squint: '#5a4b9c', Wick: '#a65a1c', Rumble: '#8a4438', Skid: '#3f6f9c', Glider: '#4b6a8a', Facet: '#7a5a1e',
 };
 // The story in one breath: every night a great machine said good night to every

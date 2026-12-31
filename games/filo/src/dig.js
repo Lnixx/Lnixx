@@ -93,7 +93,7 @@ export class Dig {
   update(dt) {
     this.rubble.update(dt); const g = this.g, p = g.player.pos, L = this.L; let b = null, bd = 13; for (const it of this.items) { if (it.out) continue; const d = Math.hypot(it.x - p.x, it.z - p.z); if (d < bd) { bd = d; b = it; } } this.near = b; this.nearD = b ? bd : 99;
     // Buried amber makes the plug tingle, faster and faster
-    if (b && g.running && !g.frozen && !g.fighting) { this.tick -= dt; if (this.tick < 0) { this.tick = lerp(0.13, 1.05, bd / 13); g.sound.sfx('detect', 1 - bd / 13); g.player.blip = 1; g.met('detect'); if (bd < 3) { const h = L.h(b.x, b.z); g.fx.ring(b.x, h + 0.1, b.z, 1.3, '#ffb52e', 0.5); } } if (bd < 6 && Math.random() < 0.12) g.fx.spawn(b.x + rand(-0.6, 0.6), L.h(b.x, b.z) + 0.1, b.z + rand(-0.6, 0.6), 0, 1.1, 0, 0.9, 0.13, '#ffb52e'); }
+    if (b && g.running && !g.frozen && !g.fighting && !g.world.ride && !g.world.racing) { this.tick -= dt; if (this.tick < 0) { this.tick = lerp(0.13, 1.05, bd / 13); g.sound.sfx('detect', 1 - bd / 13); g.player.blip = 1; g.met('detect'); if (bd < 3) { const h = L.h(b.x, b.z); g.fx.ring(b.x, h + 0.1, b.z, 1.3, '#ffb52e', 0.5); } } if (bd < 6 && Math.random() < 0.12) g.fx.spawn(b.x + rand(-0.6, 0.6), L.h(b.x, b.z) + 0.1, b.z + rand(-0.6, 0.6), 0, 1.1, 0, 0.9, 0.13, '#ffb52e'); }
     // Old digs close again once Zeebaq is far away
     if (this.sites.length && (this.idle += dt) > 25) { const s = this.sites[0], x = (s[0] + s[1]) / 2 - L.S, z = (s[2] + s[3]) / 2 - L.S; const k = this.at(clamp(Math.round(p.x + L.S), 0, L.N), clamp(Math.round(p.z + L.S), 0, L.N)); if (Math.hypot(x - p.x, z - p.z) > 46 && p.y > this.base[k] - 0.6) { this.mend(s); this.sites.shift(); } else if (this.sites.length > 1) this.sites.push(this.sites.shift()); }
   }

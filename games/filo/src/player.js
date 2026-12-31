@@ -220,7 +220,10 @@ export class Player {
     if (this.whirl > 0) { this.whirl -= dt / 1.1; if ((this.whirl * 5 | 0) !== ((this.whirl + dt / 1.1) * 5 | 0)) g.sound.sfx('spin', 0.8); for (const [e, t] of this.seen) if (g.time - t > 0.26) this.seen.delete(e); const s = { has: (e) => this.seen.has(e), add: (e) => this.seen.set(e, g.time) }; w.strikeAt(this.pos, this.spinR + 0.7, 1, 'whirl', s, this.pos); if (g.save.lv >= 7) for (const e of w.foes()) { const q = dist2(e.pos, this.pos); if (q < 8 && q > 1.8 && e.kind !== 'brute') { e.pos.x += (this.pos.x - e.pos.x) / q * dt * 6; e.pos.z += (this.pos.z - e.pos.z) / q * dt * 6; } } if (this.whirl < 0) this.whirl = 0; }
   }
   actions(dt, ix, iz) {
-    const g = this.g, I = g.input, w = g.world, free = !this.rail && !this.zip; const use = this.swing ? null : g.nearUse(), near = use && this.foe && dist2(this.foe.pos, this.pos) < Math.min(5, dist2(use.pos, this.pos) + 1.2) ? null : use; g.ui.prompt(near); this.target = w.findSocket(this, this.cord); this.fight(dt);
+    const g = this.g, I = g.input, w = g.world, free = !this.rail && !this.zip; const use = this.swing ? null : g.nearUse();
+    // In the middle of a fight the Hit button only hits: it never opens a mirror, a picture or a bench.
+    this.calmT = Math.max(0, (this.calmT || 0) - dt); if (this.foe && dist2(this.foe.pos, this.pos) < 5 && (I.hit.act || this.swing)) this.calmT = 1.3;
+    const near = use && (this.calmT > 0 || (this.foe && dist2(this.foe.pos, this.pos) < Math.min(5, dist2(use.pos, this.pos) + 1.2))) ? null : use; g.ui.prompt(near); this.target = w.findSocket(this, this.cord); this.fight(dt);
     let toss = false;
     if (this.ripT > 0) { const o = this.ripT; this.ripT -= dt; this.vel.x *= 0.8; this.vel.z *= 0.8; if (o > 0.24 && this.ripT <= 0.24) { const r = w.dig?.rip(this); if (r) { this.held = r; this.squash = 1.2; g.met('rip'); } } }
     if (I.take('act') && free && this.ripT <= 0) {

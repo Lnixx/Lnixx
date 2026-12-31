@@ -1,0 +1,45 @@
+// The Great Light Show: a friendly quiz about the player's own adventure.
+import { V, TAU, rand } from './util.js';
+import { mk, grp, mat, steel, glow, cy, rb, sp, tor } from './models.js';
+import { spot } from './ways.js';
+import { WORLDS } from '../ideas/worldtext.js';
+import { SORT } from './story.js';
+import { WORDS } from './words.js';
+import { two, litAll, LIGHT } from './lights.js';
+import { tr } from './lang.js';
+
+const MORE = [ // [question, right, wrong, why]
+  [['Which shape makes a bridge strong?', 'أي شكل يجعل الجسر قويًا؟'], ['Triangle', 'المثلث'], ['Square', 'المربع'], ['A triangle cannot be pushed out of shape.', 'لا يمكن أن يتغير شكل المثلث بالدفع.']],
+  [['A small gear turns a big gear. What do you win?', 'ترس صغير يدير ترسًا كبيرًا. ماذا تكسب؟'], ['Strength', 'القوة'], ['Speed', 'السرعة'], ['The big gear turns slowly, but it is stronger.', 'الترس الكبير يدور ببطء لكنه أقوى.']],
+  [['A crane lifts a heavy box far out. What stops it tipping?', 'رافعة تحمل صندوقًا بعيدًا. ما الذي يمنعها من السقوط؟'], ['A weight on the other side', 'ثقل في الجهة الأخرى'], ['A longer rope', 'حبل أطول'], ['Weight and distance must balance on both sides.', 'يجب أن يتوازن الوزن والمسافة في الجهتين.']],
+  [['How does an AI learn what a lamp looks like?', 'كيف يتعلم الذكاء الاصطناعي شكل المصباح؟'], ['From many examples', 'من أمثلة كثيرة'], ['It guesses once', 'يخمّن مرة واحدة'], ['Good, varied examples teach it well.', 'الأمثلة الجيدة والمتنوعة تعلّمه جيدًا.']],
+  [['An AI gives you an answer. What do you do?', 'أعطاك الذكاء الاصطناعي إجابة. ماذا تفعل؟'], ['Check it', 'أتحقق منها'], ['Always believe it', 'أصدّقها دائمًا'], ['It can sound sure and still be wrong.', 'قد يبدو واثقًا وهو مخطئ.']],
+  [['Your target is running. Where do you aim?', 'هدفك يركض. أين تصوّب؟'], ['Ahead of it', 'أمامه'], ['Behind it', 'خلفه'], ['The spark needs time to arrive.', 'تحتاج الشرارة وقتًا لتصل.']],
+  [['Which colour is on the outside of a rainbow?', 'أي لون يقع خارج قوس المطر؟'], ['Red', 'الأحمر'], ['Violet', 'البنفسجي'], ['Raindrops bend red light the least.', 'قطرات المطر تثني الضوء الأحمر أقل من غيره.']],
+  [['Where does the word electricity come from?', 'من أين جاءت كلمة electricity؟'], ['Amber', 'الكهرمان'], ['Iron', 'الحديد'], ['Amber was called elektron in old Greek.', 'كان الكهرمان يسمى إلكترون باليونانية القديمة.']],
+];
+const mix = (a) => a.map((v) => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map((v) => v[1]);
+/** Eight questions, from everything the game has taught. Worlds you visited come first. */
+export function questions(s) {
+  const seen = Object.keys(s.z?.sparks || {}).map(Number), W = [...mix(seen), ...mix([0, 1, 2, 3, 4, 5, 6, 7, 8, 9].filter((i) => !seen.includes(i)))].slice(0, 3).map((i) => { const q = WORLDS[i]; return [q.q, q.r, q.x, q.f]; }); const A = ['Acid', 'حمض'], B = ['Base', 'قاعدة'];
+  const C = mix(SORT.filter((q) => tr(q[0], true) && tr(q[2], true))).slice(0, 1).map((q) => [[`${q[0]}: acid or base?`, `${tr(q[0], true)}: حمض أم قاعدة؟`], q[1] === 'a' ? A : B, q[1] === 'a' ? B : A, [q[2], tr(q[2], true)]]); const met = WORDS.filter((q) => s.words?.[q.en] !== undefined && q.en.length > 2), P = mix(met.length > 6 ? met : WORDS.filter((q) => q.en.length > 2)).slice(0, 2), D = P.length > 1 ? [[[`Which word means "${P[0].en}"?`, `ما معنى كلمة "${P[0].en}"؟`], [P[0].ar, ''], [P[1].ar, ''], [`${P[0].en} = ${P[0].ar}`, '']]] : [];
+  return mix([...W, ...mix(MORE).slice(0, 8 - W.length - C.length - D.length), ...C, ...D]);
+}
+const t2 = (q) => (q[1] ? two(q) : `<span>${q[0]}</span>`);
+export function openShow(g) {
+  const Q = questions(g.save); let i = -1, ok = 0, st = 'in'; const need = 6; const p = g.ui.open(`<h2>${two(['The Great Light Show', 'عرض الأضواء الكبير'])}</h2><div class="sq"></div>`, () => { g.resume(); if (ok >= need && i >= Q.length) win(); }); g.halt(); p.querySelector('.card').classList.add('show'); const box = p.querySelector('.sq');
+  const lamps = () => `<div class="lamps">${Q.map((_, k) => `<i class="${k < ok ? 'on' : ''}">${LIGHT}</i>`).join('')}</div>`;
+  const win = () => { const first = !g.save.show; g.save.show = 1; g.save.bolts += first ? 60 : 15; g.xp(first ? 40 : 5); g.store(); g.ui.bolts(); g.sound.cheer(9, 1); g.fx.confetti(g.player.mid(V()), 80); };
+  const draw = (fact) => { if (st === 'in') box.innerHTML = `<p style="font-size:19px">${two(['Eight questions about your own adventure. Get six right and all the lamps shine!', 'ثمانية أسئلة عن مغامرتك. أجب عن ستة لتضيء كل المصابيح!'])}</p><button class="btn" data-n>${two(['Lights on!', 'أشعلوا الأضواء!'])}</button>`;
+    else if (st === 'ask') { const q = Q[i], O = Math.random() < 0.5 ? [1, 2] : [2, 1]; box.innerHTML = `${lamps()}<p class="qq">${t2(q[0])}</p><div class="row two">${O.map((k) => `<button class="btn b" data-a="${k}">${t2(q[k])}</button>`).join('')}</div>`; } else if (st === 'fact') box.innerHTML = `${lamps()}<p class="qq">${fact ? two(['Right!', 'صحيح!']) : two(['Good try!', 'محاولة جيدة!'])}</p><p style="font-size:19px">${t2(Q[i][3])}</p><button class="btn" data-n>${two(['Next', 'التالي'])}</button>`;
+    else box.innerHTML = `${lamps()}<p class="qq">${two([`${ok} of ${Q.length}`, `${ok} من ${Q.length}`])}</p><p style="font-size:20px">${ok >= need ? two(['What a memory! The whole square is shining for you.', 'يا لها من ذاكرة! الساحة كلها تضيء لأجلك.']) : two(['So close. A question you miss today is one you know tomorrow.', 'اقتربت كثيرًا. السؤال الذي تخطئ فيه اليوم تعرفه غدًا.'])}</p><button class="btn" data-x>${ok >= need ? two(['Take a bow', 'انحنِ للجمهور']) : two(['Try again later', 'حاول لاحقًا'])}</button>`; box.querySelector('.btn')?.focus({ preventScroll: true }); };
+  p.addEventListener('click', (e) => { if (e.target.closest('[data-x]')) return g.ui.close(); if (e.target.closest('[data-n]')) { i++; st = i >= Q.length ? 'end' : 'ask'; g.sound.sfx('click'); draw(); return; } const a = e.target.closest('[data-a]'); if (a && st === 'ask') { const r = a.dataset.a === '1'; if (r) ok++; st = 'fact'; g.sound.sfx(r ? 'get' : 'pop'); if (r) g.sound.cheer(2, 1); draw(r); } }); p.quiz = { Q, get ok() { return ok; } }; draw();
+}
+/** The stage in the square, its host Beam, and a row of lamps for an audience. */
+export function show(w) {
+  if (w.id !== 'hub') return; const g = w.g, s = spot(w, -20, 26, 4) || spot(w, 24, 30, 3.6); if (!s) return; const [x, y, z] = s, yaw = Math.atan2(-x, 8 - z), r = grp(null, x, y, z); r.rotation.y = yaw; mk(r, cy(3, 3.2, 0.5, 40), mat('#3a2a9a', 0.5), 0, 0.2, 0); mk(r, tor(3, 0.1, TAU, 60), glow('#ffe25a'), 0, 0.45, 0, Math.PI / 2, 0, 0, false); const cur = mat('#d8386a', 0.8); for (let i = 0; i < 9; i++) { const a = -1.15 + i / 8 * 2.3 + Math.PI; mk(r, cy(0.42, 0.5, 3.6, 12), i % 2 ? cur : mat('#ff6a8a', 0.8), Math.sin(a) * 2.7, 2.2, Math.cos(a) * 2.7); }
+  const h = grp(r, 0, 0.45, 0.3), hd = grp(h, 0, 1.75, 0); mk(h, cy(0.5, 0.62, 0.22, 26), mat('#2a2140'), 0, 0.1, 0); mk(h, cy(0.09, 0.09, 1.5, 12), steel('#e8b04a'), 0, 0.9, 0); mk(hd, cy(0.62, 0.42, 0.95, 28), mat('#ffb83a', 0.35), 0, 0, 0, Math.PI / 2); mk(hd, tor(0.62, 0.08, TAU, 34), steel('#fff0c8'), 0, 0, 0.47); mk(hd, cy(0.55, 0.55, 0.05, 28), mat('#1a1636', 0.2), 0, 0, 0.47, Math.PI / 2); const ey = [-1, 1].map((k) => mk(hd, sp(0.1, 12, 10), glow('#ffe25a'), k * 0.2, 0.08, 0.52, 0, 0, 0, false)); mk(hd, rb(0.34, 0.06, 0.04, 0.02), glow('#ffe25a'), 0, -0.2, 0.52, 0, 0, 0, false); mk(hd, rb(0.9, 0.06, 0.9, 0.02), mat('#d8386a'), 0, 0.72, 0); mk(hd, cy(0.3, 0.34, 0.45, 20), mat('#2a2140'), 0, 0.92, 0);
+  const crowd = []; for (let i = 0; i < 8; i++) { const a = -0.9 + i / 7 * 1.8, l = grp(r, Math.sin(a) * 5, 0, Math.cos(a) * 5), b = grp(l); mk(b, cy(0.2, 0.28, 0.34, 14), steel('#e8b04a'), 0, 0.2, 0); const m = glow(['#7af4ff', '#ff8ad8', '#ffe25a', '#9dff8a'][i % 4]); mk(b, sp(0.32, 16, 12), m, 0, 0.66, 0, 0, 0, 0, false); l.visible = i !== 3 && i !== 4; crowd.push(b); }
+  w.kit.solidCyl(x, y + 0.2, z, 3.1, 0.5, { noCam: true }); w.fix.push([x, z, 5.4]); let t = 0; const e = w.add({ root: r, pos: V(x, y, z), update: (dt) => { t += dt; const d = Math.hypot(g.player.pos.x - x, g.player.pos.z - z); hd.rotation.set(Math.sin(t * 1.4) * 0.1 + 0.05, Math.sin(t * 0.9) * 0.4, Math.sin(t * 2) * 0.05); ey.forEach((q) => { q.scale.y = Math.sin(t * 1.7) > 0.985 ? 0.1 : 1; }); crowd.forEach((b, i) => { b.position.y = Math.abs(Math.sin(t * (d < 9 ? 5 : 2) + i)) * (d < 9 ? 0.3 : 0.06); }); if (d < 14 && Math.random() < 0.08) g.fx.spawn(x + rand(-3, 3), y + 4, z + rand(-3, 3), 0, -0.8, 0, 1.6, 0.14, '#ffe25a'); } });
+  const u = w.use(V(x + Math.sin(yaw) * 3.4, y + 0.4, z + Math.cos(yaw) * 3.4), 2.8, 'Join the Light Show', () => { const n = litAll(g.save); if (n < 10) g.ui.got(two(['The show needs more light', 'يحتاج العرض إلى ضوء أكثر']), `<p style="font-size:19px">${two([`Come back with 10 Lights. You have ${n}.`, `عد ومعك 10 أضواء. لديك ${n}.`])}</p>`); else openShow(g); }); u.npc = e; e.h = 2; (w.marvels ||= []).push(V(x, y + 2.2, z)); w.showStart = () => openShow(g);
+}
