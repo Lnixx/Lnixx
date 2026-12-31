@@ -483,6 +483,7 @@ export const AR = {
   "Well done": "أحسنت",
   "Start the Great Clean-up": "ابدأ حملة التنظيف الكبرى",
   "Three rushes. Use every move you know!": "ثلاث موجات. استخدم كل حركة تعرفها!",
+  "Come back to the ring!": "ارجع إلى الحلقة!",
   "The Bits wander off": "ابتعدت البِتّات",
   "Rush {0} of 3": "الموجة {0} من 3",
   "Turn the day wheel": "أدر عجلة النهار",

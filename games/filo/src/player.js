@@ -222,8 +222,8 @@ export class Player {
   actions(dt, ix, iz) {
     const g = this.g, I = g.input, w = g.world, free = !this.rail && !this.zip; const use = this.swing ? null : g.nearUse();
     // In the middle of a fight the Hit button only hits: it never opens a mirror, a picture or a bench.
-    this.calmT = Math.max(0, (this.calmT || 0) - dt); if (this.foe && dist2(this.foe.pos, this.pos) < 5 && (I.hit.act || this.swing)) this.calmT = 1.3;
-    const near = use && (this.calmT > 0 || (this.foe && dist2(this.foe.pos, this.pos) < Math.min(5, dist2(use.pos, this.pos) + 1.2))) ? null : use; g.ui.prompt(near); this.target = w.findSocket(this, this.cord); this.fight(dt);
+    this.calmT = Math.max(0, (this.calmT || 0) - dt); const chat = use?.label === 'Talk' && !this.calmT && (!this.foe || dist2(this.foe.pos, this.pos) > 1.8); if (!chat && this.foe && dist2(this.foe.pos, this.pos) < 5 && (I.hit.act || this.swing)) this.calmT = 1.3;
+    const near = use && (this.calmT > 0 || (this.foe && dist2(this.foe.pos, this.pos) < (use.label === 'Talk' ? 1.8 : Math.min(5, dist2(use.pos, this.pos) + 1.2)))) ? null : use; g.ui.prompt(near); this.target = w.findSocket(this, this.cord); this.fight(dt);
     let toss = false;
     if (this.ripT > 0) { const o = this.ripT; this.ripT -= dt; this.vel.x *= 0.8; this.vel.z *= 0.8; if (o > 0.24 && this.ripT <= 0.24) { const r = w.dig?.rip(this); if (r) { this.held = r; this.squash = 1.2; g.met('rip'); } } }
     if (I.take('act') && free && this.ripT <= 0) {
