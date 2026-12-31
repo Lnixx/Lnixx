@@ -15,8 +15,8 @@ export class Night {
   /** Only the open lands have nights, and only when nothing else is going on. */
   get here() { const g = this.g, w = g.world; return !!w && LANDS.includes(g.level) && !g.force && !g.boss && !w.ride && !w.T.cave && !g.rematch; }
   get isNight() { const t = this.clock.t; return this.here && t > DAY + DUSK * 0.6 && t < DAY + DUSK + NIGHT; }
-  reset() { this.done = 0; this.wt = 3; this.kt = 14; this.phase = 'wait'; this.foes = []; this.cap = null; }
-  get quota() { const n = Math.min(6, this.clock.n), s = this.g.save; return Math.round((48 + n * 16) * (s.easy ? 0.7 : 1) * (s.set.night === 'few' ? 0.5 : 1)); }
+  reset() { this.done = 0; this.wt = 3; this.kt = 14; this.phase = 'wait'; this.foes = []; this.cap = null; this.wv = 0; }
+  get quota() { const n = Math.min(6, this.clock.n), s = this.g.save; return Math.round((96 + n * 24) * (s.easy ? 0.7 : 1) * (s.set.night === 'few' ? 0.5 : 1)); }
   dark() { const t = this.clock.t; return t < DAY ? 0 : t < DAY + DUSK ? smooth((t - DAY) / DUSK) : t < DAY + DUSK + NIGHT ? 1 : 1 - smooth((t - DAY - DUSK - NIGHT) / DAWN); }
   /** Remembers the daylight of this land, so night can be mixed into it. */
   capture() { const g = this.g, S = g.sky.material.uniforms, W = g.sea.material.uniforms; this.B = { top: S.top.value.clone(), mid: S.mid.value.clone(), low: S.low.value.clone(), sun: S.sun.value.clone(), stars: S.stars.value, aur: S.aur.value, fog: g.scene.fog.color.clone(), a: W.a.value.clone(), b: W.b.value.clone(), ws: W.sun.value.clone(), light: g.sun.color.clone(), base: [...g.base], hemi: g.hemi.color.clone(), env: g.scene.environmentIntensity, power: U.power.value, lamp: g.world.mats.glow.color.r }; this.shown = 0; this.k = 0; if (this.here) this.paint(this.dark()); else g.ui?.clock?.(null); }
@@ -26,7 +26,7 @@ export class Night {
   /** Turns the sky by hand, from the day wheel in town. */
   turn() { const c = this.clock, g = this.g; if (this.dark() > 0.5) { c.t = DAY + DUSK + NIGHT; g.world.swarm?.clear(); this.leave(); g.ui.toast('Good morning'); } else { c.t = DAY; } this.reset(); g.sound.sfx('door'); }
   leave() { for (const e of this.foes) if (e.state !== 'friend' && !e.dead) { this.g.fx.curls(e.pos.x, e.pos.y + 1, e.pos.z, 3, 2, 1, '#fff3d6'); e.gone(); } this.foes = []; this.cap = null; }
-  /** An open place around Filo, outside every pool of light. */
+  /** An open place around Zeebaq, outside every pool of light. */
   spot(r0, r1) { const g = this.g, w = g.world, p = g.player.pos; for (let i = 0; i < 14; i++) { const a = rand(TAU), r = rand(r0, r1), x = p.x + Math.sin(a) * r, z = p.z + Math.cos(a) * r, y = w.h(x, z), S = w.land.S - 6; if (Math.abs(x) > S || Math.abs(z) > S || y < w.land.sea + 0.5 || Math.abs(y - p.y) > 6 || w.safeAt(x, z, 1.5) || w.phys.ground(x, z, y + 5, y - 1)?.y > y + 0.7) continue; return [x, z]; } return null; }
   onFix(n = 1) { if (this.isNight && this.phase === 'on') { this.done += n; this.g.ui.clock(this); } }
   update(dt) {
@@ -37,9 +37,10 @@ export class Night {
       if (c.t >= ALL) { c.t = 0; c.n++; g.store(); } if ((o | 0) !== (c.t | 0)) g.ui.clock(this); }
     this.paint(this.dark()); if (this.phase === 'wait' && this.isNight && c.t > DAY + DUSK) { this.phase = 'on'; } if (!this.isNight || this.phase !== 'on' || w.busy || g.frozen || g.player.napping) return;
     // waves: a rush, a breath, another rush
-    const ez = g.save.easy, S = w.crowd(), few = g.save.set.night === 'few' ? 0.5 : 1, cap = Math.min(S.max, Math.round((ez ? 30 : 44) * few * (g.q === 'high' ? 1.35 : 1))), safe = w.safeAt(g.player.pos.x, g.player.pos.z, 0); this.wt -= dt; this.kt -= dt; const left = this.quota - this.done;
-    if (this.wt < 0 && left > 0 && !g.player.swim) { const n = Math.min(cap - S.n, ez ? 9 : 13); this.wt = safe ? 6 : S.n < 6 ? 3 : 7; if (!safe) { const q = this.spot(11, 18); if (q && n > 2) { for (let i = 0; i < n; i++) g.after(i * 0.05, () => { if (w === g.world && this.isNight) { const a = i * 2.4, r = 0.7 * Math.sqrt(i); S.spawn(q[0] + Math.sin(a) * r, q[1] + Math.cos(a) * r); } }); g.sound.sfx('huh'); } } }
-    this.foes = this.foes.filter((e) => !e.dead && e.state !== 'friend'); if (this.kt < 0 && left > 0 && this.foes.length < (ez ? 1 : 2) && !safe) { this.kt = ez ? 24 : 16; const q = this.spot(9, 14); if (q) { const K = KINDS[g.level]; this.foes.push(w.enemy(K[Math.random() * K.length | 0], q[0], null, q[1], { temp: true, leash: 40, drop: 8, night: 1 })); } }
+    const ez = g.save.easy, S = w.crowd(), few = g.save.set.night === 'few' ? 0.5 : 1, cap = Math.min(S.max, Math.round((ez ? 34 : 60) * few * (g.q === 'high' ? 1.35 : 1))), safe = w.safeAt(g.player.pos.x, g.player.pos.z, 0); this.wt -= dt; this.kt -= dt; const left = this.quota - this.done;
+    const wv = Math.min(2, Math.floor(this.done / this.quota * 3)); if (wv > this.wv && left > 0) { this.wv = wv; this.wt = 4.5; g.sound.sfx('roar'); g.ui.toast(`Wave ${wv + 1} of 3`); }
+    if (this.wt < 0 && left > 0 && !g.player.swim) { const n = Math.min(cap - S.n, left + 4, ez ? 12 : 17 + this.wv * 4); this.wt = safe ? 6 : S.n < 14 ? 1.6 : 4.5; if (!safe) for (let side = 0; side < (ez ? 1 : 2); side++) { const q = this.spot(11, 18); if (q && n > 2) { for (let i = 0; i < n; i++) g.after(i * 0.05, () => { if (w === g.world && this.isNight) { const a = i * 2.4, r = 0.7 * Math.sqrt(i); S.spawn(q[0] + Math.sin(a) * r, q[1] + Math.cos(a) * r); } }); g.sound.sfx('huh'); } } }
+    this.foes = this.foes.filter((e) => !e.dead && e.state !== 'friend'); if (this.kt < 0 && left > 0 && this.foes.length < (ez ? 1 : 2 + this.wv) && !safe) { this.kt = ez ? 24 : 12; const q = this.spot(9, 14); if (q) { const K = KINDS[g.level]; this.foes.push(w.enemy(K[Math.random() * K.length | 0], q[0], null, q[1], { temp: true, leash: 40, drop: 8, night: 1 })); } }
     if (left <= 0 && !this.cap) { const q = this.spot(8, 13); if (q) { this.cap = captain(w, q[0], q[1], KINDS[g.level][c.n % KINDS[g.level].length], () => this.calm()); this.foes.push(this.cap); } }
   }
   calm() { const g = this.g, c = this.clock, p = g.player.pos; if (this.phase === 'calm') return; this.phase = 'calm'; g.world.swarm?.clear(); const n = g.save.calm = (g.save.calm || 0) + 1, b = 25 + Math.min(5, n) * 5; g.save.bolts += b; g.ui.bolts(); g.xp(45); g.sound.sfx('get'); g.sound.cheer(6, 1); g.fx.confetti(V(p.x, p.y + 2, p.z), 60); g.ui.card('A quiet night', `Night ${c.n + 1} is calm. ${b} bolts. Look up at the sky!`); g.ui.clock(this); this.g.sky.material.uniforms.aur.value = 1; g.store(); }

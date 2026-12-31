@@ -14,7 +14,7 @@ export class Collider {
     this.grip = !!o.grip;           // ribbed wall that allows wall jumps
     this.dynamic = !!o.dynamic;
     this.solid = true;
-    this.noCam = !!o.noCam; this.camOnly = !!o.camOnly; // camOnly: stops the camera, not Filo
+    this.noCam = !!o.noCam; this.camOnly = !!o.camOnly; // camOnly: stops the camera, not Zeebaq
     this.owner = o.owner || null;
     this.onStand = null;
     this.delta = { x: 0, y: 0, z: 0, yaw: 0 };

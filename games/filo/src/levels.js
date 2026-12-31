@@ -1,4 +1,5 @@
 // The five lands. Units are metres; north is -z.
+import { ways, wokenWorlds, NEED } from './ways.js';
 import { THREE, V, TAU, rand, clamp, damp, dist2 } from './util.js';
 import { dayWheel } from './night.js';
 import { packets, digits, skyFan, coreDie, chipHouse, logicTower, chipSkyline } from './cpu.js';
@@ -81,7 +82,7 @@ function hub(w, g) {
   for (const [x, z, s] of [[-7, -15.5, 1.2], [7.4, -16.4, 1.1], [-18.6, -3.8, 0.9], [18.6, 4.4, 0.9], [-9.4, 16.8, 1]]) K.capTree(x, 0, z, s); K.ledBed(-5, 0, 17.4, 1.2, 8); K.ledBed(5, 0, 17.4, 1.2, 8); K.ledBed(-17, 0, 3.4, 1.2, 7); K.ledBed(17, 0, -3.8, 1.2, 7); K.resistor(-12.6, 0, 14.4, 0.9, 0.7); w.boltRing(0, 0, 0, 7.5, 12);
   for (let i = 0; i < 8; i++) { const a = i / 8 * TAU + 0.39, x = Math.sin(a) * 19.6, z = Math.cos(a) * 19.6; K.cyl('metal', x, 1.7, z, 0.1, 3.4, '#8f98a3', 8); K.geo('glow', new THREE.SphereGeometry(0.36, 14, 10), x, 3.6, z, n > 0 || i % 4 === 0 ? '#ffe2a0' : '#5b5470'); }
   w.npc('dial', 'Dial', 5.4, 0.06, 8.4, 0.5, () => { g.talk(S.DIAL[g.save.won ? 4 : g.coreCount()], () => { g.save.met.dial = 1; g.ui.refresh(); }); });
-  w.npc('tally', 'Tally', -11, 0, 9.6, 2.3, () => g.talk(S.TALLY, () => g.ui.shop())); w.npc('beep', 'Beep', 11.6, 0, 3.4, -1.4, () => g.talk(S.BEEP, () => g.ui.reaction())); w.npc('click', 'Click', -8.2, 0, -9.4, 0.7, () => g.talk(S.CLICK[g.coreCount() > 2 ? 1 : 0]));
+  w.npc('tally', 'Tally', -11, 0, 9.6, 2.3, () => g.talk(S.TALLY, () => g.ui.shop())); w.npc('beep', 'Beep', 11.6, 0, 3.4, -1.4, () => g.talk(S.BEEP, () => g.ui.reaction())); w.npc('click', 'Click', -8.2, 0, -9.4, 0.7, () => { const n = Object.keys(g.save.pics).length; g.talk(n >= 5 ? S.CLICK[3] : [...S.CLICK[g.coreCount() > 2 ? 1 : 0].slice(0, n ? 2 : 4), ...S.CLICK[2]]); });
   if (g.save.cores.ferro) w.npc('toasty', 'Toasty', 9.5, 0, -11, -0.7, () => g.talk([['Toasty', 'GRABBUS returned my crumb tray. Polished! I cried a little. It popped my toast.']])); if (g.save.cores.litmus) w.npc('brrr', 'Brrr', -13, 0, 1, 1.6, () => g.talk([['Brrr', 'BOILOVER sent tea for everyone. I had mine iced, obviously.']])); if (g.save.cores.gear) w.npc('whirl', 'Whirl', 7.6, 0, 13.6, -2.7, () => g.talk([['Whirl', 'OVERWIND asked me what time it is. Me! I said "round and round o\'clock". It laughed!']]));
   // The big machines move back once their Core is home
   w.homes = {}; const home = (id, name, x, z, sc, r, h) => { if (!(id === 'tower' ? g.save.won : g.save.cores[id])) return; let i = 0; const L = S.HOME[id]; w.homes[id] = w.npc(id, name, x, w.h(x, z) - 0.05, z, Math.atan2(-x, -z), () => g.talk([L[i++ % L.length]], () => g.ui.match(id)), { scale: sc, r, h }); };
@@ -93,7 +94,7 @@ function hub(w, g) {
   w.portal(-49.5, 2.4, 0, Math.PI / 2, 'ferro', 'Enter Ferro Canyon', PORTAL.ferro); on('ironRock', -43, 6, 1.3); on('filings', -48, -5.4, 1.8); on('horseshoe', -41.5, -5.4, 0.9, 0.8); w.boltPath([[-21, 0], [-32, 1], [-41, 0]], 7);
   w.portal(48.5, -1.6, 0, -Math.PI / 2, 'litmus', 'Enter Litmus Lagoon', PORTAL.litmus, lock('ferro', 'This gate needs the first Core')); on('beakerTree', 42, 5.6, 0.9, '#ff6fa8'); on('beakerTree', 43, -6, 0.8, '#5fd0ff'); on('testTube', 50, 5, 0.5, 3, '#ffe066'); w.boltPath([[21, 0], [32, -1], [41, 0]], 7);
   w.portal(0, 5.4, -52, 0, 'gear', 'Enter Blueprint Heights', PORTAL.gear, lock('litmus', 'This gate needs the second Core')); on('pencil', -6, -47, 6, '#f2b632'); on('block', 5.8, -46, 1.7, '#e2574c', 0.4); on('pencil', 8, -58, 9, '#3aa76d'); on('pencil', -10, -57, 8, '#e2574c'); on('bookStack', -5.6, -42.5, 3, 0.7, 0.4); w.boltPath([[0, -21], [-3, -30], [0, -40]], 6);
-  w.portal(46.6, 18, -48.6, -Math.PI / 4, 'tower', 'Climb the Star Tower', PORTAL.tower, lock('gear', 'This gate needs all three Cores')); w.boltPath([[24, -22], [37, -21.5], [53, -24], [63, -37], [58, -53], [46, -58]], 18); w.checkpoint(39, 18, -42.6);
+  w.portal(46.6, 18, -48.6, -Math.PI / 4, 'tower', 'Climb the Star Tower', PORTAL.tower, Object.assign(() => !!g.save.met.v_tower || (g.save.cores.gear && wokenWorlds(g.save) >= NEED), { why: 'Bring three Cores and wake three giants first' })); w.boltPath([[24, -22], [37, -21.5], [53, -24], [63, -37], [58, -53], [46, -58]], 18); w.checkpoint(39, 18, -42.6);
   w.cannon(17.4, 0, -12.2, [43, 18, -41], { bolts: 6, on: () => !!g.save.cores.gear, why: 'This toaster wakes up when all three Cores are home' });
   caveDoor(w, -50, 8, 4.32, 'xhub', '#9fe3ff');
   w.portal(13, w.h(13, 24), 24, -2.2, 'vale', 'Visit Lantern Vale', PORTAL.vale); w.sign(8.6, w.h(8.6, 25.4), 25.4, -2.6, (q) => { q.fillStyle = '#ffb35a'; q.beginPath(); q.ellipse(256, 96, 62, 74, 0, 0, TAU); q.fill(); q.fillStyle = '#7a3f12'; q.fillRect(222, 168, 68, 12); q.fillStyle = '#ffffff'; q.font = '800 44px Nunito, sans-serif'; q.fillText('Lantern Vale', 256, 222); }, { bg: '#24366e' }); w.boltPath([[6, 17.6], [8.4, 19.6], [10.8, 22]], 3);
@@ -258,5 +259,5 @@ const MAKE = { hub, ferro, litmus, gear, tower, cart, vale, ...CAVES, mirage };
 /** One flying lantern in each older land, with rings of bolts hung in the sky round it. */
 const LIFT = { hub: [32, 64, '#ffb35a'], ferro: [8, 48, '#ff9a5a'], litmus: [20, 60, '#8fe8c0'], gear: [-16, 60, '#ffd27a'], tower: [-20, 32, '#b9a2ff'] };
 function lift(w) { const L = LIFT[w.id]; if (!L) return; const [x, z, color] = L, y = w.h(x, z), s = new LanternStand(w, x, z, { color, top: y + 24, range: 30 }); w.lift = s; const a = Math.atan2(-x, -z); w.boltRing(x + Math.sin(a) * 9, y + 13, z + Math.cos(a) * 9, 2.4, 6); w.boltRing(x + Math.sin(a + 0.8) * 19, y + 19, z + Math.cos(a + 0.8) * 19, 2.4, 6); }
-export function buildLevel(g, id) { const w = new World(g, id, TH[id]); MAKE[id](w, g); quest(w, g); lift(w); landmarks(w, g); w.finish(); return w; }
+export function buildLevel(g, id) { const w = new World(g, id, TH[id]); MAKE[id](w, g); quest(w, g); lift(w); landmarks(w, g); ways(w); w.finish(); return w; }
 export { TH };

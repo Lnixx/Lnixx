@@ -1,4 +1,4 @@
-// Ground you can smash. Filo punches through cliffs, digs pits, tears rocks out
+// Ground you can smash. Zeebaq punches through cliffs, digs pits, tears rocks out
 // and finds what was buried. Everything a person built stands on hard ground,
 // and the island slowly heals wherever nobody is looking.
 import { THREE, V, clamp, lerp, damp, rand, smooth, seeded, dist2, TAU } from './util.js';
@@ -46,7 +46,7 @@ export class Dig {
     }
     if (sum > 0) { L.redraw(i0, i1, j0, j1); this.mow(x, z, r); this.sites.push([i0, i1, j0, j1]); this.idle = 0; if (this.sites.length > 400) this.sites.shift(); } return { sum, stone };
   }
-  /** Bites into a wall in front, down to the level Filo stands on. */
+  /** Bites into a wall in front, down to the level Zeebaq stands on. */
   bore(x, z, r, floor, from) { const o = this.carve(x, z, r, (d, h) => (h > floor ? lerp(floor + rand(0.08), h, step01(r * 0.62, r, d)) : h)); if (o.sum > 0.4) this.crumble(x, z, floor + 0.5, r, o.sum, from); return o; }
   /** Scoops a bowl out of the floor. */
   scoop(x, z, r, depth) { const o = this.carve(x, z, r, (d, h, b) => Math.max(b - DEEP, h - depth * (1 - (d / r) ** 2) ** 1.3)); if (o.sum > 0.3) this.crumble(x, z, this.L.h(x, z) + 0.3, r, o.sum); return o; }
@@ -55,7 +55,7 @@ export class Dig {
     if (Math.random() < 0.16) this.w.drop(T1.set(x, y + 0.4, z), 1); for (const b of [...this.w.breaks]) if (b.ore && Math.hypot(b.pos.x - x, b.pos.z - z) < r + 0.5) b.hit(); g.met('dig');
   }
   clank(p) { const g = this.g; if (g.time - (this.ct || 0) < 0.3) return; this.ct = g.time; g.sound.sfx('clank'); g.fx.burst(p, 7, ['#fff', '#ffe08a'], 5); if (!g.save.met.hard) { g.save.met.hard = 1; g.ui.toast('Too hard to dig: something is built here'); } }
-  /** One blow of the plug. Finds rock in front of Filo and bites into it. */
+  /** One blow of the plug. Finds rock in front of Zeebaq and bites into it. */
   punch(pl, k = 1, soft) {
     const L = this.L, p = pl.pos, sx = Math.sin(pl.yaw), sz = Math.cos(pl.yaw), y = pl.grounded ? p.y : Math.max(p.y - 0.2, L.h(p.x, p.z)); for (const d of [0.7, 1.1, 1.5, 1.9]) { const x = p.x + sx * d, z = p.z + sz * d, h = L.h(x, z); if (h < y + 0.75) continue; const r = [0, 1.75, 2.3, 3.2][k] * (1 + 0.16 * (this.g.save.skill?.dig || 0)), q = this.bore(x + sx * r * 0.42, z + sz * r * 0.42, r, y, p); if (q.sum > 0.4) { this.g.hitStop(0.035 + k * 0.012); return true; } if (q.stone && !soft) this.clank(T1.set(x, y + 1, z)); return false; } return false;
   }
@@ -94,16 +94,16 @@ export class Dig {
     this.rubble.update(dt); const g = this.g, p = g.player.pos, L = this.L; let b = null, bd = 13; for (const it of this.items) { if (it.out) continue; const d = Math.hypot(it.x - p.x, it.z - p.z); if (d < bd) { bd = d; b = it; } } this.near = b; this.nearD = b ? bd : 99;
     // Buried amber makes the plug tingle, faster and faster
     if (b && g.running && !g.frozen && !g.fighting) { this.tick -= dt; if (this.tick < 0) { this.tick = lerp(0.13, 1.05, bd / 13); g.sound.sfx('detect', 1 - bd / 13); g.player.blip = 1; g.met('detect'); if (bd < 3) { const h = L.h(b.x, b.z); g.fx.ring(b.x, h + 0.1, b.z, 1.3, '#ffb52e', 0.5); } } if (bd < 6 && Math.random() < 0.12) g.fx.spawn(b.x + rand(-0.6, 0.6), L.h(b.x, b.z) + 0.1, b.z + rand(-0.6, 0.6), 0, 1.1, 0, 0.9, 0.13, '#ffb52e'); }
-    // Old digs close again once Filo is far away
+    // Old digs close again once Zeebaq is far away
     if (this.sites.length && (this.idle += dt) > 25) { const s = this.sites[0], x = (s[0] + s[1]) / 2 - L.S, z = (s[2] + s[3]) / 2 - L.S; const k = this.at(clamp(Math.round(p.x + L.S), 0, L.N), clamp(Math.round(p.z + L.S), 0, L.N)); if (Math.hypot(x - p.x, z - p.z) > 46 && p.y > this.base[k] - 0.6) { this.mend(s); this.sites.shift(); } else if (this.sites.length > 1) this.sites.push(this.sites.shift()); }
   }
   // ------------------------------------------------------ rocks to throw
-  /** The nearest machine Filo would throw at. */
+  /** The nearest machine Zeebaq would throw at. */
   aim(pl) { const f = this.w.findFoe(pl, 22, this.g.cam.yaw + Math.PI, 0.9); return f ? { at: (o) => o.set(f.pos.x + f.vel.x * 0.25, f.pos.y + (f.fly ? 0 : f.h * 0.5), f.pos.z + f.vel.z * 0.25) } : null; }
   rip(pl) { const x = pl.pos.x + Math.sin(pl.yaw) * 1.1, z = pl.pos.z + Math.cos(pl.yaw) * 1.1; const o = this.scoop(x, z, 1.8, 1.15); if (o.sum < 0.3) { this.clank(T1.set(x, pl.pos.y + 0.2, z)); return null; } this.g.sound.sfx('rip'); return new Rock(this.w, V(x, pl.pos.y + 0.2, z), this.cols[0]); }
 }
 
-/** A lump of ground in Filo's hands. */
+/** A lump of ground in Zeebaq's hands. */
 export class Rock {
   constructor(w, pos, col) { this.w = w; this.rock = true; this.kind = 'rock'; this.pos = pos; this.vel = V(); this.state = 'held'; this.t = 0; this.from = pos.clone(); this.root = grp(null); this.s = 0.72; const m = new THREE.Mesh(lumpGeo(), skin(new THREE.MeshStandardMaterial({ color: col, roughness: 0.92 }), 'rough')); m.scale.setScalar(this.s); m.castShadow = m.receiveShadow = true; this.root.add(m); this.root.position.copy(pos); w.add(this); }
   home() { this.dead = true; }

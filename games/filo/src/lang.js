@@ -2,6 +2,7 @@
 // interface and puts the Arabic line next to every English one. Which of the two is
 // shown is only a class on the page, so switching is instant.
 import { AR } from './ar.js';
+import { tintPair, tint } from './words.js';
 
 const norm = (s) => s.replace(/\s+/g, ' ').trim(), esc = (s) => s.replace(/[.*+?^$()|[\]\\]/g, '\\$&');
 const plain = new Map(), forms = [], cache = new Map();
@@ -24,19 +25,20 @@ export function setLang(m) { m = m === 'ar' || m === 'en' ? m : 'both'; const c 
 export const signLines = (L) => L.flatMap((s) => { const a = tr(s); return !a || mode === 'en' ? [[s, false]] : mode === 'ar' ? [[a, true]] : [[s, false], [a, true]]; });
 
 const INLINE = new Set(['B', 'EM', 'KBD', 'BR']), SKIP = '#dlg p,.mk,canvas,svg,[data-raw]';
-const html = (L) => { const d = document.createElement('div'); for (const n of L) d.append(n.cloneNode(true)); return norm(d.innerHTML.replace(/&amp;/g, '&')); };
+const html = (L) => { const d = document.createElement('div'); for (const n of L) d.append(n.cloneNode(true)); return norm(d.innerHTML.replace(/&amp;/g, '&').replace(/<\/?t-w[^>]*>/g, '')); };
 function pair(L) { // wrap a run of English in <t-x><t-e>…</t-e><t-a>…</t-a></t-x>
   while (L.length && L[0].nodeType === 3 && !L[0].data.trim()) L.shift(); while (L.length && L[L.length - 1].nodeType === 3 && !L[L.length - 1].data.trim()) L.pop(); if (!L.length) return; const done = (n) => n.nodeType === 1 && (n.tagName === 'T-X' || !!n.querySelector('t-x')); if (L.some(done)) { for (const n of L) if (!done(n)) pair([n]); return; } const a = tr(html(L), L.length > 1);
   if (a === null) { if (L.length > 1 || L[0].nodeType === 1) for (const n of L) { if (n.nodeType === 3) pair([n]); else if (n.tagName !== 'BR') pair([...n.childNodes]); } return; }
-  const x = document.createElement('t-x'), e = document.createElement('t-e'), t = document.createElement('t-a'); t.lang = 'ar'; t.dir = 'rtl'; t.innerHTML = a; L[0].before(x); e.append(...L); x.append(e, t);
+  const x = document.createElement('t-x'), e = document.createElement('t-e'), t = document.createElement('t-a'); t.lang = 'ar'; t.dir = 'rtl'; t.innerHTML = a; L[0].before(x); e.append(...L); x.append(e, t); tintPair(x);
 }
 function walk(el) {
   if (el.nodeType !== 1 || el.matches(SKIP)) return; let run = []; const flush = () => { if (run.length) pair(run); run = []; };
-  for (const n of [...el.childNodes]) { if (n.nodeType === 3 || INLINE.has(n.tagName)) run.push(n); else { flush(); if (n.nodeType === 1 && n.tagName !== 'T-X') walk(n); } } flush();
+  for (const n of [...el.childNodes]) { if (n.nodeType === 3 || INLINE.has(n.tagName)) run.push(n); else { flush(); if (n.tagName === 'T-X') { if (!n.querySelector('t-w')) tintPair(n); } else if (n.nodeType === 1) walk(n); } } flush();
 }
+export { tint };
 export function watch(root) {
   const todo = new Set(), O = new MutationObserver((M) => {
-    for (const m of M) { let e = m.target.nodeType === 1 ? m.target : m.target.parentNode; if (!e || !root.contains(e) || e.closest('t-a')) continue; if (e.closest(SKIP)) continue; const x = e.closest('t-x'); if (x) { const E = x.querySelector('t-e'), L = E && [...E.childNodes]; if (!L) continue; const a = tr(html(L)); if (a === null) x.replaceWith(...L); else x.lastChild.innerHTML = a; continue; } while (INLINE.has(e.tagName) && e.parentNode !== root) { e = e.parentNode; if (INLINE.has(e.tagName)) continue; break; } todo.add(e); }
+    for (const m of M) { let e = m.target.nodeType === 1 ? m.target : m.target.parentNode; if (!e || !root.contains(e) || e.closest('t-a')) continue; if (e.closest(SKIP)) continue; const x = e.closest('t-x'); if (x) { const E = x.querySelector('t-e'), L = E && [...E.childNodes]; if (!L) continue; const a = tr(html(L)); if (a === null) x.replaceWith(...L); else { x.lastChild.innerHTML = a; tintPair(x); } continue; } while (INLINE.has(e.tagName) && e.parentNode !== root) { e = e.parentNode; if (INLINE.has(e.tagName)) continue; break; } todo.add(e); }
     for (const e of todo) if (e.isConnected) walk(e); todo.clear(); O.takeRecords();
   }); walk(root); O.observe(root, { childList: true, characterData: true, subtree: true });
 }

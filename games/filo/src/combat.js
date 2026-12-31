@@ -45,7 +45,7 @@ export class Burst {
   }
 }
 
-/** Lightning along the ground in front of Filo. */
+/** Lightning along the ground in front of Zeebaq. */
 export function thunder(p, seen, dmg) {
   const g = p.g, w = g.world, sx = Math.sin(p.yaw), sz = Math.cos(p.yaw), L = 9.5, c = new THREE.Color(); void c; let far = null;
   const all = w.foes(); for (const e of all) { const dx = e.pos.x - p.pos.x, dz = e.pos.z - p.pos.z, a = dx * sx + dz * sz, o = Math.abs(dx * sz - dz * sx); if (a > -0.5 && a < L && o < 1.7 + e.r && Math.abs(e.pos.y - p.pos.y) < 2.6 && !seen.has(e)) { seen.add(e); e.hit(dmg, p.pos, 'zap'); far = e; } }

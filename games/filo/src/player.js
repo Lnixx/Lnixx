@@ -1,8 +1,10 @@
-// Filo's moves: running, rolling, jumping, climbing, swimming, swinging and
+// Zeebaq's moves: running, rolling, jumping, climbing, swimming, swinging and
 // repairing glitched machines with the plug-tail. Poses live in filo.js.
 import { THREE, V, clamp, lerp, damp, dampAng, angDiff, TAU, dist2, rand } from './util.js';
 import { mat, steel, mk, rb } from './models.js';
 import { makeFilo, FiloAnim, Swoosh } from './filo.js';
+import { Merc } from './merc.js';
+import { spark, sparkAim, gunHold } from './ways.js';
 import { Scarf } from './toys.js';
 import { Rope } from './fx.js';
 import { Forms } from './forms.js';
@@ -17,17 +19,19 @@ const toward = (a, b, d) => (a < b ? Math.min(b, a + d) : Math.max(b, a - d));
 export class Player {
   constructor(g) {
     this.g = g; const m = this.m = makeFilo(); g.scene.add(m.root); this.pos = V(); this.vel = V(); this.n = V(0, 1, 0); this.yaw = 0;
-    this.tail = Array.from({ length: 14 }, () => ({ p: V(), o: V() })); this.rope = new Rope(14, 0.042, mat('#2b2f3a', 0.55)); g.scene.add(this.rope.mesh);
+    this.tail = Array.from({ length: 14 }, () => ({ p: V(), o: V() })); this.rope = new Rope(14, 0.034, steel('#cfd6e2')); g.scene.add(this.rope.mesh);
     const plug = this.plug = new THREE.Group(); mk(plug, rb(0.24, 0.24, 0.28, 0.07), mat('#ff6f1f', 0.42)); mk(plug, rb(0.27, 0.27, 0.06, 0.03), steel('#f0b84e'), 0, 0, 0.12); for (const s of [-1, 1]) mk(plug, rb(0.045, 0.1, 0.18, 0.015), steel(), s * 0.06, 0, 0.23); g.scene.add(plug);
     const blob = this.blob = new THREE.Mesh(new THREE.CircleGeometry(0.5, 24), new THREE.MeshBasicMaterial({ color: '#0a0f1a', transparent: true, opacity: 0.4, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); blob.renderOrder = 2; g.scene.add(blob);
     const aim = this.aim = new THREE.Mesh(new THREE.RingGeometry(0.62, 0.8, 32), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.9, depthTest: false, depthWrite: false })); aim.visible = false; aim.renderOrder = 9; g.scene.add(aim);
-    this.scarf = new Scarf(g.scene, m); this.trail = new Swoosh(g.scene); this.form = null; this.forms = new Forms(this); this.anim = new FiloAnim(this); this.reset(V(), 0);
+    this.scarf = new Scarf(g.scene, m); this.trail = new Swoosh(g.scene); this.form = null; this.forms = new Forms(this); this.anim = new FiloAnim(this); this.merc = new Merc(this); this.reset(V(), 0);
   }
-  get maxCells() { const s = this.g.save; return 5 + (s.up.cell || 0) + (s.skill?.cell || 0) + (s.lv >= 4 ? 1 : 0) + (s.lv >= 9 ? 1 : 0); }
+  /** A present from one of the ten giants. */
+  gift(i) { return !!this.g.save.z?.gift?.[i]; }
+  get maxCells() { const s = this.g.save; return 5 + (s.up.cell || 0) + (s.skill?.cell || 0) + (s.lv >= 4 ? 1 : 0) + (s.lv >= 9 ? 1 : 0) + (s.z?.gift?.[6] ? 1 : 0); }
   get cord() { return 8 + (this.g.save.up.cord ? 3 : 0); }
   get spinR() { return 2.3 + (this.g.save.up.spin ? 0.9 : 0) + (this.g.save.lv >= 3 ? 0.35 : 0) + (this.form === 'iron' ? 0.7 : 0); }
   get land() { return this.g.world?.land; }
-  /** True while a hit from Filo is on its way, so touching a machine does not hurt. */
+  /** True while a hit from Zeebaq is on its way, so touching a machine does not hurt. */
   get armed() { return !!this.atk || this.whirl > 0 || !!this.zip || this.rolling || this.slam > 0; }
   reset(p, yaw = 0) {
     this.forms?.end(true); this.toy?.stop(this, true); this.toy = null; this.curio = null; this.pushing = 0; this.lampT = 0;
@@ -70,8 +74,8 @@ export class Player {
   }
 
   // ------------------------------------------------------------ jumping
-  jump(v0, flip) { this.vel.y = v0; this.short = true; this.grounded = false; this.coyote = 0; this.buffer = 0; this.slam = 0; this.sliding = false; this.squash = 1.25; this.long = false; this.air1 = !this.air1; const f = this.g.fx, p = this.pos; if (flip !== undefined && flip !== false) { this.somersault(flip === true ? 0 : flip); this.g.sound.sfx('jump2'); f.dust(p.x, p.y, p.z, 7, '#fff1c2'); } else { this.g.sound.sfx('jump'); f.dust(p.x, p.y, p.z, 5); } }
-  /** Picks the right jump for what Filo is doing on the ground. */
+  jump(v0, flip) { this.vel.y = v0 * (this.gift(8) ? 1.1 : 1); this.short = true; this.grounded = false; this.coyote = 0; this.buffer = 0; this.slam = 0; this.sliding = false; this.squash = 1.25; this.long = false; this.air1 = !this.air1; const f = this.g.fx, p = this.pos; if (flip !== undefined && flip !== false) { this.somersault(flip === true ? 0 : flip); this.g.sound.sfx('jump2'); f.dust(p.x, p.y, p.z, 7, '#fff1c2'); } else { this.g.sound.sfx('jump'); f.dust(p.x, p.y, p.z, 5); } }
+  /** Picks the right jump for what Zeebaq is doing on the ground. */
   groundJump(ix, iz) {
     const v = this.vel, sp = Math.hypot(v.x, v.z), g = this.g;
     if (this.charge > 0) { this.charge = 0; this.jump(14.6, 2); this.flipD = 0.62; v.x = -Math.sin(this.yaw) * 4.5; v.z = -Math.cos(this.yaw) * 4.5; this.lock = 0.15; g.met('backflip'); return; }
@@ -83,7 +87,7 @@ export class Player {
   // ------------------------------------------------------------- moving
   doMove(dt, ix, iz, mag, held, ctl, ph) {
     const g = this.g, w = g.world, p = this.pos, v = this.vel, grav = GRAV * (w.gravity?.(p) ?? 1), L = this.land, sea = L ? L.sea : -1e9; const sp0 = Math.hypot(v.x, v.z);
-    // Water: a bulb is mostly empty space, so Filo floats
+    // Water: a bulb is mostly empty space, so Zeebaq floats
     const gh = L ? L.h(p.x, p.z) : -1e9, deep = gh < sea - 0.95, was0 = this.swim; this.swim = deep && p.y < sea - 0.62 && v.y < 5 && !(this.grounded && this.ground && !this.ground.land && p.y > sea - 1.3);
     if (this.swim) {
       if (!was0) { g.sound.sfx('splash'); g.fx.ring(p.x, sea, p.z, 2.6, '#ffffff', 0.6); g.fx.burst(t1.set(p.x, sea, p.z), 18, ['#ffffff', '#bfefff'], 6, { up: 3 }); this.slam = 0; this.rolling = false; this.gliding = false; this.atk = null; v.y *= 0.3; g.met('swim'); } this.grounded = false; this.refresh(); this.coyote = 0.1; this.sliding = false;
@@ -104,7 +108,7 @@ export class Player {
       else if (this.grounded) v.y = 0;
       else if (this.dash > 0) v.y = Math.max(v.y - grav * 0.2 * dt, -1);
       else if (this.form === 'steam' && held && this.forms.fuel > 0 && !this.atk && (v.y < 7 || this.forms.fuel < 1.9)) { this.forms.fuel -= dt; this.puffing = true; v.y = damp(v.y, 6.8, 5, dt); this.flip = 0; if (Math.random() < 0.12) g.sound.sfx('puff'); }
-      else { let k = v.y > 0 ? grav : grav * 1.18; if (v.y > 0 && !held && this.short && v.y < 13) k *= 1.75; if (this.atk && v.y < 0) k *= 0.45; v.y -= k * dt; if (this.gliding) v.y = damp(v.y, this.form === 'steam' || g.save.skill?.glide ? -0.55 : -1, 14, dt); v.y = Math.max(v.y, -28); }
+      else { let k = v.y > 0 ? grav : grav * 1.18; if (v.y > 0 && !held && this.short && v.y < 13) k *= 1.75; if (this.atk && v.y < 0) k *= 0.45; v.y -= k * dt; if (this.gliding) v.y = damp(v.y, (this.form === 'steam' || g.save.skill?.glide ? -0.55 : -1) + (this.gift(4) ? 1 : 0), 14, dt); v.y = Math.max(v.y, -28); }
     }
     this.sweep(dt, ix, iz, ph, L); const turbo = this.form === 'turbo', out1 = L ? Math.max(Math.abs(p.x), Math.abs(p.z)) - (L.S - 9) : 0; if (turbo && out1 > 0) { v.x -= p.x / L.S * 60 * dt; v.z -= p.z / L.S * 60 * dt; }
     if (turbo && L && v.y <= 0 && !this.swim && p.y < sea + 0.06 && L.h(p.x, p.z) < sea - 0.12 && Math.hypot(v.x, v.z) > 7) { /* fast enough to run on water */ p.y = sea; const w0 = this.wr; this.wr = true; this.landOn({ y: sea, n: t3.set(0, 1, 0), c: WATER }, w0, dt); if (Math.random() < 0.8) g.fx.burst(t1.set(p.x, sea, p.z), 2, ['#ffffff', '#bfefff'], 4, { up: 3, life: 0.6 }); g.met('water'); } else this.wr = false;
@@ -124,7 +128,7 @@ export class Player {
     }
     if (this.lock > 0) return;
     if (this.sliding && this.grounded) { v.x += n.x * 24 * dt + ix * 5 * dt; v.z += n.z * 24 * dt + iz * 5 * dt; const s = Math.hypot(v.x, v.z); if (s > 15) { v.x *= 15 / s; v.z *= 15 / s; } if (s > 1) this.yaw = dampAng(this.yaw, Math.atan2(v.x, v.z), 9, dt); if (Math.random() < 0.6) g.fx.dust(this.pos.x, this.pos.y, this.pos.z, 1, this.dustC || '#fff', 0.8); return; }
-    const turbo = this.form === 'turbo'; let top = this.charge > 0 ? 1.4 : this.held ? 7.2 : this.whirl > 0 ? 7.6 : turbo ? 18.5 : TOP;
+    const turbo = this.form === 'turbo'; let top = this.charge > 0 ? 1.4 : this.held ? 7.2 : this.whirl > 0 ? 7.6 : turbo ? 18.5 : TOP * (this.gift(7) ? 1.12 : 1);
     if (this.atk) { const a = this.atk; if (a.n === 11) { const k = a.t < 0.32 ? 18 : 6; v.x = Math.sin(this.yaw) * k; v.z = Math.cos(this.yaw) * k; return; } if (![4, 9, 10].includes(a.n)) { const k = a.t < 0.16 ? a.lunge : 0; if (this.grounded) { v.x = damp(v.x, Math.sin(this.yaw) * k, 26, dt); v.z = damp(v.z, Math.cos(this.yaw) * k, 26, dt); } return; } top = 7.5; }
     if (this.grounded) {
       const slope = ix * n.x + iz * n.z; top *= clamp(1 + slope * 0.6, 0.72, 1.4); let sp = sp0; const old = sp0;
@@ -160,7 +164,7 @@ export class Player {
     if (hitG) this.landOn(hitG, was, dt); else { if (was && v.y <= 0) this.coyote = 0.12; this.grounded = false; this.ground = null; this.sliding = false; this.n.set(0, 1, 0); }
     void w;
   }
-  /** What Filo is standing on, for the sound of its steps. */
+  /** What Zeebaq is standing on, for the sound of its steps. */
   surface() { const L = this.g.world.land, c = this.ground, p = this.pos; if (this.g.world.T.snow && c?.land) return this.g.world.ice?.on(this) ? 'ice' : 'snow'; if (L && p.y < L.sea + 0.12) return 'water'; if (!c?.land) return 'metal'; return L.onRoad(p.x, p.z) > 0.35 || (this.g.world.T.ground.thick ?? 1) < 0.7 ? 'dirt' : 'grass'; }
   landOn(q, was, dt) {
     const g = this.g, p = this.pos, v = this.vel, c = q.c; if (q.n.y > 0.2) { if (was) this.n.lerp(q.n, 1 - Math.exp(-18 * dt)).normalize(); else this.n.copy(q.n); }
@@ -231,10 +235,11 @@ export class Player {
     // In the air: slam down. On the ground: crouch, then jump or let go
     if (I.take('slam') && free && !this.swing && !this.swim) { if (this.held) { this.held.drop(this); this.held = null; } else if (!this.grounded && this.slam === 0) { this.slam = 0.001; this.flip = 0; this.gliding = false; this.atk = null; this.rolling = false; this.dash = 0; } else if (this.grounded) { const o = this.atk ? this.atk.n : this.comboT > 0 ? STRING[this.comboN - 1] : 0; if (ENDER[o]) { if (this.atk) this.varQ = ENDER[o]; else this.strike(ENDER[o]); } else { this.charge = 0.001; this.atk = null; this.rolling = false; } } }
     if (this.charge > 0) { const coil = g.save.tools.coil; if (I.down.slam && this.grounded) { const o = this.charge; this.charge = Math.min(1, this.charge + dt / 0.75); if (coil && (o * 5 | 0) !== (this.charge * 5 | 0)) g.sound.sfx('charge', this.charge); } else { if (this.grounded && coil && this.charge > 0.12) { const k = this.charge; this.launch(lerp(12.5, 19.4, k)); g.fx.ring(this.pos.x, this.pos.y, this.pos.z, 1.5 + k * 2, '#7ff5ff'); } this.charge = 0; } }
-    const list = g.tools(); if (I.take('cycle') && list.length > 1) { g.save.tool = list[(list.indexOf(g.save.tool) + 1) % list.length]; g.sound.sfx('click'); g.ui.tool(); }
-    const T = g.save.tool; this.aimAt = this.held?.rock ? w.dig?.aim(this) : list.length && !this.swing ? (T === 'magnet' ? (this.held ? w.findTarget(this, 'ball', 24) : w.findMag(this, 10)) : w.findTarget(this, T, 22)) : null;
-    if (this.aimAt) { const q = this.aimAt.at(t1); this.aim.visible = true; this.aim.position.copy(q); this.aim.quaternion.copy(g.camera.quaternion); this.aim.scale.setScalar(1 + Math.sin(g.time * 8) * 0.08); this.aim.material.color.set(T === 'magnet' ? '#ffe08a' : T === 'acid' ? '#ff8f7a' : '#a99bff'); } else this.aim.visible = false;
-    if ((I.take('tool') || toss) && (list.length || this.held) && free && !this.swing) {
+    const list = g.tools(); if (I.take('cycle') && list.length > 1) { g.save.tool = list[(list.indexOf(g.save.tool) + 1) % list.length]; if (g.save.tool.startsWith('gun')) g.save.gun = +g.save.tool[3]; g.sound.sfx('click'); g.ui.tool(); }
+    const T = g.save.tool, gun = T.startsWith?.('gun') && !this.held; gunHold(this, dt); this.sparkA = gun && !this.swing ? sparkAim(this) : null; this.aimAt = gun ? this.sparkA : this.held?.rock ? w.dig?.aim(this) : list.length && !this.swing ? (T === 'magnet' ? (this.held ? w.findTarget(this, 'ball', 24) : w.findMag(this, 10)) : w.findTarget(this, T, 22)) : null;
+    if (this.aimAt) { const q = this.aimAt.at(t1); this.aim.visible = true; this.aim.position.copy(q); this.aim.quaternion.copy(g.camera.quaternion); this.aim.scale.setScalar(1 + Math.sin(g.time * 8) * 0.08); this.aim.material.color.set(gun ? '#7ff5ff' : T === 'magnet' ? '#ffe08a' : T === 'acid' ? '#ff8f7a' : '#a99bff'); } else this.aim.visible = false;
+    if (gun && !toss && I.down.tool && free && !this.swing && !this.swim && !this.toy) { const one = I.take('tool'), M = one && !this.sparkA && g.save.tools.magnet && w.findMag(this, 5); if (M) { this.held = M; this.rolling = false; this.atk = null; M.grab(this); g.sound.sfx('magnet'); } else if (one || g.save.gun === 1) spark(this, this.sparkA); }
+    else if ((I.take('tool') || toss) && (list.length || this.held) && free && !this.swing) {
       if (T === 'magnet' || this.held) { if (this.held) { this.held.throwAt(this, this.aimAt); this.held = null; this.throwT = 0.38; g.sound.sfx('throw'); } else if (this.aimAt) { this.held = this.aimAt; this.rolling = false; this.atk = null; this.held.grab(this); g.sound.sfx('magnet'); } else { g.sound.sfx('nope'); g.fx.ring(this.pos.x, this.pos.y + 0.8, this.pos.z, 4, '#ffe08a'); } }
       else if (this.throwT <= 0) { this.throwT = 0.38; g.sound.sfx('throw'); w.throwFlask(this, T, this.aimAt); if (this.aimAt) { const q = this.aimAt.at(t1); this.yaw = Math.atan2(q.x - this.pos.x, q.z - this.pos.z); } }
     }
@@ -243,7 +248,7 @@ export class Player {
   /** Safety net only: every land has ground or water below, so this is rare and costs nothing. */
   fall() { const g = this.g; if (this.napping) return; if (this.held) { this.held.home(); this.held = null; } g.stats.falls++; const s = this.safe.clone(); this.reset(s, this.yaw); this.pos.y += 0.6; this.inv = 1.2; g.ui.wipe(); g.cam.snap = true; }
 
-  /** Filo cannot walk past something interesting without looking at it. */
+  /** Zeebaq cannot walk past something interesting without looking at it. */
   notice(dt) {
     if ((this.nt = (this.nt || 0) - dt) > 0) return; this.nt = 0.3; const w = this.g.world, p = this.pos; let b = null, bs = 11; const see = (q, k) => { const dx = q.x - p.x, dz = q.z - p.z, d = Math.hypot(dx, dz); if (d < 0.3 || d > 10 || Math.abs(q.y - p.y) > 7) return; const a = Math.abs(angDiff(this.yaw, Math.atan2(dx, dz))); if (a > 1.95) return; const s = d * k + a * 1.6; if (s < bs) { bs = s; b = q; } };
     if (!this.g.fighting && !this.toy) { for (const u of w.uses) if (!u.on || u.on()) see(u.pos, u.npc ? 0.9 : 1); for (const q of w.marvels || []) see(q, 0.75); } this.curio = b;
@@ -254,7 +259,7 @@ export class Player {
     const { m, pos, g } = this; this.dustC = g.world.dustC; this.notice(dt); this.pushing = Math.max(0, this.pushing - dt); this.anim.update(dt, mag);
     const f = clamp(g.cells / this.maxCells, 0, 1), low = g.cells <= 1 ? 0.5 + 0.5 * Math.sin(g.time * 9) : 1, hot = this.whole > 0.5 || this.whirl > 0 || g.fever > 0 ? 0.7 : 0; m.bulbM.emissiveIntensity = this.napping ? 0.05 : (0.25 + f * 0.75) * (0.55 + 0.45 * low) + hot; m.light.intensity = this.napping ? 0.4 : (4 + f * 9) * low * (g.world.dark ?? 1) + hot * 14; m.root.visible = !this.cannon && !(this.inv > 0 && this.inv < 5 && this.hurtT <= 0 && Math.sin(g.time * 34) > 0.35 && !g.frozen);
     // Plug-tail: a rope of springs, or a whip during attacks
-    const T = this.tail, n = T.length - 1, seg = 0.115; m.spine.updateWorldMatrix(true, false); const root = t1.set(0, 0.07, -0.33).applyMatrix4(m.spine.matrixWorld), a = this.atk; let whip = false; const r = this.spinR + 0.25;
+    const T = this.tail, n = T.length - 1, seg = 0.115; m.spine.updateWorldMatrix(true, false); const root = t1.set(0, 0.02, -0.14).applyMatrix4(m.spine.matrixWorld), a = this.atk; let whip = false; const r = this.spinR + 0.25;
     if (this.swing || this.rail) { const e = this.swing ? this.swing.s.pos : t3.set(pos.x, pos.y + 1.95, pos.z), b = t2.set(pos.x, pos.y + 1.72, pos.z); for (let i = 0; i <= n; i++) { T[i].p.lerpVectors(b, e, i / n); T[i].o.copy(T[i].p); } }
     else if (a || this.whirl > 0 || this.zip) {
       whip = true; m.arms[1].hand.updateWorldMatrix(true, false); const hnd = t2.set(0, -0.06, 0).applyMatrix4(m.arms[1].hand.matrixWorld), sy = Math.sin(this.yaw), cy = Math.cos(this.yaw);
@@ -264,7 +269,7 @@ export class Player {
       T[0].p.copy(root); const L = this.land, floor = this.grounded && !this.ground?.land ? pos.y + 0.06 : -1e9; for (let i = 1; i <= n; i++) { const q = T[i], vx = (q.p.x - q.o.x) * 0.9, vy = (q.p.y - q.o.y) * 0.9, vz = (q.p.z - q.o.z) * 0.9; q.o.copy(q.p); q.p.x += vx; q.p.y += vy - 20 * dt * dt; q.p.z += vz; } const fl = T.map((q) => Math.max(floor, L ? L.h(q.p.x, q.p.z) + 0.05 : -1e9));
       for (let k = 0; k < 5; k++) for (let i = 1; i <= n; i++) { const c = T[i - 1].p, b = T[i].p, dx = b.x - c.x, dy = b.y - c.y, dz = b.z - c.z, d = Math.hypot(dx, dy, dz) || 1e-4, e = (d - seg) / d; if (i === 1) { b.x -= dx * e; b.y -= dy * e; b.z -= dz * e; } else { c.x += dx * e * 0.5; c.y += dy * e * 0.5; c.z += dz * e * 0.5; b.x -= dx * e * 0.5; b.y -= dy * e * 0.5; b.z -= dz * e * 0.5; } if (b.y < fl[i]) b.y = fl[i]; } if (T[n].p.distanceToSquared(root) > 16) T.forEach((q, i) => { q.p.copy(root); q.p.y -= i * 0.05; q.o.copy(q.p); });
     }
-    this.scarf.update(dt, this, m.root.visible && !this.cannon); this.rope.set(T.map((q) => q.p)); this.plug.position.copy(T[n].p); t2.subVectors(T[n].p, T[n - 1].p); if (t2.lengthSq() > 1e-6) { t2.add(T[n].p); this.plug.lookAt(t2); } this.rope.mesh.visible = this.plug.visible = !this.cannon && !this.cart; this.plug.scale.setScalar(whip ? 1.45 : 1); const fast = (this.rolling || this.form === 'turbo') && Math.hypot(this.vel.x, this.vel.z) > 11; if (fast) { t3.set(pos.x, pos.y + 1.05, pos.z); t2.set(pos.x, pos.y + 0.15, pos.z); this.trail.update(dt, t3, t2, true, this.form === 'turbo' ? '#7ff5ff' : '#ffb04a'); } else this.trail.update(dt, T[n].p, T[n * 0.45 | 0].p, whip && !(a && a.t < 0.04), g.fever > 0 || this.whirl > 0 || a?.n === 8 ? '#7ff5ff' : a && isEnd(a.n) ? '#ff9a3c' : '#ffd257');
+    this.merc.update(dt); this.scarf.update(dt, this, m.root.visible && !this.cannon && this.merc.melt < 0.45); this.rope.set(T.map((q) => q.p)); this.plug.position.copy(T[n].p); t2.subVectors(T[n].p, T[n - 1].p); if (t2.lengthSq() > 1e-6) { t2.add(T[n].p); this.plug.lookAt(t2); } this.rope.mesh.visible = this.plug.visible = !this.cannon && !this.cart && (whip || !!this.swing || !!this.rail); this.plug.scale.setScalar(whip ? 1.45 : 1); const fast = this.form === 'turbo' && Math.hypot(this.vel.x, this.vel.z) > 11; if (fast) { t3.set(pos.x, pos.y + 1.05, pos.z); t2.set(pos.x, pos.y + 0.15, pos.z); this.trail.update(dt, t3, t2, true, this.form === 'turbo' ? '#7ff5ff' : '#ffb04a'); } else this.trail.update(dt, T[n].p, T[n * 0.45 | 0].p, whip && !(a && a.t < 0.04), g.fever > 0 || this.whirl > 0 || a?.n === 8 ? '#7ff5ff' : a && isEnd(a.n) ? '#ff9a3c' : '#ffd257');
     const gr = this.cannon ? null : this.grounded ? { y: pos.y, n: this.n } : g.world.phys.ground(pos.x, pos.z, pos.y + 0.3, pos.y - 26); this.blob.visible = !!gr && !this.swim && !this.cart; if (gr) { const d = pos.y - gr.y; this.blob.position.set(pos.x, gr.y, pos.z).addScaledVector(gr.n, 0.05); this.blob.quaternion.setFromUnitVectors(t3.set(0, 0, 1), gr.n); this.blob.scale.setScalar(clamp(1.1 - d * 0.03, 0.5, 1.1)); this.blob.material.opacity = this.grounded ? 0.3 : 0.6; } if (this.held) this.held.carry(this, dt);
   }
 }

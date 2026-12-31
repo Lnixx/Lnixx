@@ -1,6 +1,6 @@
 // Things that are fun just to move with: a lantern that carries you, a sledge,
 // ice to skate on, snowballs that grow, and the scarf that follows it all.
-// While a toy is in use, p.toy.drive() moves Filo in place of walking.
+// While a toy is in use, p.toy.drive() moves Zeebaq in place of walking.
 import { THREE, V, clamp, lerp, damp, dampAng, angDiff, rand, smooth, dist2, TAU } from './util.js';
 import { mk, grp, mat, steel, glow, rb, cy, sp, tor } from './models.js';
 import { Rope } from './fx.js';
@@ -15,7 +15,7 @@ const t1 = V(), t2 = V(), t3 = V(), Q = new THREE.Quaternion(), UP = V(0, 1, 0),
 export class Scarf {
   constructor(scene, m) {
     const N = this.N = 9, red = '#b8321c', M = mat(red, 0.95); this.m = m; this.w = 0.085; this.seg = [0.098, 0.074];
-    const wrap = this.wrap = grp(m.spine, 0, 0.375, 0); mk(wrap, tor(0.175, 0.07, TAU, 26), M, 0, 0, 0, Math.PI / 2 + 0.07).scale.set(1.08, 1.02, 0.85); mk(wrap, tor(0.17, 0.052, TAU, 26), mat('#d8973a', 0.95), 0, 0.062, 0.012, Math.PI / 2 - 0.12); mk(wrap, rb(0.12, 0.11, 0.1, 0.04), M, -0.13, 0.0, -0.16, 0.2, 0.5, 0.2);
+    const wrap = this.wrap = grp(m.spine, 0, 0.5, 0.005); wrap.scale.setScalar(0.66); mk(wrap, tor(0.175, 0.07, TAU, 26), M, 0, 0, 0, Math.PI / 2 + 0.07).scale.set(1.08, 1.02, 0.85); mk(wrap, tor(0.17, 0.052, TAU, 26), mat('#d8973a', 0.95), 0, 0.062, 0.012, Math.PI / 2 - 0.12); mk(wrap, rb(0.12, 0.11, 0.1, 0.04), M, -0.13, 0.0, -0.16, 0.2, 0.5, 0.2);
     this.tails = [0, 1].map((k) => {
       const g = new THREE.BufferGeometry(), idx = [], col = new Float32Array(N * 6), c1 = new THREE.Color(red), c2 = new THREE.Color('#e0a23c'); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(N * 6), 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(N * 6), 3));
       for (let i = 0; i < N; i++) { const c = i === N - 2 || i === N - 4 ? c2 : c1; for (let j = 0; j < 2; j++) c.toArray(col, (i * 2 + j) * 3); if (i < N - 1) { const a = i * 2; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); } } g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.setIndex(idx);
@@ -25,7 +25,7 @@ export class Scarf {
   update(dt, p, show) {
     const g = p.g, m = this.m, L = p.land, t = g.time; this.wrap.visible = show; m.spine.updateWorldMatrix(true, false); const right = t3.set(1, 0, 0).transformDirection(m.spine.matrixWorld).clone(), core = V(0, 0.15, 0).applyMatrix4(m.spine.matrixWorld), h = Math.min(dt, 0.033);
     for (const T of this.tails) {
-      T.me.visible = show; if (!show) { T.P[0].p.y = -999; continue; } const P = T.P, n = this.N - 1, seg = this.seg[T.k], root = t1.set(T.k ? -0.2 : -0.1, 0.35, -0.19).applyMatrix4(m.spine.matrixWorld); if (P[0].p.distanceToSquared(root) > 9) P.forEach((q, i) => { q.p.copy(root); q.p.y -= i * seg; q.o.copy(q.p); });
+      T.me.visible = show; if (!show) { T.P[0].p.y = -999; continue; } const P = T.P, n = this.N - 1, seg = this.seg[T.k], root = t1.set(T.k ? -0.1 : -0.04, 0.49, -0.1).applyMatrix4(m.spine.matrixWorld); if (P[0].p.distanceToSquared(root) > 9) P.forEach((q, i) => { q.p.copy(root); q.p.y -= i * seg; q.o.copy(q.p); });
       P[0].p.copy(root); const gust = 1.6 + Math.sin(t * 0.7) + 0.6 * Math.sin(t * 2.3), wx = Math.sin(p.yaw + 2.6) * gust, wz = Math.cos(p.yaw + 2.6) * gust;
       for (let i = 1; i <= n; i++) { const q = P[i], f = i / n, fl = Math.sin(t * 9 - i * 0.9 + T.k * 1.7), v = clamp(q.p.distanceTo(q.o) / h, 0, 14), vx = (q.p.x - q.o.x) * 0.93, vy = (q.p.y - q.o.y) * 0.93, vz = (q.p.z - q.o.z) * 0.93; q.o.copy(q.p); q.p.x += vx + (wx + right.x * fl * v * 1.6 * f) * h * h; q.p.y += vy + (-13 + Math.abs(fl) * v * 0.5) * h * h; q.p.z += vz + (wz + right.z * fl * v * 1.6 * f) * h * h; }
       for (let k = 0; k < 4; k++) for (let i = 1; i <= n; i++) {

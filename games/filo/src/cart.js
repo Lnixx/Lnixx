@@ -57,7 +57,7 @@ class Ride {
     Object.assign(this, { w, g: w.g, tr, C, s: 5, v: 0, lane: 1, lx: 0, y: 0, vy: 0, on: true, coy: 0, grav: 25, sw: 0, duck: 0, armed: true, rep: 0, state: 'wait', cp: 5, n: 0, k: 0, zoom: 0, boost: 0, clack: 0, kits: [], chunks: [], t: 0, hits: 0 }); this.ores = C.filter((q) => q.k === 'ore'); this.N = this.ores.length; this.scenery(); this.things(); this.makeCart(); this.makeHud(); let lo = 1e9, hi = -1e9; for (const p of tr.P) { lo = Math.min(lo, p.y); hi = Math.max(hi, p.y); } this.lo = lo; this.hi = hi; w.g.after(0.7, () => this.hello());
   }
   hello() {
-    const g = this.g, first = !g.save.met.trundle; g.save.met.trundle = 1; const L = first ? [['Trundle', 'Hop in, little lamp! I am Trundle, and I only know one direction. <b>Down.</b>'], ['Filo', 'Do you have brakes?'], ['Trundle', 'I had some once. They were very quiet about leaving. Hold on!']] : [['Trundle', 'Back again? My wheels are still warm!']];
+    const g = this.g, first = !g.save.met.trundle; g.save.met.trundle = 1; const L = first ? [['Trundle', 'Hop in, little lamp! I am Trundle, and I only know one direction. <b>Down.</b>'], ['Zeebaq', 'Do you have brakes?'], ['Trundle', 'I had some once. They were very quiet about leaving. Hold on!']] : [['Trundle', 'Back again? My wheels are still warm!']];
     g.talk(L, () => { this.state = 'count'; this.t = 0; });
   }
   // ------------------------------------------------------------ building

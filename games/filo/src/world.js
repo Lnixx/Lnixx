@@ -1,4 +1,5 @@
 // A loaded land: its collision, its moving parts and everyone in it.
+import { sparksFly } from './ways.js';
 import { signLines, onLang } from './lang.js';
 import { THREE, V, clamp, lerp, damp, dampAng, angDiff, rand, TAU, dist2, smooth, easeOutBack, seeded } from './util.js';
 import { Physics, Collider } from './physics.js';
@@ -37,6 +38,7 @@ export class World {
   dispose() { if (this.swarm) { this.swarm.onFix = null; this.swarm.mesh.geometry.dispose(); this.swarm.mat.dispose(); } this.g.scene.remove(this.root); this.root.traverse((o) => { if (o.isInstancedMesh) o.dispose(); }); this.kit.group.traverse((o) => o.geometry?.dispose()); for (const k in this.mats) this.mats[k].dispose(); for (const q of [this.landMesh, this.grass]) q?.traverse((o) => { o.geometry?.dispose(); }); this.landMat?.dispose(); this.hm?.dispose(); }
 
   update(dt) {
+    sparksFly(this, dt);
     this.phys.beginFrame(); const g = this.g, p = g.player; if (this.grass) this.grass.who.value.copy(p.pos); this.tokens = 0; let near = false; for (const e of this.enemies) { if (e.state === 'aim' || e.state === 'go') this.tokens++; if (e.alert) near = true; } g.fighting = near || !!g.boss;
     for (let i = this.ents.length - 1; i >= 0; i--) { const e = this.ents[i]; e.update?.(dt); if (e.dead) { this.ents.splice(i, 1); if (e.root) this.root.remove(e.root); } }
     this.dig?.update(dt); if (this.swarm) { this.swarm.update(dt); if (this.swarm.n) g.fighting = true; } this.updateShots(dt); this.updateBolts(dt);
@@ -76,7 +78,7 @@ export class World {
   }
   /** Rolling into things sends them flying like skittles. */
   ramAt(pl, r, n = 1) { const p = pl.pos, S = pl.rammed ||= new Set(); for (const e of this.foes()) if (!S.has(e) && dist2(e.pos, p) < r + e.r * 0.8 && Math.abs(e.pos.y - p.y) < 1.6) { S.add(e); e.hit(n, T1.set(p.x - pl.vel.x * 0.2, p.y, p.z - pl.vel.z * 0.2).clone(), 'roll'); } for (const b of [...this.breaks]) if (dist2(b.pos, p) < r + 0.5 && Math.abs(b.pos.y - p.y) < 1.8) b.hit(); }
-  /** The machine Filo would most likely aim at. */
+  /** The machine Zeebaq would most likely aim at. */
   findFoe(pl, r, yaw, cone) { let b = null, bs = 1e9; for (const e of this.foes()) { const d = dist2(e.pos, pl.pos); if (d > r || Math.abs(e.pos.y - pl.pos.y) > 6) continue; const a = Math.abs(angDiff(yaw, Math.atan2(e.pos.x - pl.pos.x, e.pos.z - pl.pos.z))); if (a > cone && d > 2.2) continue; const s = d + a * 2.2; if (s < bs) { bs = s; b = e; } } return b; }
   enemyNear(p, r) { return this.foes().some((e) => dist2(e.pos, p) < r && Math.abs(e.pos.y - p.y) < 3); }
   findSocket(pl, cord) {
@@ -161,7 +163,7 @@ export class World {
   portal(x, y, z, yaw, to, label, color, on) { const g = this.g, r = grp(null, x, y, z); r.rotation.y = yaw; mk(r, tor(2.3, 0.34, TAU, 44), steel('#e8b04a'), 0, 2.7, 0); mk(r, tor(2.3, 0.2, TAU, 44), mat('#2b2f3a'), 0, 2.7, 0.25); mk(r, rb(3, 0.7, 1.6, 0.2), mat('#2b2f3a'), 0, 0.3, 0); const m = new THREE.ShaderMaterial({ transparent: true, side: THREE.DoubleSide, depthWrite: false, uniforms: { t: { value: 0 }, c: { value: new THREE.Color(color) }, k: { value: 1 } }, vertexShader: 'varying vec2 u;void main(){u=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec2 u;uniform float t,k;uniform vec3 c;void main(){float r=length(u),a=atan(u.y,u.x);float s=.5+.5*sin(a*5.+r*9.-t*5.);float w=.5+.5*sin(r*26.+t*3.);vec3 q=mix(c*.35,c*1.5,s*.7+w*.3);gl_FragColor=vec4(mix(vec3(.1,.11,.14),q,k),smoothstep(1.,.93,r)*(.55+.4*k));\n#include <colorspace_fragment>\n}' }); mk(r, new THREE.CircleGeometry(2.2, 40), m, 0, 2.7, 0.02, 0, 0, 0, false); this.kit.solidBox(x, y + 0.3, z, 3, 0.6, 1.6, { yaw, noCam: true }); const e = this.add({ root: r, pos: V(x, y + 0.6, z), to }); const open = () => !on || on(); e.update = (dt) => { m.uniforms.t.value += dt; m.uniforms.k.value = damp(m.uniforms.k.value, open() ? 1 : 0, 3, dt); if (open() && Math.random() < 0.3) { const a = rand(TAU); g.fx.spawn(x + Math.cos(a) * 2.2 * Math.cos(yaw), y + 2.7 + Math.sin(a) * 2.2, z - Math.cos(a) * 2.2 * Math.sin(yaw), 0, 1, 0, 0.8, 0.22, color); } }; const u = this.use(e.pos, 3.4, label, () => { if (open()) g.travel(to); else g.ui.toast(typeof on.why === 'string' ? on.why : 'This gate has no power yet'); }); u.portal = true; return e; }
   enemy(kind, x, y, z, o) { const e = new Enemy(this, kind, x, y ?? this.h(x, z), z, o); this.enemies.push(e); return this.add(e); }
   // ------------------------------------------- cannons, parcels, brawls, lamps
-  /** A toaster that throws Filo along a real ballistic arc. */
+  /** A toaster that throws Zeebaq along a real ballistic arc. */
   cannon(x, y, z, to, o = {}) {
     { const q = typeof to === 'function' ? to() : to; this.trips.push({ from: [x, y, z], to: q, on: o.on, r: 2.4, up: 2.4 }); }
     const g = this.g, r = grp(null, x, y, z); mk(r, cy(1.25, 1.45, 0.3, 30), mat('#2b2f3a'), 0, 0.12, 0); mk(r, tor(1.2, 0.09), steel('#e8b04a'), 0, 0.28, 0, Math.PI / 2); for (const q of [-1, 1]) mk(r, rb(0.22, 1.3, 0.5, 0.08), steel('#8f98a3'), q * 1.12, 0.8, 0);

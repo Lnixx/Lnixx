@@ -52,7 +52,7 @@ export function epilogue(g, done) {
   ], () => { show(true); g.weather(null); done(); });
 }
 
-/** First visit: fly over the land from the boss ring back to Filo. */
+/** First visit: fly over the land from the boss ring back to Zeebaq. */
 export function arrive(g, id, done) {
   const w = g.world, s = w.spawns.start[0], c = w.arena || V(0, 6, -40), [a, b] = ARRIVE[id], k = id === 'litmus' ? -1 : 1;
   new Film(g, [

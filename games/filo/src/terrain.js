@@ -206,7 +206,7 @@ export function stones(land, T, floors = []) {
   const im = new THREE.InstancedMesh(g, m, L.length || 1), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), cols = G.cliff.map((c) => new THREE.Color(c)); L.forEach(([x, h, z, s, c], i) => { im.setMatrixAt(i, M.compose(V(x, h + s * 0.2, z), Q.setFromEuler(E.set(c * 3, c * 40, c * 5)), V(s * (0.8 + c * 0.6), s, s))); im.setColorAt(i, C2.copy(cols[i % cols.length]).multiplyScalar(0.7 + c * 0.5)); }); im.castShadow = im.receiveShadow = true; im.frustumCulled = false; return im;
 }
 
-/** Tufts that sway in the wind and bend away from Filo. */
+/** Tufts that sway in the wind and bend away from Zeebaq. */
 export function grass(land, G, quality, floors = [], glow = '#ffcf5a') {
   const g = new THREE.Group(), pos = [], col = [], nor = [], B = { n: 9, h: 0.44, w: 0.032, lean: 0.5, ...G.blades };
   for (let i = 0; i < B.n; i++) { const a = i * 2.4 + 0.3, x = Math.sin(a), z = Math.cos(a), h = B.h * (0.55 + (i * 37 % 10) / 14), r = 0.03 + (i % 5) * 0.075, sx = z * B.w, sz = -x * B.w, P = (t, s) => { const o = r + B.lean * h * t * t, k = 1 - t * 0.55; return [x * o + sx * s * k, h * t * (1 - 0.12 * t), z * o + sz * s * k]; }, c = (t) => { const v = 0.34 + 0.95 * t; col.push(v, v, v * 0.92); };

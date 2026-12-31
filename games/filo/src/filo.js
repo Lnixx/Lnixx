@@ -1,45 +1,19 @@
-// Filo's body and how it moves. Every joint is posed by code: feet are placed
+// Zeebaq's body and how it moves. Every joint is posed by code: feet are placed
 // first and the knees solved from them, then the back, arms, neck and tail
 // follow with their own weight and delay.
 import { THREE, V, clamp, lerp, damp, dampAng, angDiff, smooth, rand, TAU } from './util.js';
-import { mat, steel, glow, hot, mk, grp, rb, cy, sp, tor, fuse } from './models.js';
-import { skin } from './surface.js';
+import { grp } from './models.js';
 
-const HIP = 0.63, THIGH = 0.29, SHIN = 0.29, ANK = 0.1, MID = 0.96, HEAD = 0.9;
+const HIP = 0.94, THIGH = 0.42, SHIN = 0.42, ANK = 0.09, MID = 1.0, HEAD = 0.56, HX = 0.1, LS = 1.42;
+/** A human skeleton. It has no surface of its own: merc.js pours the metal over it. */
 export function makeFilo() {
-  const root = grp(null), tilt = grp(root), pivot = grp(tilt, 0, MID, 0), rig = grp(pivot, 0, -MID, 0);
-  const enamel = (c, rough, o) => skin(new THREE.MeshPhysicalMaterial({ color: c, roughness: rough, clearcoat: 0.8, clearcoatRoughness: 0.12, ...o }), 'toy'), cream = enamel('#dcc79f', 0.4), hide = (c, r) => skin(new THREE.MeshStandardMaterial({ color: c, roughness: r }), 'leather'), orange = hide('#dd5a16', 0.55), dark = hide('#23252b', 0.7), teal = enamel('#0f7f76', 0.34, { side: THREE.DoubleSide }), brass = steel('#d9a14a').clone(), trim = steel('#e0b160'), sil = steel('#aab2bd');
-  const hips = grp(rig, 0, HIP, 0); mk(hips, sp(0.21, 22, 14), dark, 0, 0.02, 0).scale.set(1, 0.72, 0.9);
-  const legs = [-1, 1].map((s) => {
-    const hip = grp(hips, s * 0.135, -0.02, 0); mk(hip, sp(0.08, 14, 10), brass); mk(hip, cy(0.062, 0.05, THIGH, 12), cream, 0, -THIGH / 2, 0);
-    const knee = grp(hip, 0, -THIGH, 0); mk(knee, sp(0.066, 14, 10), brass); mk(knee, cy(0.046, 0.058, SHIN, 12), cream, 0, -SHIN / 2, 0);
-    const foot = grp(knee, 0, -SHIN, 0); mk(foot, cy(0.1, 0.115, 0.1, 16), orange, 0, 0.01, 0); mk(foot, sp(0.155, 20, 12), orange, 0, -0.02, 0.075).scale.set(0.95, 0.62, 1.5); mk(foot, rb(0.28, 0.055, 0.46, 0.027), dark, 0, -0.075, 0.07); mk(foot, rb(0.12, 0.05, 0.05, 0.02), brass, 0, 0.055, 0.17, 0.5);
-    fuse(hip, sil, [[cy(0.02, 0.02, THIGH * 0.8, 10), s * 0.07, -THIGH * 0.5, 0.045], [cy(0.034, 0.034, THIGH * 0.42, 12), s * 0.07, -THIGH * 0.32, 0.045], [cy(0.03, 0.03, 0.05, 8), s * 0.07, -THIGH * 0.9, 0.045, 0, 0, Math.PI / 2]]); fuse(knee, sil, [[cy(0.072, 0.072, 0.15, 14), 0, 0, 0, 0, 0, Math.PI / 2], [cy(0.018, 0.018, SHIN * 0.72, 10), 0, -SHIN * 0.5, -0.075], [cy(0.032, 0.032, SHIN * 0.4, 12), 0, -SHIN * 0.62, -0.075]]); fuse(hip, dark, [0, 1, 2].map((i) => [tor(0.066, 0.017, TAU, 16), 0, -0.05 - i * 0.03, 0, Math.PI / 2])); fuse(foot, sil, [[cy(0.02, 0.022, 0.02, 6), 0.1, 0.03, 0.13, 0.5], [cy(0.02, 0.022, 0.02, 6), -0.1, 0.03, 0.13, 0.5], ...[-1, 1].map((q) => [cy(0.035, 0.035, 0.03, 10), q * 0.108, 0.01, 0, 0, 0, Math.PI / 2])]);
-    return { hip, knee, foot };
-  });
-  const spine = grp(hips, 0, 0.05, 0);
-  mk(spine, cy(0.215, 0.275, 0.36, 28), cream, 0, 0.18, 0); mk(spine, sp(0.215, 24, 10), cream, 0, 0.355, 0).scale.y = 0.4; mk(spine, tor(0.27, 0.035), brass, 0, 0.03, 0, Math.PI / 2); mk(spine, tor(0.225, 0.02), orange, 0, 0.31, 0, Math.PI / 2);
-  mk(spine, rb(0.15, 0.19, 0.06, 0.03), dark, 0, 0.18, 0.235, -0.16); const sw = mk(spine, rb(0.085, 0.085, 0.07, 0.03), glow('#ff5038'), 0, 0.205, 0.262, -0.16, 0, 0, false); mk(spine, rb(0.24, 0.24, 0.12, 0.05), orange, 0, 0.17, -0.255, 0.16); mk(spine, cy(0.05, 0.06, 0.09, 12), dark, 0, 0.07, -0.31, Math.PI / 2);
-  fuse(spine, sil, [...[-1, 1].flatMap((s) => [0.09, 0.27].map((y) => [cy(0.016, 0.018, 0.02, 6), s * 0.15, y, 0.2 - (y - 0.09) * 0.12, Math.PI / 2, 0, 0])), [tor(0.252, 0.009, TAU, 40), 0, 0.12, 0, Math.PI / 2], ...[0, 1, 2, 3].map((i) => [rb(0.13, 0.012, 0.02, 0.004), 0, 0.12 + i * 0.03, -0.317, 0.16])]); fuse(spine, dark, [-1, 1].flatMap((s) => [[tor(0.12, 0.02, Math.PI * 0.9, 16), s * 0.17, 0.2, -0.2, 0, s * 0.9, 1.4], [cy(0.035, 0.035, 0.05, 10), s * 0.2, 0.09, -0.17, 1.2, 0, 0]]));
-  // Neck: three springy rings, then the head
-  const neck = grp(spine, 0, 0.39, 0), rings = [0, 1, 2].map((i) => mk(neck, tor(0.125 - i * 0.008, 0.032), brass, 0, 0.012 + i * 0.045, 0, Math.PI / 2)); mk(neck, cy(0.075, 0.09, 0.16, 14), dark, 0, 0.06, 0);
-  const head = grp(neck, 0, 0.13, 0); head.scale.setScalar(HEAD); mk(head, cy(0.17, 0.14, 0.1, 22), brass, 0, 0.03, 0); mk(head, tor(0.17, 0.022), brass, 0, 0.075, 0, Math.PI / 2);
-  // Frosted glass, brightest in the middle where the filament burns
-  const bulbM = new THREE.MeshPhysicalMaterial({ color: '#f0b04a', emissive: '#ff8a1c', emissiveIntensity: 0.85, roughness: 0.2, clearcoat: 1, clearcoatRoughness: 0.03 }); bulbM.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\nfloat nv=clamp(dot(normalize(vViewPosition),normal),0.,1.);totalEmissiveRadiance=totalEmissiveRadiance*(.22+.8*pow(nv,1.6))+vec3(1.,.72,.34)*emissive.r*pow(nv,7.)*.42+vec3(1.,.42,.1)*pow(1.-nv,3.)*.5*emissive.r;'); };
-  const bulb = mk(head, sp(0.37, 32, 24), bulbM, 0, 0.42, 0); bulb.scale.set(1.03, 1, 0.98);
-  // Face: big eyes with lids and a small mouth
-  const face = grp(head, 0, 0.4, 0), wet = (c, e = 0) => new THREE.MeshPhysicalMaterial({ color: c, roughness: 0.5, clearcoat: 0.16, clearcoatRoughness: 0.12, envMapIntensity: 0.3, emissive: c, emissiveIntensity: e }), white = wet('#fffaf0', 0.62), iris = wet('#3a1d0c', 0.25), ink = wet('#080504'), lidM = enamel('#c97a22', 0.4);
-  const eye = [-1, 1].map((s) => { const e = grp(face, s * 0.135, 0.06, 0.315); e.rotation.y = s * 0.36; const ball = mk(e, sp(0.105, 20, 14), white, 0, 0, 0, 0, 0, 0, false); ball.scale.set(0.86, 1.2, 0.42); const pupil = grp(e, 0, 0, 0.034); mk(pupil, sp(0.07, 20, 14), iris, 0, 0, -0.006, 0, 0, 0, false).scale.set(0.9, 1.2, 0.36); mk(pupil, sp(0.05, 16, 12), ink, 0, 0, 0.006, 0, 0, 0, false).scale.set(0.9, 1.2, 0.4); mk(pupil, sp(0.021, 10, 8), glow('#ffffff'), 0.024, 0.034, 0.022, 0, 0, 0, false); mk(pupil, sp(0.009, 8, 6), glow('#ffffff'), -0.02, -0.03, 0.022, 0, 0, 0, false); e.scale.setScalar(1.17); const brow = grp(face, s * 0.14, 0.235, 0.3); brow.rotation.y = s * 0.36; mk(brow, rb(0.15, 0.036, 0.045, 0.016), dark, 0, 0, 0.03, 0, 0, 0, false); const lid = mk(e, new THREE.SphereGeometry(0.118, 20, 10, 0, TAU, 0, Math.PI / 2), lidM, 0, 0, 0, 0, 0, 0, false); lid.scale.set(0.9, 1.2, 0.48); return { e, ball, pupil, lid, brow, s }; });
-  const mouth = grp(face, 0, -0.115, 0.338), hole = mk(mouth, sp(0.062, 18, 12), mat('#7a2412', 0.6), 0, 0, 0, 0, 0, 0, false); hole.scale.set(1, 0.3, 0.3); const smile = mk(mouth, new THREE.TorusGeometry(0.075, 0.015, 8, 18, Math.PI), ink, 0, 0.035, 0.008, 0, 0, Math.PI, false);
-  // Shade: hat, parachute and pull-chain
-  const shade = grp(head, 0, 0.7, -0.05); shade.rotation.x = -0.22; mk(shade, new THREE.CylinderGeometry(0.19, 0.5, 0.31, 32, 1, true), teal); mk(shade, cy(0.19, 0.19, 0.03, 22), teal, 0, 0.155, 0); mk(shade, sp(0.07, 14, 10), brass, 0, 0.2, 0); mk(shade, tor(0.5, 0.026), trim, 0, -0.155, 0, Math.PI / 2); mk(shade, tor(0.36, 0.016), trim, 0, -0.01, 0, Math.PI / 2);
-  const chain = grp(shade, 0.36, -0.15, 0.2); mk(chain, cy(0.009, 0.009, 0.17, 6), brass, 0, -0.085, 0); mk(chain, sp(0.035, 12, 8), glow('#ffe9b0'), 0, -0.19, 0, 0, 0, 0, false);
-  const arms = [-1, 1].map((s) => {
-    const sh = grp(spine, s * 0.25, 0.3, 0); mk(sh, sp(0.075, 14, 10), brass); mk(sh, cy(0.042, 0.05, 0.24, 10), cream, 0, -0.12, 0); const el = grp(sh, 0, -0.24, 0); mk(el, sp(0.052, 12, 8), brass); mk(el, cy(0.052, 0.04, 0.18, 10), cream, 0, -0.09, 0);
-    const hand = grp(el, 0, -0.21, 0); mk(hand, cy(0.075, 0.06, 0.05, 14), dark, 0, 0.03, 0); mk(hand, sp(0.112, 18, 12), orange, 0, -0.05, 0).scale.set(0.82, 1, 1); mk(hand, sp(0.045, 10, 8), orange, -s * 0.03, -0.02, 0.1); for (let i = 0; i < 3; i++) mk(hand, sp(0.042, 10, 8), orange, 0, -0.135, (i - 1) * 0.062).scale.y = 1.3; fuse(sh, sil, [[cy(0.017, 0.017, 0.2, 10), 0, -0.13, -0.055], [cy(0.029, 0.029, 0.1, 12), 0, -0.09, -0.055], [cy(0.08, 0.08, 0.03, 14), s * 0.055, 0, 0, 0, 0, Math.PI / 2], [cy(0.02, 0.02, 0.02, 6), s * 0.078, 0, 0, 0, 0, Math.PI / 2]]); fuse(el, sil, [[cy(0.058, 0.058, 0.11, 14), 0, 0, 0, 0, 0, Math.PI / 2], [cy(0.012, 0.012, 0.15, 8), 0.035, -0.1, 0.045], [cy(0.012, 0.012, 0.15, 8), -0.035, -0.1, 0.045]]); return { sh, el, hand };
-  });
-  const light = new THREE.PointLight('#ffc46b', 9, 11, 1.7); light.position.set(0, 1.6, 0.2); root.add(light);
-  return { root, tilt, pivot, rig, hips, legs, spine, neck, rings, head, bulb, bulbM, eye, mouth, hole, smile, shade, chain, arms, light, sw, mats: { cream, orange, teal, brass } };
+  const root = grp(null), tilt = grp(root), pivot = grp(tilt, 0, MID, 0), rig = grp(pivot, 0, -MID, 0), M = (c) => new THREE.MeshStandardMaterial({ color: c });
+  const hips = grp(rig, 0, HIP, 0), legs = [-1, 1].map((s) => { const hip = grp(hips, s * HX, -0.02, 0), knee = grp(hip, 0, -THIGH, 0); return { hip, knee, foot: grp(knee, 0, -SHIN, 0) }; });
+  const spine = grp(hips, 0, 0.05, 0), neck = grp(spine, 0, 0.5, 0), head = grp(neck, 0, 0.1, 0); head.scale.setScalar(HEAD); const face = grp(head, 0, 0.4, 0), shade = grp(head, 0, 0.7, -0.05), chain = grp(shade), mouth = grp(face), hole = grp(mouth), smile = grp(mouth);
+  const eye = [-1, 1].map((s) => { const e = grp(face); return { e, s, ball: grp(e), pupil: grp(e), lid: grp(e), brow: grp(face) }; });
+  const arms = [-1, 1].map((s) => { const sh = grp(spine, s * 0.232, 0.415, 0), el = grp(sh, 0, -0.29, 0); return { sh, el, hand: grp(el, 0, -0.27, 0) }; });
+  const light = new THREE.PointLight('#ffc46b', 9, 11, 1.7); light.position.set(0, 2.5, 0.5); root.add(light);
+  return { root, tilt, pivot, rig, hips, legs, spine, neck, rings: [], head, bulb: head, bulbM: new THREE.MeshStandardMaterial({ emissive: '#ff8a1c' }), eye, mouth, hole, smile, shade, chain, arms, light, sw: chain, mats: { cream: M('#dcdfe6'), orange: M('#d9a14a'), teal: M('#0f7f76'), brass: M('#d9a14a') } };
 }
 
 const A3 = () => [0, 0, 0];
@@ -51,13 +25,13 @@ function leg(L, x, y, z, pitch, body) {
   L.hip.rotation.set(-sw - k, 0, Math.atan2(x, Math.hypot(y, z)), 'ZXY'); L.knee.rotation.x = b; L.foot.rotation.x = pitch + sw + k - b - body;
 }
 // One foot through the air, from push-off to touch-down: [time, forward, up, pitch].
-const RUN = [[0, -0.46, 0.1, 0.9], [0.28, -0.42, 0.38, 1.55], [0.58, 0.1, 0.32, 0.85], [0.84, 0.42, 0.14, -0.15], [1, 0.3, 0, -0.22]];
-const WALK = [[0, -0.21, 0.06, 0.6], [0.28, -0.14, 0.11, 0.7], [0.58, 0.06, 0.08, 0.1], [0.84, 0.21, 0.045, -0.28], [1, 0.18, 0, -0.26]];
+const RUN = [[0, -0.44, 0.1, 0.95], [0.26, -0.44, 0.36, 1.6], [0.56, 0.08, 0.33, 0.8], [0.82, 0.4, 0.15, 0], [1, 0.27, 0, -0.1]];
+const WALK = [[0, -0.27, 0.06, 0.62], [0.26, -0.17, 0.095, 0.66], [0.56, 0.05, 0.05, 0.12], [0.82, 0.235, 0.05, -0.28], [1, 0.22, 0, -0.3]];
 function keyed(K, u, c) {
   let i = 0; while (i < K.length - 2 && u > K[i + 1][0]) i++; const a = K[i], b = K[i + 1], h = b[0] - a[0], t = clamp((u - a[0]) / h, 0, 1), z = K[i - 1] || a, y = K[i + 2] || b, m0 = (b[c] - z[c]) / (b[0] - z[0]) * h, m1 = (y[c] - a[c]) / (y[0] - a[0]) * h, q = t * t, w = q * t;
   return (2 * w - 3 * q + 1) * a[c] + (w - 2 * q + t) * m0 + (3 * q - 2 * w) * b[c] + (w - q) * m1;
 }
-const stance = (run) => lerp(0.6, 0.3, run), reachF = (run) => lerp(0.18, 0.3, run), reachB = (run) => lerp(0.21, 0.46, run);
+const stance = (run) => lerp(0.6, 0.3, run), reachF = (run) => lerp(0.22, 0.27, run), reachB = (run) => lerp(0.27, 0.44, run);
 /** Where one foot is during a stride. f is 0..1, touching down at 0. On the
  *  ground it moves back exactly as fast as the body moves on, so it never slides. */
 function stride(f, run, k, o) {
@@ -140,14 +114,14 @@ export class FiloAnim {
     // it starts late, swings past and settles
     const e = 1 - Math.exp(-kk * dt); for (const q of ['fl', 'fr']) for (let i = 0; i < 4; i++) C[q][i] += (T[q][i] - C[q][i]) * e;
     const n = Math.max(1, Math.ceil(dt * 125)), h = dt / n, W = this.vel, go = (q, i, z) => { const id = q + i, one = i === '', t = one ? T[q] : T[q][i], w = Math.min(kk, 48) * z[1]; let x = one ? C[q] : C[q][i], y = W[id] || 0; for (let j = 0; j < n; j++) { y += ((t - x) * w * w - 2 * z[0] * w * y) * h; x += y * h; } W[id] = y; if (one) C[q] = x; else C[q][i] = x; };
-    go('hy', '', [0.62, 1]); go('hz', '', [0.7, 1]); for (let i = 0; i < 3; i++) { go('hr', i, [0.75, 1]); go('sp', i, [0.6, 0.95]); go('nk', i, [0.5, 0.8]); } for (let i = 0; i < 4; i++) { go('al', i, [0.52, 0.9]); go('ar', i, [0.52, 0.9]); }
+    go('hy', '', [0.62, 1]); go('hz', '', [0.7, 1]); for (let i = 0; i < 3; i++) { go('hr', i, [0.75, 1]); go('sp', i, [0.74, 1]); go('nk', i, [0.72, 0.9]); } for (let i = 0; i < 4; i++) { go('al', i, [0.7, 0.95]); go('ar', i, [0.7, 0.95]); }
     // Secondary motion: the head and shade lag behind the body
     const ax = clamp((v.x - this.lv.x) / Math.max(dt, 1e-3), -90, 90), ay = clamp((v.y - this.lv.y) / Math.max(dt, 1e-3), -160, 160), az = clamp((v.z - this.lv.z) / Math.max(dt, 1e-3), -90, 90), sy = Math.sin(p.yaw), cyw = Math.cos(p.yaw); this.lv.copy(v); const spr = (s, f, k, d) => { const h = Math.min(dt, 0.02); s.v += (-s.x * k - s.v * d + f) * h; s.x = clamp(s.x + s.v * h, -0.5, 0.5); };
     spr(this.sprX, -(ax * sy + az * cyw) * 0.45, 190, 13); spr(this.sprZ, (ax * cyw - az * sy) * 0.4, 190, 13); spr(this.sprY, -ay * 0.16 + (st === 'run' ? Math.sin(this.ph * TAU * 2) * 9 * run : 0), 330, 13);
-    m.hips.position.set(0, HIP + C.hy, C.hz); m.hips.rotation.set(C.hr[0], C.hr[1], C.hr[2]); m.spine.rotation.set(C.sp[0], C.sp[1], C.sp[2]); m.spine.scale.y = 1 + this.sprY.x * 0.22; m.neck.rotation.set(C.nk[0] + this.sprX.x * 0.6, C.nk[1], C.nk[2] + this.sprZ.x * 0.6); m.neck.scale.y = clamp(1 + this.sprY.x * 0.9, 0.6, 1.6); m.head.scale.y = HEAD / Math.sqrt(m.neck.scale.y);
+    m.hips.position.set(0, HIP + C.hy * 1.3, C.hz * 1.2); m.hips.rotation.set(C.hr[0], C.hr[1], C.hr[2]); m.spine.rotation.set(C.sp[0], C.sp[1], C.sp[2]); m.spine.scale.y = 1 + this.sprY.x * 0.06; m.neck.rotation.set(C.nk[0] + this.sprX.x * 0.22, C.nk[1], C.nk[2] + this.sprZ.x * 0.22); m.neck.scale.y = clamp(1 + this.sprY.x * 0.2, 0.85, 1.2); m.head.scale.y = HEAD / Math.sqrt(m.neck.scale.y);
     for (const [i, q] of [[0, C.al], [1, C.ar]]) { const a = m.arms[i]; a.sh.rotation.set(q[0], q[1], q[2], 'ZXY'); a.el.rotation.x = -q[3]; }
     const plant = p.grounded && (st === 'idle' || st === 'crouch' || st === 'skid' || st === 'brake') ? 1 : 0;
-    for (const [i, q] of [[0, C.fl], [1, C.fr]]) { const s = i ? 1 : -1; let gy = 0; if (plant && p.land) { const fx = p.pos.x + cyw * s * 0.14 + sy * q[2], fz = p.pos.z - sy * s * 0.14 + cyw * q[2]; gy = clamp(p.land.h(fx, fz) - p.pos.y, -0.14, 0.2); } T1.set(s * 0.135 + q[0], ANK + q[1] + gy, q[2]).sub(m.hips.position).applyQuaternion(QI.copy(m.hips.quaternion).invert()); T1.x -= s * 0.135; T1.y += 0.02; leg(m.legs[i], T1.x, T1.y, T1.z, q[3], C.hr[0]); }
+    for (const [i, q] of [[0, C.fl], [1, C.fr]]) { const s = i ? 1 : -1; let gy = 0; if (plant && p.land) { const fx = p.pos.x + cyw * s * 0.14 + sy * q[2], fz = p.pos.z - sy * s * 0.14 + cyw * q[2]; gy = clamp(p.land.h(fx, fz) - p.pos.y, -0.14, 0.2); } T1.set(s * HX + q[0], ANK + q[1] * LS + gy, q[2] * LS).sub(m.hips.position).applyQuaternion(QI.copy(m.hips.quaternion).invert()); T1.x -= s * HX; T1.y += 0.02; leg(m.legs[i], T1.x, T1.y, T1.z, q[3], C.hr[0]); }
     // Lean into turns, tilt with the slope
     const ln = p.grounded ? clamp(-this.turn * sp * 0.011, -0.42, 0.42) : 0; this.lean = damp(this.lean, ln, 9, dt); T1.copy(p.grounded || p.rolling ? p.n : T2.set(0, 1, 0)); this.tn.lerp(T1, 1 - Math.exp(-10 * dt)); const fwdS = Math.atan2(this.tn.x * sy + this.tn.z * cyw, this.tn.y), sideS = Math.atan2(this.tn.x * cyw - this.tn.z * sy, this.tn.y), tk = p.sliding || st === 'sled' ? 1 : 0.45; m.root.position.copy(p.pos); m.root.rotation.y = p.yaw; this.wd2 = damp(this.wd2 || 0, st === 'run' || st === 'push' ? this.wad || 0 : 0, 16, dt); m.tilt.rotation.set(fwdS * tk, 0, -sideS * tk * 0.8 + this.lean - this.wd2 * 0.075); m.root.position.addScaledVector(T1.set(cyw, 0, -sy), this.wd2 * 0.03);
     // Whole-body turns: flips, rolls, whirls
@@ -156,18 +130,21 @@ export class FiloAnim {
     m.pivot.rotation.order = 'YXZ'; m.pivot.rotation.set(rx, ry, rz); m.pivot.position.y = MID - (p.napping ? 0.4 : p.rolling ? 0.4 : 0) + (p.atk?.n === 3 && p.grounded ? Math.sin(clamp(p.atk.t / 0.2, 0, 1) * Math.PI) * 0.42 : 0); { const h = Math.min(dt, 0.02); p.sqV = (p.sqV || 0) + (-(p.squash - 1) * 430 - (p.sqV || 0) * 21) * h; p.squash = clamp(p.squash + p.sqV * h, 0.42, 1.5); } const q = p.squash; m.rig.scale.set(1 / Math.sqrt(q), q, 1 / Math.sqrt(q));
     this.face(dt, mouth, wide, st); const op = this.op = damp(this.op || 0, p.gliding ? 1 : 0, 15, dt); m.shade.scale.set(1 + op * 1.35, 1 - op * 0.3, 1 + op * 1.35); m.shade.position.y = 0.7 + op * 0.34 + clamp(-this.sprY.x * 0.35, -0.05, 0.22) + (air && !p.gliding && v.y < -4 ? clamp(-v.y * 0.006, 0, 0.14) : 0); m.shade.rotation.set(-0.22 + op * 0.22 + this.sprX.x * 0.8 + (this.hat || 0), op * Math.sin(g.time * 2) * 0.1, this.sprZ.x * 0.8); m.chain.rotation.set(-this.sprX.x * 3, 0, -this.sprZ.x * 3 + Math.sin(g.time * 2.3) * 0.08);
   }
+  /** The human gait: heel first, hips and shoulders turning against each other,
+   *  arms swinging from the shoulder with the opposite leg, and a quiet head. */
   running(dt, sp, run, L, arm) {
-    const p = this.p, T = this.T, R = clamp((run - 0.3) / 0.6, 0, 1), k = clamp(sp / 2.6, 0.45, 1), old = this.ph; this.ph = (this.ph + dt * sp * stance(R) / ((reachF(R) + reachB(R)) * k)) % 1;
-    const f = this.ph, a = stride(f, R, k, this.o1), b = stride((f + 0.5) % 1, R, k, this.o2), s = Math.sin(f * TAU), c = Math.cos((f - 0.04) * TAU), mid = stance(R) / 2;
-    // A walk vaults over the planted leg; a run sinks onto it and then flies
-    const bob = Math.cos((f - mid) * TAU * 2); T.hy = lerp(-0.045 + bob * 0.02 * k, -0.065 - bob * 0.075, R); const nar = 0.055 * R; L(0, nar, a[1], a[0], a[2]); L(1, -nar, b[1], b[0], b[2]);
-    const push = clamp(p.accel * 0.009, -0.2, 0.3); T.hz = 0.03 * R; T.hr[0] = lerp(0.03, 0.2, R) + push; T.hr[1] = -c * lerp(0.1, 0.28, R); T.hr[2] = Math.cos((f - mid) * TAU) * lerp(0.13, 0.09, R); this.wad = Math.cos((f - mid) * TAU) * (1 - R) * k; T.sp[0] = lerp(0.03, 0.2, R) + push * 0.6 - bob * 0.05 * R; T.sp[1] = c * lerp(0.2, 0.66, R); T.sp[2] = -T.hr[2] * 1.2; T.nk[0] = -(T.hr[0] + T.sp[0]) * 0.72 + bob * 0.07 * R; T.nk[1] = -c * lerp(0.1, 0.36, R) - clamp(this.turn * 0.05, -0.4, 0.4); T.nk[2] = -T.sp[2] * 0.5;
-    const w = lerp(0.42 * k, 1.2, R), e = lerp(0.35, 1.6, R); arm(0, -c * w + 0.05 * R, 0, -lerp(0.2, 0.3, R) + c * 0.14 * R, e + c * 0.35 * R); arm(1, c * w + 0.05 * R, 0, lerp(0.2, 0.3, R) + c * 0.14 * R, e - c * 0.35 * R);
+    const p = this.p, T = this.T, R = smooth(clamp((run - 0.26) / 0.34, 0, 1)), S = clamp((run - 0.5) / 0.5, 0, 1), k = R > 0 ? clamp(0.72 + run * 0.34, 0.72, 1.06) : clamp(sp / 2.1, 0.5, 1), old = this.ph; this.ph = (this.ph + 1 + (this.back ? -1 : 1) * dt * sp * stance(R) / ((reachF(R) + reachB(R)) * k * LS)) % 1;
+    const f = this.ph, a = stride(f, R, k, this.o1), b = stride((f + 0.5) % 1, R, k, this.o2), c = Math.cos((f - 0.03) * TAU), mid = stance(R) / 2;
+    const bob = Math.cos((f - mid) * TAU * 2), sway = Math.cos((f - mid) * TAU), q = 1 - R; T.hy = lerp(-0.028 + bob * 0.017 * k, -0.062 - bob * 0.036, R); const nar = lerp(0.012, 0.05, R); L(0, nar, a[1], a[0], a[2]); L(1, -nar, b[1], b[0], b[2]);
+    const push = clamp(p.accel * 0.008, -0.16, 0.26); T.hz = 0.02 * R; T.hr[0] = lerp(0.015, 0.09 + 0.06 * S, R) + push * 0.8; T.hr[1] = -c * lerp(0.09, 0.17, R); T.hr[2] = sway * lerp(0.055, 0.06, R); this.wad = sway * q * k * 0.55; T.sp[0] = lerp(0.02, 0.08 + 0.07 * S, R) + push * 0.55 - bob * 0.022 * R; T.sp[1] = c * lerp(0.17, 0.4, R); T.sp[2] = -T.hr[2] * 1.15;
+    T.nk[0] = -(T.hr[0] + T.sp[0]) * 0.82; T.nk[1] = -(T.sp[1] + T.hr[1]) * 0.92 - clamp(this.turn * 0.05, -0.45, 0.45); T.nk[2] = -(T.sp[2] + T.hr[2]) * 0.8;
+    // Arms: loose and nearly straight in a walk, folded to a right angle in a run
+    const w = lerp(0.4 * k, 0.78 + 0.22 * S, R), e = lerp(0.24, 1.5, R), back = lerp(0.06, 0.16, R), sw = (i, x) => arm(i, -x * w + back, 0, (i ? 1 : -1) * lerp(0.09, 0.16, R) - (i ? 1 : -1) * Math.max(0, x) * 0.22 * R, e + x * lerp(0.2, 0.3, R)); sw(0, c); sw(1, -c);
     if ((old < 0.02 && f >= 0.02) || f < old || (old < 0.5 && f >= 0.5)) { const g = p.g, right = f >= 0.5; g.sound.foot(p.surface(), sp > 5 ? 1 : 0.6); g.world.step?.(p, right); if (p.form === 'iron' && sp > 2) { g.sound.thud(150, 0.22, 0.55); g.shake(0.13); } if (sp > 5) g.fx.dust(p.pos.x + Math.cos(p.yaw) * (right ? 0.14 : -0.14), p.pos.y, p.pos.z - Math.sin(p.yaw) * (right ? 0.14 : -0.14), sp > 9 ? 2 : 1, p.dustC || '#ffffff', sp > 9 ? 0.75 : 0.5); }
   }
-  /** Standing still is never quite still. After a while Filo gets bored. */
+  /** Standing still is never quite still. After a while Zeebaq gets bored. */
   idling(dt, L, arm) {
-    const p = this.p, g = p.g, T = this.T, t = g.time, b = Math.sin(t * 2.3), w = Math.sin(t * 0.8); T.hy = -0.03 + b * 0.012; T.hr[2] = w * 0.04; T.hr[1] = w * 0.05; T.sp[0] = 0.03 + b * 0.02; T.sp[2] = -w * 0.05; T.nk[0] = -0.04 - b * 0.02; L(0, -0.03, 0, 0.03, 0); L(1, 0.03, 0, -0.02, 0); arm(0, 0.08 + b * 0.04, 0, -0.26, 0.4); arm(1, 0.08 - b * 0.04, 0, 0.26, 0.4);
+    const p = this.p, g = p.g, T = this.T, t = g.time, b = Math.sin(t * 2.3), w = Math.sin(t * 0.8); T.hy = -0.03 + b * 0.012; T.hr[2] = w * 0.04; T.hr[1] = w * 0.05; T.sp[0] = 0.03 + b * 0.02; T.sp[2] = -w * 0.05; T.nk[0] = -0.04 - b * 0.02; L(0, -0.03, 0, 0.03, 0); L(1, 0.03, 0, -0.02, 0); arm(0, 0.05 + b * 0.02, 0, -0.1, 0.24); arm(1, 0.05 - b * 0.02, 0, 0.1, 0.24); T.hr[2] = 0.05 + w * 0.02; T.sp[2] = -0.07 - w * 0.03; T.nk[2] = 0.02;
     if (g.fighting && p.foe && !g.frozen && Math.hypot(p.foe.pos.x - p.pos.x, p.foe.pos.z - p.pos.z) < 9) { const q = Math.abs(Math.sin(t * 5.2)); T.hy = -0.13 + q * 0.035; T.hr[1] = -0.35; T.sp[0] = 0.24; T.sp[1] = 0.1; T.nk[0] = -0.2; T.nk[1] = 0.22; L(0, -0.05, 0, 0.2, 0); L(1, 0.06, 0.02, -0.2, 0.35); arm(0, -1.1, 0, -0.2, 1.3 + q * 0.1); arm(1, -0.5, 0, 0.45, 1.35 - q * 0.1); }
     if (g.frozen || p.idle < 4 || g.fighting) { this.fid = 0; this.fidT = 1; return; } this.fidT -= dt; if (this.fidT < 0) { this.fid = this.fid ? 0 : 1 + (Math.random() * 4 | 0); this.fidT = this.fid ? 2.6 : rand(1.4, 3); this.f0 = 0; } this.f0 = (this.f0 || 0) + dt; const u = this.f0;
     if (this.fid === 1) { arm(1, -2.5 + Math.sin(u * 14) * 0.25, 0, 0.1, 1.2); T.nk[2] = -0.22; T.nk[0] = 0.12; } // polishes its bulb
@@ -200,9 +177,9 @@ export class FiloAnim {
   face(dt, mouth, wide, st) {
     const p = this.p, g = p.g, m = this.m; this.blink -= dt; if (this.blink < 0) this.blink = rand(1.6, 4.4); const shut = p.napping || this.blink < 0.11 ? 1 : 0; this.lid = damp(this.lid || 0, shut ? 1 : st === 'crouch' || (p.atk && p.atk.t < 0.25) ? 0.42 : p.hurtT > 0 ? 0 : 0.16, shut ? 50 : 22, dt);
     this.lookT -= dt; let lx = this.look[0], ly = this.look[1]; const f = p.foe && g.fighting ? p.foe.pos : null; const cq = !f && p.grounded ? p.curio : null; if (cq) { const a = angDiff(p.yaw, Math.atan2(cq.x - p.pos.x, cq.z - p.pos.z)); lx = clamp((a - m.neck.rotation.y) * 1.3, -1, 1); ly = clamp((cq.y + 0.9 - p.pos.y - 1.2) * 0.3, -0.8, 0.8); this.lookT = 0.4; } else if (f) { const a = angDiff(p.yaw, Math.atan2(f.x - p.pos.x, f.z - p.pos.z)); lx = clamp(a * 0.6, -1, 1); ly = 0; } else if (this.turn > 1 || this.turn < -1) { lx = clamp(this.turn * 0.25, -1, 1); ly = 0; } else if (this.lookT < 0) { this.lookT = rand(0.7, 2.4); lx = rand(-1, 1) * 0.8; ly = rand(-0.6, 0.6); } this.look[0] = lx; this.look[1] = ly; this.ex = damp(this.ex || 0, lx, 16, dt); this.ey = damp(this.ey || 0, p.vel.y < -6 ? -0.8 : p.vel.y > 6 ? 0.8 : ly, 16, dt); this.wd = damp(this.wd || 1, wide, 18, dt);
-    const mad = g.fighting || (p.atk && p.atk.t < 0.3) ? 1 : 0, sad = p.hurtT > 0 || p.napping || g.cells <= 1 ? 1 : 0, up = p.curio || g.ui.speaker === 'Filo' || p.gliding ? 1 : 0; this.br = damp(this.br || 0, sad ? -0.5 : mad ? 0.46 : up ? -0.16 : 0, 16, dt); this.bu = damp(this.bu || 0, up ? 0.04 : mad ? -0.035 : 0, 14, dt); for (const e of m.eye) e.brow.rotation.z = e.s * this.br, e.brow.position.y = 0.235 + this.bu + (this.wd - 1) * 0.12;
+    const mad = g.fighting || (p.atk && p.atk.t < 0.3) ? 1 : 0, sad = p.hurtT > 0 || p.napping || g.cells <= 1 ? 1 : 0, up = p.curio || g.ui.speaker === 'Zeebaq' || p.gliding ? 1 : 0; this.br = damp(this.br || 0, sad ? -0.5 : mad ? 0.46 : up ? -0.16 : 0, 16, dt); this.bu = damp(this.bu || 0, up ? 0.04 : mad ? -0.035 : 0, 14, dt); for (const e of m.eye) e.brow.rotation.z = e.s * this.br, e.brow.position.y = 0.235 + this.bu + (this.wd - 1) * 0.12;
     for (const e of m.eye) { e.pupil.position.set(this.ex * 0.036, this.ey * 0.045, 0.034); e.ball.scale.set(0.86 * this.wd, 1.2 * this.wd, 0.42); e.pupil.scale.setScalar(this.wd > 1.08 ? 0.82 : 1); e.lid.rotation.x = lerp(-1.25, 0.95, this.lid); }
-    this.mo = damp(this.mo, g.ui.speaker === 'Filo' ? 0.5 + 0.5 * Math.sin(g.time * 18) : mouth, 20, dt); m.hole.scale.set(0.8 + this.mo * 0.45, 0.12 + this.mo * 0.95, 0.3); m.hole.visible = this.mo > 0.12; m.smile.visible = !m.hole.visible;
+    this.mo = damp(this.mo, g.ui.speaker === 'Zeebaq' ? 0.5 + 0.5 * Math.sin(g.time * 18) : mouth, 20, dt); m.hole.scale.set(0.8 + this.mo * 0.45, 0.12 + this.mo * 0.95, 0.3); m.hole.visible = this.mo > 0.12; m.smile.visible = !m.hole.visible;
   }
 }
 /** Ribbon of light left by the plug. */
@@ -214,4 +191,4 @@ export class Swoosh {
     const A = this.g.attributes.position.array, B = this.g.attributes.al.array; this.P.forEach((p, i) => { A.set([p[1].x, p[1].y, p[1].z, p[0].x, p[0].y, p[0].z], i * 6); B[i * 2] = B[i * 2 + 1] = p[2]; }); this.g.attributes.position.needsUpdate = this.g.attributes.al.needsUpdate = true; this.m.visible = this.P[0][2] > 0;
   }
 }
-void dampAng; void steel;
+void dampAng;

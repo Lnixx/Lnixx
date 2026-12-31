@@ -1,12 +1,12 @@
-// The three bright forms. Each big machine Filo repairs teaches it a new way to
+// The three bright forms. Each big machine Zeebaq repairs teaches it a new way to
 // be itself: heavy and strong, light and high, or wound up and fast.
 import { THREE, V, clamp, lerp, damp, rand, TAU, dist2 } from './util.js';
 import { mat, steel, glow, grp, mk, rb, cy, sp, tor } from './models.js';
 
 export const FORMS = {
-  iron: { from: 'ferro', name: 'Iron Filo', short: 'Iron', color: '#ff7a3c', by: 'Grabbus', how: 'Run straight through cliffs. Every punch smashes, bolts fly to you, and hits only cost a little time.', fact: 'Heavy things are hard to stop. Force is <b>mass × acceleration</b>: twice the mass, twice the punch.' },
-  steam: { from: 'litmus', name: 'Steam Filo', short: 'Steam', color: '#8fe3ff', by: 'Boilover', how: 'Hold jump to rise into the sky. Hit in the air for a burst of steam.', fact: 'Warm steam is <b>lighter than the air</b> around it, so it rises. That is how a hot air balloon flies.' },
-  turbo: { from: 'gear', name: 'Turbo Filo', short: 'Turbo', color: '#ffe14a', by: 'Overwind', how: 'Run twice as fast, over water and up steep hills. Run into machines to bowl them over.', fact: 'A wound spring <b>stores energy</b>. Let it go slowly and a clock runs for a week. Let it go at once and you fly!' },
+  iron: { from: 'ferro', name: 'Iron Zeebaq', short: 'Iron', color: '#ff7a3c', by: 'Grabbus', how: 'Run straight through cliffs. Every punch smashes, bolts fly to you, and hits only cost a little time.', fact: 'Heavy things are hard to stop. Force is <b>mass × acceleration</b>: twice the mass, twice the punch.' },
+  steam: { from: 'litmus', name: 'Steam Zeebaq', short: 'Steam', color: '#8fe3ff', by: 'Boilover', how: 'Hold jump to rise into the sky. Hit in the air for a burst of steam.', fact: 'Warm steam is <b>lighter than the air</b> around it, so it rises. That is how a hot air balloon flies.' },
+  turbo: { from: 'gear', name: 'Turbo Zeebaq', short: 'Turbo', color: '#ffe14a', by: 'Overwind', how: 'Run twice as fast, over water and up steep hills. Run into machines to bowl them over.', fact: 'A wound spring <b>stores energy</b>. Let it go slowly and a clock runs for a week. Let it go at once and you fly!' },
 };
 const T1 = V(), C1 = new THREE.Color();
 const LOOK = { // body colours: cream enamel, orange rubber, teal shade, brass
@@ -16,7 +16,7 @@ const LOOK = { // body colours: cream enamel, orange rubber, teal shade, brass
 };
 const magnetArc = (r, w, a = '#e3342f') => { const g = grp(null); mk(g, new THREE.TorusGeometry(r, w, 12, 28, Math.PI), mat(a, 0.35)); for (const s of [-1, 1]) { mk(g, cy(w, w, r * 0.55, 16), mat(a, 0.35), s * r, -r * 0.27, 0); mk(g, cy(w * 1.03, w * 1.03, r * 0.42, 16), steel('#dfe6ec'), s * r, -r * 0.74, 0); } return g; };
 
-/** Extra parts, fixed to Filo's own bones so they move with every pose. */
+/** Extra parts, fixed to Zeebaq's own bones so they move with every pose. */
 function parts(m) {
   const P = { iron: [], steam: [], turbo: [] }, on = (k, bone, x, y, z) => { const g = grp(bone, x, y, z); P[k].push(g); return g; }, dark = steel('#4b535f'), plate = steel('#6d7886'), riv = steel('#d9a14a');
   for (const i of [0, 1]) { // Iron: great fists, shoulder plates, boots and magnet horns
@@ -47,7 +47,7 @@ export class Forms {
   constructor(p) { this.p = p; this.g = p.g; this.id = null; this.t = 0; this.mt = 0; this.k = { iron: 0, steam: 0, turbo: 0 }; Object.assign(this, parts(p.m)); this.base = {}; for (const q in p.m.mats) { const M = p.m.mats[q]; this.base[q] = [M.color.clone(), M.metalness, M.roughness]; } this.bulb = p.m.bulbM.emissive.clone(); this.lit = p.m.light.color.clone(); this.size = 1; this.fuel = 0; this.step = 0; this.off = 0; }
   list() { const c = this.g.save.cores; return Object.keys(FORMS).filter((k) => c[FORMS[k].from]); }
   get long() { return 14 + 4 * (this.g.save.skill?.form || 0); }
-  /** Light gathers in the filament from everything good Filo does. */
+  /** Light gathers in the filament from everything good Zeebaq does. */
   gain(n) { const s = this.g.save; if (this.id || !this.list().length) return; const o = s.power || 0; s.power = Math.min(1, o + n * (1 + (s.skill?.fill || 0) * 0.35)); if (o < 1 && s.power >= 1) { this.g.sound.sfx('full'); this.g.fx.ring(this.p.pos.x, this.p.pos.y, this.p.pos.z, 3, '#ffd257', 0.6); this.g.ui.tip('Your filament is full!', `Press ${this.g.input.key('form')} to change form`); } }
   press(pick) {
     const { g, p } = this, L = this.list(); if (!L.length || p.napping || g.frozen || this.mt > 0) return; if (pick && !L.includes(pick)) return; if (p.cannon || p.shotT || p.hang || p.rail || p.swing || p.zip) return;
